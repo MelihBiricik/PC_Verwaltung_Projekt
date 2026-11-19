@@ -24,10 +24,22 @@ namespace PCVerwaltung
         }
 
         private void OnMenuPcSystemAssemble(object? sender, RoutedEventArgs e) => ContentHost.Content = new PcBuilderView();
-        private void OnMenuGenerateInvoice(object? sender, RoutedEventArgs e) => ContentHost.Content = new PcBuilderView();
+        private void OnMenuGenerateInvoice(object? sender, RoutedEventArgs e) => ContentHost.Content = new InvoiceView();
         private void OnMenuMainboard(object? sender, RoutedEventArgs e) => ContentHost.Content = new MainboardView();
         private void OnMenuCpu(object? sender, RoutedEventArgs e) => ContentHost.Content = new CpuView();
         private void OnMenuRam(object? sender, RoutedEventArgs e) => ContentHost.Content = new RamView();
         private void OnMenuAllLists(object? sender, RoutedEventArgs e) => ContentHost.Content = new AllListsView();
+
+        // Kunden > Einpflegen: Funktion noch nicht implementiert
+        private async void BeimMenueKundeEinpflegen(object? sender, RoutedEventArgs e)
+        {
+            await Dialogs.ShowMessage(this, "Kunden", "Noch nicht verfügbar.");
+        }
+
+        // Kunden > Bearbeiten: Funktion noch nicht implementiert
+        private async void BeimMenueKundeBearbeiten(object? sender, RoutedEventArgs e)
+        {
+            await Dialogs.ShowMessage(this, "Kunden", "Noch nicht verfügbar.");
+        }
     }
 }
