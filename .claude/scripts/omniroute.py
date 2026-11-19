@@ -96,10 +96,19 @@ def main() -> None:
 
     for model in MODELS:
         try:
-            resp = request("/chat/completions", {"model": model, "temperature": 0.2, "messages": messages})
-            content = resp["choices"][0]["message"]["content"]
-            if not content or not content.strip():
-                raise RouteError("empty answer")
+            # max_tokens: some providers (Cloudflare) default to a tiny limit and truncate whole files
+            resp = request("/chat/completions", {"model": model, "temperature": 0.2, "max_tokens": 8192,
+                                                 "messages": messages})
+            choice = resp["choices"][0]
+            content = choice["message"]["content"]
+            if isinstance(content, list):  # content parts instead of a plain string
+                content = "".join(p.get("text", "") if isinstance(p, dict) else str(p) for p in content)
+            if not content or not content.strip() or "[object Object]" in content:
+                raise RouteError("empty or malformed answer")
+            if choice.get("finish_reason") == "length":
+                raise RouteError("answer truncated (finish_reason=length)")
+            if content.count("```") % 2:
+                raise RouteError("answer truncated (unclosed code block)")
         except (RouteError, KeyError, IndexError, TypeError) as e:
             print(f"omniroute: {model} failed ({e}), trying next…", file=sys.stderr)
             continue
