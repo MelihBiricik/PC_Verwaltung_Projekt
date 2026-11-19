@@ -6,6 +6,7 @@ Usage:
   taskboard.py next                                   # highest-priority "To Do" issue without needs-design (JSON)
   taskboard.py show <n>                               # issue title, body, labels, comments
   taskboard.py create --title T --body B [--prio P1] [--size S] [--status "To Do"] [--label needs-design]
+  taskboard.py fields <n> [--status S] [--prio P] [--size Z]
   taskboard.py move <n> "<Backlog|To Do|In progress|Done>"
   taskboard.py label <n> <label> [--remove]
   taskboard.py comment <n> "<text>"
@@ -19,6 +20,7 @@ import json
 import re
 import subprocess
 import sys
+import time
 
 REPO = "MelihBiricik/PC_Verwaltung_Praesentation"
 OWNER = "MelihBiricik"
@@ -114,13 +116,38 @@ def cmd_create(a):
         ensure_label(l)
         args += ["--label", l]
     url = run(*args)
-    item = json.loads(run("gh", "project", "item-add", PROJECT_NUM, "--owner", OWNER, "--url", url, "--format", "json"))
-    set_field(item["id"], "Status", a.status)
+    item_id = add_to_board(url)
+    set_field(item_id, "Status", a.status)
     if a.prio:
-        set_field(item["id"], "Priority", a.prio)
+        set_field(item_id, "Priority", a.prio)
     if a.size:
-        set_field(item["id"], "Size", a.size)
+        set_field(item_id, "Size", a.size)
     print(url)
+
+
+def add_to_board(url: str) -> str:
+    """Add the issue to the board; if a board workflow already added it, look the item up."""
+    p = subprocess.run(["gh", "project", "item-add", PROJECT_NUM, "--owner", OWNER, "--url", url, "--format", "json"],
+                       capture_output=True, text=True)
+    if p.returncode == 0:
+        return json.loads(p.stdout)["id"]
+    if "already exists" not in p.stderr:
+        sys.exit(f"taskboard: gh project item-add failed:\n{p.stderr.strip()}")
+    n = int(url.rstrip("/").rsplit("/", 1)[1])
+    for _ in range(6):  # the board's auto-add workflow is eventually consistent
+        for i in items():
+            if i.get("content", {}).get("number") == n:
+                return i["id"]
+        time.sleep(3)
+    sys.exit(f"taskboard: issue #{n} was auto-added but is not visible on the board yet; run 'fields {n}' later")
+
+
+def cmd_fields(a):
+    item_id = item_for(a.n)["id"]
+    for field, value in (("Status", a.status), ("Priority", a.prio), ("Size", a.size)):
+        if value:
+            set_field(item_id, field, value)
+    print(f"#{a.n} updated")
 
 
 def cmd_move(a):
@@ -206,6 +233,8 @@ def main():
     x.add_argument("--prio"); x.add_argument("--size"); x.add_argument("--status", default="To Do")
     x.add_argument("--label", action="append"); x.set_defaults(f=cmd_create)
     x = s.add_parser("move"); x.add_argument("n", type=int); x.add_argument("status"); x.set_defaults(f=cmd_move)
+    x = s.add_parser("fields"); x.add_argument("n", type=int)
+    x.add_argument("--status"); x.add_argument("--prio"); x.add_argument("--size"); x.set_defaults(f=cmd_fields)
     x = s.add_parser("label"); x.add_argument("n", type=int); x.add_argument("label")
     x.add_argument("--remove", action="store_true"); x.set_defaults(f=cmd_label)
     x = s.add_parser("comment"); x.add_argument("n", type=int); x.add_argument("text"); x.set_defaults(f=cmd_comment)
