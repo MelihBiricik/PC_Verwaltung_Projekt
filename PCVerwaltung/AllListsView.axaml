@@ -1,0 +1,64 @@
+<UserControl x:Class="PCVerwaltung.AllListsView"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Margin="16" RowDefinitions="Auto,*">
+        <TextBlock Text="Alle Listen" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,8"/>
+
+        <TabControl Grid.Row="1">
+            <!-- Cases -->
+            <TabItem Header="Gehäuse">
+                <DataGrid ItemsSource="{Binding Cases}"
+                          AutoGenerateColumns="False" IsReadOnly="True"
+                          HeadersVisibility="Column" Margin="4">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Hersteller" Binding="{Binding Hersteller}" Width="*" />
+                        <DataGridTextColumn Header="Modell"     Binding="{Binding Modell}"     Width="2*" />
+                        <DataGridTextColumn Header="Formfaktor" Binding="{Binding Formfaktor}" Width="*" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </TabItem>
+
+            <!-- Mainboards -->
+            <TabItem Header="Mainboards">
+                <DataGrid ItemsSource="{Binding Mainboards}"
+                          AutoGenerateColumns="False" IsReadOnly="True"
+                          HeadersVisibility="Column" Margin="4">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Hersteller" Binding="{Binding Hersteller}" Width="*" />
+                        <DataGridTextColumn Header="Modell"     Binding="{Binding Modell}"     Width="2*" />
+                        <DataGridTextColumn Header="Formfaktor" Binding="{Binding Formfaktor}" Width="*" />
+                        <DataGridTextColumn Header="Sockel"     Binding="{Binding Sockel}"     Width="*" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </TabItem>
+
+            <!-- CPUs -->
+            <TabItem Header="CPUs">
+                <DataGrid ItemsSource="{Binding CPUs}"
+                          AutoGenerateColumns="False" IsReadOnly="True"
+                          HeadersVisibility="Column" Margin="4">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Modell"     Binding="{Binding Modell}" Width="2*" />
+                        <DataGridTextColumn Header="Takt (GHz)" Binding="{Binding Taktfrequenz, StringFormat={}{0:0.##}}" Width="*" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </TabItem>
+
+            <!-- PCs (zusammengesetzte Objekte) -->
+            <TabItem Header="PCs">
+                <DataGrid ItemsSource="{Binding PCs}"
+                          AutoGenerateColumns="False" IsReadOnly="True"
+                          HeadersVisibility="Column" Margin="4">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="CPU"        Binding="{Binding Cpu.Modell}" Width="2*" />
+                        <DataGridTextColumn Header="Takt (GHz)" Binding="{Binding Cpu.Taktfrequenz, StringFormat={}{0:0.##}}" Width="*" />
+                        <DataGridTextColumn Header="Board"      Binding="{Binding Mainboard.Modell}"     Width="2*" />
+                        <DataGridTextColumn Header="Formfaktor" Binding="{Binding Mainboard.Formfaktor}" Width="*" />
+                        <DataGridTextColumn Header="Sockel"     Binding="{Binding Mainboard.Sockel}"     Width="*" />
+                        <DataGridTextColumn Header="Gehäuse"    Binding="{Binding Case.Modell}"          Width="2*" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </TabItem>
+        </TabControl>
+    </Grid>
+</UserControl>

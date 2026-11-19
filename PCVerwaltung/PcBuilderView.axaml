@@ -1,0 +1,107 @@
+<UserControl x:Class="PCVerwaltung.PcBuilderView"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:Material.Styles.Controls;assembly=Material.Styles"
+             xmlns:icons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia">
+
+    <Grid Margin="16" RowDefinitions="Auto,Auto,*">
+
+        <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+            <icons:MaterialIcon Kind="DesktopTower" Width="24" Height="24" Margin="0,0,8,0"/>
+            <TextBlock Text="PC zusammenstellen" FontSize="20" FontWeight="SemiBold"
+                       VerticalAlignment="Center"/>
+        </StackPanel>
+
+        <!-- Auswahlbereich -->
+        <Grid Grid.Row="1" ColumnDefinitions="*,*,*">
+
+            <!-- Case -->
+            <controls:Card Margin="0,0,12,0" Padding="12">
+                <StackPanel>
+                    <TextBlock Text="Auswahl Gehäuse:" Margin="0,0,8,4"/>
+                    <ComboBox x:Name="CmbCase" ItemsSource="{Binding Cases}"
+                              SelectedIndex="0" MinWidth="240" HorizontalAlignment="Stretch">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock>
+                                    <Run Text="{Binding Hersteller}"/>
+                                    <Run Text=" "/>
+                                    <Run Text="{Binding Modell}"/>
+                                    <Run Text=" ("/>
+                                    <Run Text="{Binding Formfaktor}"/>
+                                    <Run Text=")"/>
+                                </TextBlock>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                </StackPanel>
+            </controls:Card>
+
+            <!-- Mainboard -->
+            <controls:Card Grid.Column="1" Margin="0,0,12,0" Padding="12">
+                <StackPanel>
+                    <TextBlock Text="Auswahl Mainboard:" Margin="0,0,8,4"/>
+                    <ComboBox x:Name="CmbMainboard" ItemsSource="{Binding Mainboards}"
+                              SelectedIndex="0" MinWidth="240" HorizontalAlignment="Stretch">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock>
+                                    <Run Text="{Binding Hersteller}"/>
+                                    <Run Text=" "/>
+                                    <Run Text="{Binding Modell}"/>
+                                    <Run Text=" ("/>
+                                    <Run Text="{Binding Formfaktor}"/>
+                                    <Run Text=", "/>
+                                    <Run Text="{Binding Sockel}"/>
+                                    <Run Text=")"/>
+                                </TextBlock>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                </StackPanel>
+            </controls:Card>
+
+            <!-- CPU -->
+            <controls:Card Grid.Column="2" Padding="12">
+                <StackPanel>
+                    <TextBlock Text="Auswahl CPU:" Margin="0,0,8,4"/>
+                    <ComboBox x:Name="CmbCpu" ItemsSource="{Binding CPUs}"
+                              SelectedIndex="0" MinWidth="240" HorizontalAlignment="Stretch">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock>
+                                    <Run Text="{Binding Modell}"/>
+                                    <Run Text=" – "/>
+                                    <Run Text="{Binding Taktfrequenz, StringFormat={}{0:0.##}}"/>
+                                    <Run Text=" GHz"/>
+                                </TextBlock>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                </StackPanel>
+            </controls:Card>
+        </Grid>
+
+        <!-- Aktionen + Ergebnisliste -->
+        <DockPanel Grid.Row="2" Margin="0,12,0,0">
+            <Button DockPanel.Dock="Top" Content="In PC-Liste speichern"
+                    HorizontalAlignment="Right" Margin="0,0,0,8" Click="OnSaveClick"/>
+
+            <!-- PC-Liste -->
+            <controls:Card Padding="8">
+                <DataGrid x:Name="dgPCs" ItemsSource="{Binding PCs}"
+                          AutoGenerateColumns="False" IsReadOnly="True"
+                          HeadersVisibility="Column" Margin="0,4,0,0">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="CPU"        Binding="{Binding Cpu.Modell}" Width="2*"/>
+                        <DataGridTextColumn Header="Takt (GHz)" Binding="{Binding Cpu.Taktfrequenz, StringFormat={}{0:0.##}}" Width="*"/>
+                        <DataGridTextColumn Header="Mainboard"  Binding="{Binding Mainboard.Modell}"     Width="2*"/>
+                        <DataGridTextColumn Header="Formfaktor" Binding="{Binding Mainboard.Formfaktor}" Width="*"/>
+                        <DataGridTextColumn Header="Sockel"     Binding="{Binding Mainboard.Sockel}"     Width="*"/>
+                        <DataGridTextColumn Header="Gehäuse"    Binding="{Binding Case.Modell}"          Width="2*"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </controls:Card>
+        </DockPanel>
+    </Grid>
+</UserControl>
