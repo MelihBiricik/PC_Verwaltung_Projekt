@@ -12,9 +12,15 @@ OmniRoute runs locally (`http://localhost:20128/v1`, OpenAI-compatible). Claude 
 |---|---|
 | Planning, splitting features into tasks | New model classes, properties, constructors |
 | Architecture & data-model decisions | New views modeled on existing ones |
-| Code review (`code-reviewer`) | Boilerplate, renames, small bug fixes |
-| GitHub (`github-manager`) | Sample data, ToString(), simple validation |
+| Code review (`code-reviewer`, sonnet) | Boilerplate, renames, small bug fixes |
+| Specs for Taskboard issues (`work-task`, `plan-feature`) | Sample data, ToString(), simple validation |
 | Debugging hard build/runtime errors | First draft of docs/comments |
+
+GitHub/board work needs no model at all — it runs through `.claude/scripts/taskboard.py`.
+
+Why agents still show `model: haiku/sonnet`: a Claude Code subagent must run on a Claude model. `free-coder` uses haiku only as a thin wrapper that calls OmniRoute; the code itself comes from the free models.
+
+All generated code is German (identifiers, comments, UI); the OmniRoute system prompt enforces it.
 
 Rule of thumb: if you can describe the change exactly in 3–5 sentences and point to an example file, give it to `free-coder`.
 
