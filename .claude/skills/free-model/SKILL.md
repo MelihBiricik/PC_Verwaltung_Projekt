@@ -1,0 +1,35 @@
+---
+name: free-model
+description: When and how to hand work to free OmniRoute models instead of Claude in PCVerwaltung. Use before writing boilerplate or routine code, or when the user asks to use the free/OmniRoute models.
+---
+
+# Free models via OmniRoute
+
+OmniRoute runs locally (`http://localhost:20128/v1`, OpenAI-compatible). Claude Code itself stays on the Claude subscription; free models are only called through `.claude/scripts/omniroute.py`.
+
+## Routing rule
+| Claude (main session / sonnet) | Free model (via `free-coder` agent) |
+|---|---|
+| Planning, splitting features into tasks | New model classes, properties, constructors |
+| Architecture & data-model decisions | New views modeled on existing ones |
+| Code review (`code-reviewer`) | Boilerplate, renames, small bug fixes |
+| GitHub (`github-manager`) | Sample data, ToString(), simple validation |
+| Debugging hard build/runtime errors | First draft of docs/comments |
+
+Rule of thumb: if you can describe the change exactly in 3–5 sentences and point to an example file, give it to `free-coder`.
+
+## Calling it directly
+```bash
+python3 .claude/scripts/omniroute.py --models                       # what's available
+python3 .claude/scripts/omniroute.py "<task>" file1.cs file2.axaml  # get code back
+```
+Output is `=== FILE: <path> ===` blocks. Always apply through an agent that reads, writes and builds — never trust it unchecked.
+
+## Safety
+- Free providers may log prompts: never send keys, `.env`, `settings.local.json`, customer data.
+- Free models are weaker: always run `code-reviewer` before committing their code.
+- If OmniRoute is down or the key is missing, the script exits with a clear error — fall back to Claude (haiku) and tell the user.
+
+## Config
+- `OMNIROUTE_MODEL` in `.claude/settings.json` (model/combo ID)
+- `OMNIROUTE_API_KEY` in `.claude/settings.local.json` (gitignored)

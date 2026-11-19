@@ -1,0 +1,19 @@
+{
+  "env": {
+    "OMNIROUTE_BASE_URL": "http://localhost:20128/v1",
+    "OMNIROUTE_MODEL": "cfp/qwen/qwen2.5-coder-32b-instruct,oc/deepseek-v4-flash-free,oc/mimo-v2.5-free"
+  },
+  "permissions": {
+    "allow": [
+      "Bash(python3 .claude/scripts/omniroute.py:*)",
+      "Bash(gh issue list:*)",
+      "Bash(gh issue view:*)",
+      "Bash(gh project item-list:*)",
+      "Bash(gh project field-list:*)",
+      "Bash(dotnet build:*)",
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)"
+    ]
+  }
+}
