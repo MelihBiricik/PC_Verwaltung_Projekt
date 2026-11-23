@@ -36,4 +36,5 @@ Run `.claude/scripts/build.sh` once yourself (it must report `0 Error(s)`), then
 
 ## Rules
 - Never merge with a red build or without an OK verdict. Never force-push. Never touch `.claude/settings.local.json`.
+- Don't edit tooling (`.claude/`, CLAUDE.md) while an issue branch is checked out: `taskboard.py pr` commits everything in the tree. Make tooling changes on `main` between issues.
 - One issue per `/work-task` run; `/loop /work-task` works through the queue.
