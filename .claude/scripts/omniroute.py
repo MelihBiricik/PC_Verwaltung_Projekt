@@ -93,6 +93,12 @@ def main() -> None:
         {"role": "system", "content": SYSTEM},
         {"role": "user", "content": "\n".join(parts)},
     ]
+    size = len(SYSTEM) + len(messages[1]["content"])
+    limit = int(os.environ.get("OMNIROUTE_MAX_PROMPT_CHARS", "6000"))  # cfp/ models reject larger prompts
+    if size > limit:
+        sizes = ", ".join(f"{f}={os.path.getsize(f)}" for f in files)
+        die(f"prompt is {size} chars, limit {limit}. Split the task: one output file per call, "
+            f"fewer/smaller example files (sizes: task={len(task)}, {sizes})")
 
     for model in MODELS:
         try:

@@ -16,6 +16,7 @@ All new code is **German**: identifiers (classes, properties, methods, variables
    python3 .claude/scripts/omniroute.py "<precise task, acceptance criteria, list of files to output>" <file> <file> ...
    ```
    Never pass secrets, `.env` files or `settings.local.json`.
+   **Prompt limit ~6000 characters** (system prompt + task + files; the free `cfp/` models reject more). For multi-file tasks: one output file per call, pass only that file plus at most one small example, and keep the task text short. The script stops with a clear message if you go over.
 3. The answer contains blocks `=== FILE: <path> ===` + fenced code. Write each file with Write. Reject anything outside `PCVerwaltung/`. If a file looks truncated or contains "..." placeholders, treat it as a failure.
 4. Build: `.claude/scripts/build.sh`. On errors, call the free model once more with the error output and the broken files. Repeat at most twice in total.
 5. If it still fails, fix it yourself minimally, or stop and report.
