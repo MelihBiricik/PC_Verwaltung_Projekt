@@ -214,7 +214,10 @@ def cmd_merge(a):
     pr = run("gh", "pr", "list", "-R", REPO, "--head", name, "--json", "number", "--jq", ".[0].number")
     if not pr:
         sys.exit(f"taskboard: no open PR for {name}")
-    run("gh", "pr", "merge", pr, "-R", REPO, "--squash", "--delete-branch")
+    title = run("gh", "pr", "view", pr, "-R", REPO, "--json", "title", "--jq", ".title")
+    title = re.sub(r"^(WIP:\s*)+", "", title)  # a PR that recovered from the Fail path keeps a clean title
+    run("gh", "pr", "edit", pr, "-R", REPO, "--title", title)
+    run("gh", "pr", "merge", pr, "-R", REPO, "--squash", "--delete-branch", "--subject", f"{title} (#{pr})")
     run("git", "checkout", "main")
     run("git", "pull", "--ff-only")
     run("git", "branch", "-D", name, check=False)

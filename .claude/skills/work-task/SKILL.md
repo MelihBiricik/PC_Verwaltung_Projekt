@@ -1,65 +1,39 @@
 ---
 name: work-task
-description: Automatic pipeline that pulls the next issue from the PCVerwaltung Taskboard (#8) and takes it all the way to a merged PR — spec by Claude, code by the free OmniRoute models (free-coder), build gate, Claude review, auto-merge, card to Done. Use when the user says "work on the board", "next task", "do issue #n", "process the Taskboard", or runs /work-task (alone or via /loop /work-task). Optional argument: an issue number.
-context: fork
-agent: issue-runner
-background: false
+description: Automatic pipeline that pulls the next issue from the PCVerwaltung Taskboard (#8) and takes it all the way to a merged PR — spec by Claude Sonnet and code by the free OmniRoute models (issue-runner), build gate, Claude Sonnet review (code-reviewer), auto-merge, card to Done. Use when the user says "work on the board", "next task", "do issue #n", "process the Taskboard", or runs /work-task (alone or via /loop /work-task). Optional argument: an issue number.
 ---
 
 # work-task — one Taskboard issue, end to end
 
-Issue to work on: $ARGUMENTS (empty = take the next one from the board).
+The main session only coordinates and keeps its own context small: it runs a few script commands and starts two agents, **one level deep** (agents must not start agents; their reports would not reach the caller). Board/git steps use `python3 .claude/scripts/taskboard.py`. Don't ask the user anything during the run.
 
-This runs inside the `issue-runner` agent (Sonnet) in a fresh context, not in the main session. Board/git steps use `python3 .claude/scripts/taskboard.py` (see the `taskboard` skill). Do not ask the user anything during the run — decide, or park the issue with `needs-design`.
+Agents run in the background: after starting one, **wait for its report (Yield)** before the next step. A missing report is not a failure; wait for it.
 
-## 0. Pick the issue
-- Argument given → use that issue number.
-- Otherwise `taskboard.py next`. Output `EMPTY: …` → report "Taskboard queue is empty" and stop. (In `/loop` mode: end the loop.)
-- Working tree must be clean; if not, stop and report what is uncommitted.
+## 0. Pick
+- Argument given → that issue. Otherwise `taskboard.py next`. `EMPTY: …` → report "queue empty", stop (in `/loop`, end the loop).
+- `git status --short` must be empty and the branch must be `main`; otherwise stop and report.
+- `taskboard.py move <n> "In progress"`
 
-## 1. Start
-```bash
-python3 .claude/scripts/taskboard.py move <n> "In progress"
-python3 .claude/scripts/taskboard.py branch <n>
-```
+## 1. Implement (issue-runner, Sonnet + free models)
+Start the `issue-runner` agent: `Implement issue #<n>`. Wait for its report.
+- `parked` → next issue (in `/loop`), done.
+- `blocked` → go to **Fail**.
+- `pr <url>` → step 2.
 
-## 2. Spec (Claude)
-Read the issue (`taskboard.py show <n>`) and the files it touches. Decide:
-- **Clear enough** (files + acceptance criteria known, no open design choice) → write a concrete spec: exact files, German property/method names, types, example files to copy. If the issue body was vague, post the spec with `taskboard.py comment <n> "<spec>"`.
-- **Needs a real design decision** (data model, prices, persistence, architecture, anything the user should weigh in on) → `taskboard.py comment <n> "<question + proposed options>"`, `taskboard.py label <n> needs-design`, `taskboard.py move <n> "To Do"`, `git checkout main`, then go to the next issue.
-- **Tooling / `.claude/` changes or hard debugging** → do it in the main session instead of free-coder.
+## 2. Review (code-reviewer, Sonnet)
+The issue branch is checked out. Start `code-reviewer`: `Review the changes for issue #<n> (branch vs main: git diff main...HEAD)`. Wait for its report.
+- `VERDICT: OK to commit` → step 3.
+- `VERDICT: needs fixes` → start `issue-runner`: `Fix review findings for issue #<n>: <findings>`, wait, review again **once**. Still not OK → **Fail**.
 
-## 3. Code (free model)
-Spawn the `free-coder` agent with the spec, the list of files to change and the example files. It calls OmniRoute, writes the files and runs `.claude/scripts/build.sh`.
-- Build still red after free-coder → fix it yourself if it is small; otherwise go to **Fail**.
-
-## 4. Review (Claude Sonnet)
-Run `.claude/scripts/build.sh` once yourself (must be exit 0). Then spawn `code-reviewer` with: "Review the changes for issue #<n>".
-- `VERDICT: OK to commit` → step 5.
-- `VERDICT: needs fixes` → send the findings to `free-coder` once, rebuild, review again. Still not OK → apply minimal fixes yourself and review a final time. Still not OK → **Fail**.
-
-## 5. Ship (auto-merge)
-Only when the build is green **and** the last verdict is OK:
-```bash
-python3 .claude/scripts/taskboard.py pr <n> "<English imperative subject>" --body "<what changed, which model wrote it, review result>"
-python3 .claude/scripts/taskboard.py merge <n>
-```
-`merge` squash-merges, deletes the branch, returns to an up-to-date `main` and moves the card to **Done**.
+## 3. Merge
+Run `.claude/scripts/build.sh` once yourself (it must report `0 Error(s)`), then `taskboard.py merge <n>`. That squash-merges, deletes the branch, returns to `main` and moves the card to **Done**.
 
 ## Fail
-Push what exists so nothing is lost and park the task:
-```bash
-python3 .claude/scripts/taskboard.py pr <n> "WIP: <subject>" --body "Blocked: <reason>"
-python3 .claude/scripts/taskboard.py comment <n> "Pipeline stopped: <reason, build errors or review findings>"
-git checkout main
-```
-Card stays **In progress**, PR stays open (not merged). Continue with the next issue only in `/loop` mode.
+`taskboard.py comment <n> "Pipeline stopped: <reason, build errors or review findings>"`, then `git checkout main`. The card stays **In progress** and the PR stays open for a human. In `/loop`, continue with the next issue.
 
-## 6. Report (short)
-`#<n> <title> → merged PR <url>` (or "blocked: reason"), model that wrote the code, what Claude fixed by hand, review nits left open.
+## Report (one short block)
+`#<n> <title> → merged <PR url>` / `blocked: …` / `parked`, plus code by <model>, hand fixes, open nits.
 
 ## Rules
-- German code, English commit messages/PR texts.
-- One issue per run; `/loop /work-task` handles the queue.
 - Never merge with a red build or without an OK verdict. Never force-push. Never touch `.claude/settings.local.json`.
-- Skip issues labelled `needs-design` (the `next` command already does).
+- One issue per `/work-task` run; `/loop /work-task` works through the queue.

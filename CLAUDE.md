@@ -18,11 +18,11 @@ Avalonia 11 desktop app (.NET 8, Material.Avalonia) to manage PC hardware, assem
 
 ## Work routing (Claude + free models)
 - **Main session (Claude):** planning (`plan-feature`), specs and design decisions, hard debugging.
-- **`free-coder` agent:** writes the code via free OmniRoute models (`free-model` skill); haiku is only its thin wrapper.
+- **`free-coder` agent:** ad-hoc coding outside the pipeline via free OmniRoute models (`free-model` skill); haiku is only its thin wrapper.
 - **`code-reviewer` agent (sonnet):** reviews every change; its `VERDICT: OK to commit` is the gate for auto-merge.
 - **Board / git / PRs:** `.claude/scripts/taskboard.py` (`taskboard` skill) — no LLM.
-- **`issue-runner` agent (sonnet):** runs `/work-task` for one issue in its own context (skill uses `context: fork`), so the main session stays small.
-- **Automatic pipeline:** `/work-task` takes the next To Do issue → spec → free-coder → build → review → PR → auto-merge → Done. `/loop /work-task` processes the whole queue. Issues labelled `needs-design` are skipped until a decision is made.
+- **`issue-runner` agent (sonnet):** for one issue it writes the spec, has the free models write the code (calls `omniroute.py` itself), builds and opens the PR. The main session only coordinates (agents stay one level deep, because nested agents' reports don't reach their parent).
+- **Automatic pipeline:** `/work-task` takes the next To Do issue → issue-runner (spec + free models) → build → review → PR → auto-merge → Done. `/loop /work-task` processes the whole queue. Issues labelled `needs-design` are skipped until a decision is made.
 - New component/entity → follow the `new-component` skill.
 
 Never send secrets to free models. `OMNIROUTE_API_KEY` lives only in `.claude/settings.local.json`.
