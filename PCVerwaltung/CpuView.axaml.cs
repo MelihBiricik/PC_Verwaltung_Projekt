@@ -36,12 +36,6 @@ namespace PCVerwaltung
                 ok = false;
             }
 
-            if (cmbSockel.SelectedItem == null)
-            {
-                FehlerSetzen(cmbSockel, "Bitte Sockel wählen.");
-                ok = false;
-            }
-
             if (!ok) return;
 
             var cpu = new CPU(txtModell.Text!.Trim(), (double)numTaktfrequenz.Value!.Value, (SockelTyp)cmbSockel.SelectedItem!);

@@ -45,7 +45,8 @@ namespace PCVerwaltung
             // CPU ↔ Mainboard Sockel prüfen
             if (selCpu.Sockel != selMb.Sockel)
             {
-                await Dialogs.ShowMessage(this, "Inkompatibel", $"Sockel nicht kompatibel:\nCPU {selCpu.Sockel} ↔ Board {selMb.Sockel}");
+                await Dialogs.ShowMessage(this, "Inkompatibel",
+                    $"Sockel nicht kompatibel:\nCPU {selCpu.Sockel} ↔ Board {selMb.Sockel}");
                 return;
             }
 
