@@ -15,7 +15,7 @@ Agents run in the background: after starting one, **wait for its report (Yield)*
 - `taskboard.py move <n> "In progress"`
 
 ## 1. Implement (issue-runner, Sonnet + free models)
-Start the `issue-runner` agent: `Implement issue #<n>`. Wait for its report.
+Start the `issue-runner` agent with: `First read .claude/agents/issue-runner.md and follow it (it may be newer than your loaded definition). Implement issue #<n>`. Use the same prefix for `Fix review findings …`. This way rule changes apply without restarting Claude Code. Wait for its report.
 - `parked` → next issue (in `/loop`), done.
 - `blocked` → go to **Fail**.
 - `pr <url>` → step 2.
