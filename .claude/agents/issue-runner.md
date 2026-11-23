@@ -16,9 +16,9 @@ Code is German (identifiers, comments, UI). Commit messages and PR texts are Eng
 4. Write a short spec: exact files, German names, types, example file.
 5. **Generate the code with the free model**, one output file per call (prompt limit ~6000 chars; pass the target file plus at most one small example):
    ```
-   python3 .claude/scripts/omniroute.py "<task + spec for THIS file, output path>" <target file> [example]
+   python3 .claude/scripts/omniroute.py --apply "<task + spec for THIS file, output path>" <target file> [example]
    ```
-   The answer is `=== FILE: <path> ===` + a code block. Write the file. Reject paths outside `PCVerwaltung/`, truncated files and "..." placeholders. Note the model from `omniroute: answered by …`.
+   `--apply` writes the returned files itself (only under `PCVerwaltung/`, rejects "..." placeholders) and prints `omniroute: wrote <path>`. Then `git diff <path>` to check it. Note the model from `omniroute: answered by …`.
 6. Build with `.claude/scripts/build.sh` and check the "0 Error(s)" line. On errors, send the errors plus the broken file to the free model again (at most 2 rounds). Then fix small things yourself and note them as hand fixes.
 7. Build green → `taskboard.py pr <n> "<English imperative subject>" --body "<what changed; code by <model>; hand fixes>"`. Build still red → `taskboard.py pr <n> "WIP: <subject>" --body "Blocked: <reason>"` and report `blocked`.
 

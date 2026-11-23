@@ -3,6 +3,7 @@
 
 Usage:
   .claude/scripts/omniroute.py "<task>" [file ...]
+  .claude/scripts/omniroute.py --apply "<task>" [file ...]   # write the returned files (only under PCVerwaltung/)
   .claude/scripts/omniroute.py --models          # list models available on OmniRoute
 
 Env (set in .claude/settings.json / settings.local.json):
@@ -13,6 +14,7 @@ Env (set in .claude/settings.json / settings.local.json):
 from __future__ import annotations
 import json
 import os
+import re
 import sys
 import urllib.error
 import urllib.request
@@ -81,6 +83,9 @@ def main() -> None:
     if not MODELS:
         die("OMNIROUTE_MODEL is not set. Run with --models to see options.")
 
+    apply = args[0] == "--apply"
+    if apply:
+        args = args[1:]
     task, files = args[0], args[1:]
     parts = [task]
     for f in files:
@@ -119,9 +124,36 @@ def main() -> None:
             print(f"omniroute: {model} failed ({e}), trying next…", file=sys.stderr)
             continue
         print(f"omniroute: answered by {model}", file=sys.stderr)
-        print(content)
+        if apply:
+            apply_files(content)
+        else:
+            print(content)
         return
     die("all models failed: " + ", ".join(MODELS))
+
+
+FILE_RE = re.compile(r"^=== FILE: (.+?) ===\s*\n```[\w.+-]*\n(.*?)\n```", re.S | re.M)
+
+
+def apply_files(content: str) -> None:
+    """Write each '=== FILE: path ===' block; refuse paths outside PCVerwaltung/."""
+    root = os.path.realpath("PCVerwaltung")
+    blocks = FILE_RE.findall(content)
+    if not blocks:
+        print(content)
+        die("--apply: no '=== FILE: <path> ===' + code block found in the answer (printed above)")
+    for path, body in blocks:
+        path = path.strip().strip("`")
+        real = os.path.realpath(path)
+        if not real.startswith(root + os.sep):
+            print(f"omniroute: skipped {path} (outside PCVerwaltung/)", file=sys.stderr)
+            continue
+        if re.search(r"^\s*(//|<!--)?\s*\.\.\.\s*(-->)?\s*$", body, re.M):
+            die(f"--apply: {path} contains '...' placeholder lines — treat as failed")
+        os.makedirs(os.path.dirname(real), exist_ok=True)
+        with open(real, "w", encoding="utf-8") as fh:
+            fh.write(body.rstrip("\n") + "\n")
+        print(f"omniroute: wrote {path} ({body.count(chr(10)) + 1} lines)", file=sys.stderr)
 
 
 if __name__ == "__main__":

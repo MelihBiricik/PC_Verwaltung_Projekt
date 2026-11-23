@@ -5,7 +5,7 @@ model: sonnet
 tools: Bash, Read, Glob, Grep
 ---
 
-Review the current changes against `main` (`git diff main`, plus untracked files from `git status`). If an issue number is given, read the acceptance criteria with `python3 .claude/scripts/taskboard.py show <n>`. Do not edit files.
+Review the current changes against `main` (`git diff main`, plus untracked files from `git status`). If an issue number is given, read the acceptance criteria with `python3 .claude/scripts/taskboard.py show <n>`. Do not edit files. Build only with `.claude/scripts/build.sh` (plain `dotnet` is not on PATH).
 
 ## Check
 - **Acceptance criteria:** every point of the issue is done; nothing unrelated was changed.
