@@ -1,28 +1,36 @@
 <UserControl x:Class="PCVerwaltung.RamView"
              xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <Grid Margin="16">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
-        </Grid.RowDefinitions>
 
-        <TextBlock Grid.Row="0" Text="RAM erfassen"
-                   FontSize="20" FontWeight="SemiBold" Margin="0,0,0,16"/>
+    <Grid Margin="12" MaxWidth="520" HorizontalAlignment="Left"
+          RowDefinitions="Auto,Auto,Auto,Auto,Auto,*" ColumnDefinitions="160,*">
 
-        <TextBox Grid.Row="1" x:Name="txtHersteller" Watermark="Hersteller"/>
-        <TextBox Grid.Row="2" x:Name="txtModell" Watermark="Modell"/>
-        <TextBox Grid.Row="3" x:Name="txtKapazitaetGb" Watermark="Kapazität (GB)"/>
-        <ComboBox Grid.Row="4" x:Name="cmbTyp"/>
-        <TextBox Grid.Row="5" x:Name="txtTaktMhz"/>
+        <!-- Hersteller -->
+        <TextBlock Text="Hersteller:" VerticalAlignment="Center" Margin="0,6"/>
+        <TextBox x:Name="txtHersteller" Grid.Column="1" Margin="0,4" MinWidth="300"/>
 
-        <StackPanel Grid.Row="6" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
-            <Button Content="Speichern" Width="100" Margin="0,0,8,0" Click="OnSaveClick"/>
-            <Button Content="Abbrechen" Width="100" Click="OnCancelClick"/>
+        <!-- Modell -->
+        <TextBlock Grid.Row="1" Text="Modell:" VerticalAlignment="Center" Margin="0,6"/>
+        <TextBox x:Name="txtModell" Grid.Row="1" Grid.Column="1" Margin="0,4"/>
+
+        <!-- Kapazität -->
+        <TextBlock Grid.Row="2" Text="Kapazität (GB):" VerticalAlignment="Center" Margin="0,6"/>
+        <TextBox x:Name="txtKapazitaetGb" Grid.Row="2" Grid.Column="1" Margin="0,4"/>
+
+        <!-- Typ -->
+        <TextBlock Grid.Row="3" Text="Typ:" VerticalAlignment="Center" Margin="0,6"/>
+        <ComboBox x:Name="cmbTyp" Grid.Row="3" Grid.Column="1" Margin="0,4"
+                  HorizontalAlignment="Stretch"/>
+
+        <!-- Takt -->
+        <TextBlock Grid.Row="4" Text="Takt (MHz):" VerticalAlignment="Center" Margin="0,6"/>
+        <TextBox x:Name="txtTaktMhz" Grid.Row="4" Grid.Column="1" Margin="0,4"/>
+
+        <!-- Buttons -->
+        <StackPanel Grid.Row="5" Grid.ColumnSpan="2" Orientation="Horizontal"
+                    HorizontalAlignment="Right" Margin="0,12,0,0" Spacing="8">
+            <Button Content="Speichern" MinWidth="110" Click="OnSaveClick"/>
+            <Button Content="Abbrechen" MinWidth="100" Click="OnCancelClick"/>
         </StackPanel>
     </Grid>
 </UserControl>

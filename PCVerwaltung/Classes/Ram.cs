@@ -1,4 +1,4 @@
-namespace PCVerwaltung.Classes
+﻿namespace PCVerwaltung.Classes
 {
     public class Ram
     {

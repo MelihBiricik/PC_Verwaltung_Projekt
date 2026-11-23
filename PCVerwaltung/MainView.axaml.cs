@@ -41,7 +41,7 @@ namespace PCVerwaltung
         private void OnMenuRam(object? sender, RoutedEventArgs e)
         {
             var view = new RamView();
-            view.Saved += data => App.Rams.Add(data);
+            view.Gespeichert += data => App.Rams.Add(data);
             ContentHost.Content = view;
         }
         private void OnMenuAllLists(object? sender, RoutedEventArgs e) => ContentHost.Content = new AllListsView();

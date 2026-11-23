@@ -9,7 +9,7 @@ namespace PCVerwaltung
 {
     public partial class RamView : UserControl
     {
-        public event Action<Ram>? Saved;
+        public event Action<Ram>? Gespeichert;
 
         public RamView()
         {
@@ -58,7 +58,7 @@ namespace PCVerwaltung
 
             var data = new Ram(txtHersteller.Text!.Trim(), txtModell.Text!.Trim(), kapazitaetGb, (RamTyp)cmbTyp.SelectedItem!, taktMhz);
 
-            Saved?.Invoke(data);
+            Gespeichert?.Invoke(data);
 
             await Dialogs.ShowMessage(this, "RAM",
                 $"Gespeichert:\nHersteller: {data.Hersteller}\nModell: {data.Modell}\nKapazität: {data.KapazitaetGb} GB\nTyp: {data.Typ}\nTakt: {data.TaktMhz} MHz");
