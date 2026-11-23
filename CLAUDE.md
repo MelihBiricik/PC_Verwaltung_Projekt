@@ -21,6 +21,7 @@ Avalonia 11 desktop app (.NET 8, Material.Avalonia) to manage PC hardware, assem
 - **`free-coder` agent:** writes the code via free OmniRoute models (`free-model` skill); haiku is only its thin wrapper.
 - **`code-reviewer` agent (sonnet):** reviews every change; its `VERDICT: OK to commit` is the gate for auto-merge.
 - **Board / git / PRs:** `.claude/scripts/taskboard.py` (`taskboard` skill) — no LLM.
+- **`issue-runner` agent (sonnet):** runs `/work-task` for one issue in its own context (skill uses `context: fork`), so the main session stays small.
 - **Automatic pipeline:** `/work-task` takes the next To Do issue → spec → free-coder → build → review → PR → auto-merge → Done. `/loop /work-task` processes the whole queue. Issues labelled `needs-design` are skipped until a decision is made.
 - New component/entity → follow the `new-component` skill.
 

@@ -1,11 +1,16 @@
 ---
 name: work-task
 description: Automatic pipeline that pulls the next issue from the PCVerwaltung Taskboard (#8) and takes it all the way to a merged PR — spec by Claude, code by the free OmniRoute models (free-coder), build gate, Claude review, auto-merge, card to Done. Use when the user says "work on the board", "next task", "do issue #n", "process the Taskboard", or runs /work-task (alone or via /loop /work-task). Optional argument: an issue number.
+context: fork
+agent: issue-runner
+background: false
 ---
 
 # work-task — one Taskboard issue, end to end
 
-Work in the main session (Claude). Board/git steps use `python3 .claude/scripts/taskboard.py` (see the `taskboard` skill). Do not ask the user anything during the run — decide, or park the issue with `needs-design`.
+Issue to work on: $ARGUMENTS (empty = take the next one from the board).
+
+This runs inside the `issue-runner` agent (Sonnet) in a fresh context, not in the main session. Board/git steps use `python3 .claude/scripts/taskboard.py` (see the `taskboard` skill). Do not ask the user anything during the run — decide, or park the issue with `needs-design`.
 
 ## 0. Pick the issue
 - Argument given → use that issue number.
