@@ -8,6 +8,15 @@ namespace PCVerwaltung
 {
     public partial class App : Application
     {
+        public static ObservableCollection<Ram> Rams { get; } = new()
+        {
+            new Ram("Corsair",   "Vengeance LPX",  16, RamTyp.DDR4, 3200),
+            new Ram("G.Skill",   "Ripjaws V",      32, RamTyp.DDR4, 3600),
+            new Ram("Kingston",  "Fury Beast",     16, RamTyp.DDR5, 5600),
+            new Ram("Crucial",   "Pro",            32, RamTyp.DDR5, 6000),
+            new Ram("Corsair",   "Dominator",      64, RamTyp.DDR5, 6400),
+        };
+
         public static ObservableCollection<Case> Cases { get; } = new()
         {
             new Case("Fractal Design", "Meshify 2",       Formfaktor.ATX),
@@ -61,6 +70,7 @@ namespace PCVerwaltung
     public class AppData
     {
         public ObservableCollection<Case> Cases => App.Cases;
+        public ObservableCollection<Ram> Rams => App.Rams;
         public ObservableCollection<CPU> CPUs => App.CPUs;
         public ObservableCollection<Mainboard> Mainboards => App.Mainboards;
         public ObservableCollection<PC> PCs => App.PCs;

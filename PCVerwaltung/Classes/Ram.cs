@@ -1,12 +1,20 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace PCVerwaltung.Classes
+﻿namespace PCVerwaltung.Classes
 {
-    class Ram
+    public class Ram
     {
+        public string Hersteller { get; set; } = "";
+        public string Modell { get; set; } = "";
+        public int KapazitaetGb { get; set; }
+        public RamTyp Typ { get; set; } = RamTyp.DDR4;
+        public int TaktMhz { get; set; }
+
+        public Ram(string hersteller, string modell, int kapazitaetGb, RamTyp typ, int taktMhz)
+        {
+            Hersteller = hersteller;
+            Modell = modell;
+            KapazitaetGb = kapazitaetGb;
+            Typ = typ;
+            TaktMhz = taktMhz;
+        }
     }
 }

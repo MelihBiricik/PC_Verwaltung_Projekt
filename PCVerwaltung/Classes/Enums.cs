@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 namespace PCVerwaltung.Classes
 {
     public enum Formfaktor { ATX, MicroATX, MiniITX }
+    public enum RamTyp { DDR4, DDR5 }
     public enum SockelTyp
     {
         AM4,
