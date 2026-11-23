@@ -2,8 +2,27 @@
              xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <Grid Margin="16">
-        <TextBlock Text="RAM erfassen [ToDo]"
-                   FontSize="20" FontWeight="SemiBold"/>
-        <!-- TODO: Felder/Logik nach Bedarf -->
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Grid.Row="0" Text="RAM erfassen"
+                   FontSize="20" FontWeight="SemiBold" Margin="0,0,0,16"/>
+
+        <TextBox Grid.Row="1" x:Name="txtHersteller" Watermark="Hersteller"/>
+        <TextBox Grid.Row="2" x:Name="txtModell" Watermark="Modell"/>
+        <TextBox Grid.Row="3" x:Name="txtKapazitaetGb" Watermark="Kapazität (GB)"/>
+        <ComboBox Grid.Row="4" x:Name="cmbTyp"/>
+        <TextBox Grid.Row="5" x:Name="txtTaktMhz"/>
+
+        <StackPanel Grid.Row="6" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+            <Button Content="Speichern" Width="100" Margin="0,0,8,0" Click="OnSaveClick"/>
+            <Button Content="Abbrechen" Width="100" Click="OnCancelClick"/>
+        </StackPanel>
     </Grid>
 </UserControl>

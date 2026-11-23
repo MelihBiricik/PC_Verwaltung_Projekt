@@ -21,6 +21,21 @@
                 </DataGrid>
             </TabItem>
 
+            <!-- RAM -->
+            <TabItem Header="RAM">
+                <DataGrid ItemsSource="{Binding Rams}"
+                          AutoGenerateColumns="False" IsReadOnly="True"
+                          HeadersVisibility="Column" Margin="4">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn x:DataType="klassen:Ram" Header="Hersteller" Binding="{Binding Hersteller}" Width="*" />
+                        <DataGridTextColumn x:DataType="klassen:Ram" Header="Modell"     Binding="{Binding Modell}"     Width="2*" />
+                        <DataGridTextColumn x:DataType="klassen:Ram" Header="Kapazität (GB)" Binding="{Binding KapazitaetGb}" Width="*" />
+                        <DataGridTextColumn x:DataType="klassen:Ram" Header="Typ"        Binding="{Binding Typ}"        Width="*" />
+                        <DataGridTextColumn x:DataType="klassen:Ram" Header="Takt (MHz)" Binding="{Binding TaktMhz}"     Width="*" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </TabItem>
+
             <!-- Mainboards -->
             <TabItem Header="Mainboards">
                 <DataGrid ItemsSource="{Binding Mainboards}"

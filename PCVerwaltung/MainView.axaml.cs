@@ -38,7 +38,12 @@ namespace PCVerwaltung
             ContentHost.Content = view;
         }
 
-        private void OnMenuRam(object? sender, RoutedEventArgs e) => ContentHost.Content = new RamView();
+        private void OnMenuRam(object? sender, RoutedEventArgs e)
+        {
+            var view = new RamView();
+            view.Saved += data => App.Rams.Add(data);
+            ContentHost.Content = view;
+        }
         private void OnMenuAllLists(object? sender, RoutedEventArgs e) => ContentHost.Content = new AllListsView();
 
         // Kunden > Einpflegen: Funktion noch nicht implementiert
