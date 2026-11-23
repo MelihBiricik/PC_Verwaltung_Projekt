@@ -16,7 +16,7 @@ Exit code 0 = green. Exit code 2 = .NET SDK missing: install it without sudo wit
 - `AVLN…` errors come from XAML: check `x:Class`, `x:Name`, element names, namespaces.
 - `CS0103/CS1061` on a control name: the `x:Name` in `.axaml` and the code-behind don't match.
 - `CS0246` type not found: missing `using PCVerwaltung.Classes;` or a WPF-only type (`System.Windows.*`, `MessageBox`) — replace with Avalonia equivalents / `Dialogs.ShowMessage`.
-- Bindings are not compiled (`AvaloniaUseCompiledBindingsByDefault=false`): a green build does not prove `{Binding X}` names are right — code-reviewer checks those.
+- Compiled bindings are on: `AVLN2000 Unable to resolve property …` = binding typo or wrong `x:DataType`. `AVLN2100 … without an explicit x:DataType` = add `x:DataType` (`local:AppData` on the view, `klassen:<Model>` on DataTemplates/DataGrid columns, not on the DataGrid itself).
 - Warnings about nullable are fine unless they hide a real bug.
 
 Simple errors → send back to `free-coder`. Confusing ones → fix in the main session.

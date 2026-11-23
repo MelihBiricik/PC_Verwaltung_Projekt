@@ -10,7 +10,7 @@ Review the current changes against `main` (`git diff main`, plus untracked files
 ## Check
 - **Acceptance criteria:** every point of the issue is done; nothing unrelated was changed.
 - **Correctness:** null handling (Nullable is enabled), casts from `ComboBox.SelectedItem`, event wiring between view and `MainView`, data added to the right `App.*` collection, sample data still consistent (e.g. PC combinations still compatible).
-- **Avalonia:** `x:Class` matches namespace + class name, `x:Name` controls exist in code-behind, bindings use properties on `App.Data` (`AppData`) — compiled bindings are off, so binding typos fail silently at runtime: check every `{Binding X}` against the model's property names.
+- **Avalonia:** `x:Class` matches namespace + class name, `x:Name` controls exist in code-behind. Compiled bindings are **on**: every view/DataTemplate/DataGrid column with `{Binding}` needs an `x:DataType` (`local:AppData` for the view, `klassen:<Model>` for templates and columns — not on the DataGrid itself). No `ReflectionBinding` workarounds.
 - **German code:** new identifiers (classes, properties, methods, variables, events, `x:Name`), comments and UI texts are German (ae/oe/ue in identifiers). English names in *new* code = finding. Existing English members may stay unless the issue asks to rename them.
 - **Conventions:** namespace `PCVerwaltung` / `PCVerwaltung.Classes`, form views follow `GehaeuseView` (validation helpers, saved event, `Dialogs.ShowMessage`, reset).
 - **Free-model artifacts:** hallucinated APIs (WPF-only types like `MessageBox`, `System.Windows.*`), unused usings, missing files, placeholder/TODO code, truncated files.
