@@ -221,6 +221,7 @@ def cmd_merge(a):
     run("git", "checkout", "main")
     run("git", "pull", "--ff-only")
     run("git", "branch", "-D", name, check=False)
+    run("git", "fetch", "--prune", check=False)  # drop stale origin/<branch> refs deleted by the merge
     set_field(item_for(a.n)["id"], "Status", "Done")
     print(f"PR #{pr} merged, #{a.n} -> Done")
 
