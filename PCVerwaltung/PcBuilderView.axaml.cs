@@ -42,17 +42,11 @@ namespace PCVerwaltung
                 return;
             }
 
-            // Optional: CPU↔Mainboard-Sockel prüfen, falls CPU.Sockel existiert
-            var cpuSockelProp = typeof(CPU).GetProperty("Sockel");
-            if (cpuSockelProp != null)
+            // CPU ↔ Mainboard Sockel prüfen
+            if (selCpu.Sockel != selMb.Sockel)
             {
-                var cpuSockel = cpuSockelProp.GetValue(selCpu);
-                if (!Equals(cpuSockel, selMb.Sockel))
-                {
-                    await Dialogs.ShowMessage(this, "Inkompatibel",
-                        $"Sockel nicht kompatibel:\nCPU {cpuSockel} ↔ Board {selMb.Sockel}");
-                    return;
-                }
+                await Dialogs.ShowMessage(this, "Inkompatibel", $"Sockel nicht kompatibel:\nCPU {selCpu.Sockel} ↔ Board {selMb.Sockel}");
+                return;
             }
 
             // Speichern – ObservableCollection aktualisiert die Liste automatisch

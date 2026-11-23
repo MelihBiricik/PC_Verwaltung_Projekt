@@ -19,11 +19,11 @@ namespace PCVerwaltung
 
         public static ObservableCollection<CPU> CPUs { get; } = new()
         {
-            new CPU("AMD Ryzen 7 7800X3D", 4.2),
-            new CPU("Intel Core i5-13600K",3.5),
-            new CPU("AMD Ryzen 5 5600",    3.5),
-            new CPU("Intel Core i7-12700F",2.1),
-            new CPU("AMD Ryzen 7 5700G",   3.8),
+            new CPU("AMD Ryzen 7 7800X3D", 4.2, SockelTyp.AM5),
+            new CPU("Intel Core i5-13600K", 3.5, SockelTyp.LGA1700),
+            new CPU("AMD Ryzen 5 5600",    3.5, SockelTyp.AM4),
+            new CPU("Intel Core i7-12700F", 2.1, SockelTyp.LGA1700),
+            new CPU("AMD Ryzen 7 5700G",   3.8, SockelTyp.AM4),
         };
 
         public static ObservableCollection<Mainboard> Mainboards { get; } = new()
@@ -41,7 +41,7 @@ namespace PCVerwaltung
             new PC(Cases[1], CPUs[1], Mainboards[1]),
             new PC(Cases[2], CPUs[2], Mainboards[2]),
             new PC(Cases[3], CPUs[3], Mainboards[4]),
-            new PC(Cases[4], CPUs[4], Mainboards[3]),
+            new PC(Cases[4], CPUs[0], Mainboards[3]),
         };
 
         /// <summary>DataContext für die Views (Bindings brauchen Instanz-Properties).</summary>

@@ -11,13 +11,16 @@ namespace PCVerwaltung.Classes
         
         public double Taktfrequenz { get; set; } = 0.0;
         public string Modell { get; set; } = "";
+        public SockelTyp Sockel { get; set; }
 
-        public CPU(string modell, double taktfrequenz)
+        public CPU(string modell, double taktfrequenz, SockelTyp sockel)
         {
             Modell = modell;
             Taktfrequenz = taktfrequenz;
+            Sockel = sockel;
         }
 
         
+        public override string ToString() => $"{Modell} ({Taktfrequenz:0.##} GHz, {Sockel})";
     }
 }
