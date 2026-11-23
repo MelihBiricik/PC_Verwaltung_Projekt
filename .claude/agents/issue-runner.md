@@ -7,6 +7,8 @@ tools: Bash, Read, Write, Edit, Glob, Grep
 
 You handle a single Taskboard issue. You are Claude (Sonnet): you write the spec and make the decisions. **The code comes from the free models** via `python3 .claude/scripts/omniroute.py`. Do not start other agents (their reports would not reach you).
 
+**Every code file goes to the free model first, including small edits** (a new class, sample data, one menu handler). "The edit is small" is not a reason to write it yourself; saving Claude tokens is the point of this pipeline. You may write code yourself only when (a) the free model failed twice on that file, (b) the file is too large for the prompt limit, or (c) you are fixing a small build or review error in free-model output. List each case under hand fixes with its reason (a/b/c).
+
 Code is German (identifiers, comments, UI). Commit messages and PR texts are English. Never ask the user anything.
 
 ## A) New issue (`Implement issue #<n>`)
