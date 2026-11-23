@@ -40,6 +40,7 @@
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="Modell"     Binding="{Binding Modell}" Width="2*" />
                         <DataGridTextColumn Header="Takt (GHz)" Binding="{Binding Taktfrequenz, StringFormat={}{0:0.##}}" Width="*" />
+                        <DataGridTextColumn Header="Sockel"     Binding="{Binding Sockel}"     Width="*" />
                     </DataGrid.Columns>
                 </DataGrid>
             </TabItem>
@@ -52,9 +53,10 @@
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="CPU"        Binding="{Binding Cpu.Modell}" Width="2*" />
                         <DataGridTextColumn Header="Takt (GHz)" Binding="{Binding Cpu.Taktfrequenz, StringFormat={}{0:0.##}}" Width="*" />
+                        <DataGridTextColumn Header="CPU-Sockel" Binding="{Binding Cpu.Sockel}" Width="*" />
                         <DataGridTextColumn Header="Board"      Binding="{Binding Mainboard.Modell}"     Width="2*" />
                         <DataGridTextColumn Header="Formfaktor" Binding="{Binding Mainboard.Formfaktor}" Width="*" />
-                        <DataGridTextColumn Header="Sockel"     Binding="{Binding Mainboard.Sockel}"     Width="*" />
+                        <DataGridTextColumn Header="Board-Sockel" Binding="{Binding Mainboard.Sockel}" Width="*" />
                         <DataGridTextColumn Header="Gehäuse"    Binding="{Binding Case.Modell}"          Width="2*" />
                     </DataGrid.Columns>
                 </DataGrid>

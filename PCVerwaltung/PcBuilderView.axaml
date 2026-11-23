@@ -74,6 +74,9 @@
                                     <Run Text=" – "/>
                                     <Run Text="{Binding Taktfrequenz, StringFormat={}{0:0.##}}"/>
                                     <Run Text=" GHz"/>
+                                    <Run Text=" ("/>
+                                    <Run Text="{Binding Sockel}"/>
+                                    <Run Text=")"/>
                                 </TextBlock>
                             </DataTemplate>
                         </ComboBox.ItemTemplate>
@@ -95,9 +98,10 @@
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="CPU"        Binding="{Binding Cpu.Modell}" Width="2*"/>
                         <DataGridTextColumn Header="Takt (GHz)" Binding="{Binding Cpu.Taktfrequenz, StringFormat={}{0:0.##}}" Width="*"/>
+                        <DataGridTextColumn Header="CPU-Sockel" Binding="{Binding Cpu.Sockel}" Width="*"/>
                         <DataGridTextColumn Header="Mainboard"  Binding="{Binding Mainboard.Modell}"     Width="2*"/>
                         <DataGridTextColumn Header="Formfaktor" Binding="{Binding Mainboard.Formfaktor}" Width="*"/>
-                        <DataGridTextColumn Header="Sockel"     Binding="{Binding Mainboard.Sockel}"     Width="*"/>
+                        <DataGridTextColumn Header="Board-Sockel" Binding="{Binding Mainboard.Sockel}" Width="*"/>
                         <DataGridTextColumn Header="Gehäuse"    Binding="{Binding Case.Modell}"          Width="2*"/>
                     </DataGrid.Columns>
                 </DataGrid>
