@@ -13,6 +13,13 @@ Avalonia 11 desktop app (.NET 8, Material.Avalonia) to manage PC hardware, assem
 - Existing English members (`OnSaveClick`, `ResetFields`, `Saved`, `OnMenu…`) stay until an issue asks to rename them.
 - **English:** agents, skills, scripts, commit messages, PR titles.
 
+## OOP and clean code
+- **Constructor validates:** model classes take every required value in the constructor and reject invalid input with `ArgumentException` and a German message (empty `Hersteller`/`Modell`, numbers ≤ 0, wrong PLZ format), like `Mainboard`. An object is never in an invalid state.
+- **Encapsulation:** properties, no public fields; give a property a public setter only when the UI or another class must change it.
+- **One job per class:** models in `Classes/` hold data and their own validation, no UI code (`Dialogs`, controls); views handle input and messages.
+- **Small and clear:** short methods with German names that say what they do; extract repeated code into a helper instead of copying it; override `ToString()` in model classes.
+- **No inheritance on your own:** don't add base classes or interfaces (e.g. a shared `Komponente`) unless an issue asks for it; that decision is open in issue #6.
+
 ## Build
 `.claude/scripts/build.sh` (or `build.sh run`), see `build-check` skill. .NET 8 SDK lives in `~/.dotnet`.
 
