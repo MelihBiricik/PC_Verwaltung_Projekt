@@ -20,39 +20,39 @@ namespace PCVerwaltung
             cmbSchnittstelle.SelectedItem = SsdSchnittstelle.SATA;
         }
 
-        private async void OnSaveClick(object? sender, RoutedEventArgs e)
+        private async void BeimSpeichernKlicken(object? sender, RoutedEventArgs e)
         {
-            ClearAllErrors();
+            AlleFehlerLoeschen();
 
             bool ok = true;
 
             if (string.IsNullOrWhiteSpace(txtHersteller.Text))
             {
-                SetError(txtHersteller, "Bitte Hersteller angeben.");
+                FehlerSetzen(txtHersteller, "Bitte Hersteller angeben.");
                 ok = false;
             }
 
             if (string.IsNullOrWhiteSpace(txtModell.Text))
             {
-                SetError(txtModell, "Bitte Modell angeben.");
+                FehlerSetzen(txtModell, "Bitte Modell angeben.");
                 ok = false;
             }
 
             if (!decimal.TryParse(txtPreis.Text, NumberStyles.Number, CultureInfo.CurrentCulture, out var preis))
             {
-                SetError(txtPreis, "Bitte einen gültigen Preis angeben.");
+                FehlerSetzen(txtPreis, "Bitte einen gültigen Preis angeben.");
                 ok = false;
             }
 
             if (!int.TryParse(txtKapazitaetGb.Text, out int kapazitaetGb) || kapazitaetGb <= 0)
             {
-                SetError(txtKapazitaetGb, "Bitte Kapazität (GB) angeben.");
+                FehlerSetzen(txtKapazitaetGb, "Bitte Kapazität (GB) angeben.");
                 ok = false;
             }
 
             if (cmbSchnittstelle.SelectedItem == null)
             {
-                SetError(cmbSchnittstelle, "Bitte Schnittstelle angeben.");
+                FehlerSetzen(cmbSchnittstelle, "Bitte Schnittstelle angeben.");
                 ok = false;
             }
 
@@ -67,7 +67,7 @@ namespace PCVerwaltung
                 await Dialogs.ShowMessage(this, "SSD",
                     $"Gespeichert:\nHersteller: {data.Hersteller}\nModell: {data.Modell}\nPreis: {data.Preis:0.00} €\nKapazität: {data.KapazitaetGb} GB\nSchnittstelle: {data.Schnittstelle}");
 
-                ResetFields();
+                FelderZuruecksetzen();
             }
             catch (ArgumentException ex)
             {
@@ -76,42 +76,42 @@ namespace PCVerwaltung
             }
         }
 
-        private void OnCancelClick(object? sender, RoutedEventArgs e) => ResetFields();
+        private void BeimAbbrechenKlicken(object? sender, RoutedEventArgs e) => FelderZuruecksetzen();
 
-        private void ResetFields()
+        private void FelderZuruecksetzen()
         {
             txtHersteller.Text = "";
             txtModell.Text = "";
             txtPreis.Text = "";
             txtKapazitaetGb.Text = "";
             cmbSchnittstelle.SelectedIndex = 0;
-            ClearAllErrors();
+            AlleFehlerLoeschen();
         }
 
         #region Simple-Validation-Helpers
-        private static readonly IBrush ErrorBrush = new SolidColorBrush(Color.FromRgb(220, 20, 60)); // Crimson
+        private static readonly IBrush FehlerPinsel = new SolidColorBrush(Color.FromRgb(220, 20, 60)); // Crimson
 
-        private static void SetError(TemplatedControl c, string msg)
+        private static void FehlerSetzen(TemplatedControl c, string msg)
         {
-            c.BorderBrush = ErrorBrush;
+            c.BorderBrush = FehlerPinsel;
             c.BorderThickness = new Thickness(1.5);
             ToolTip.SetTip(c, msg);
         }
 
-        private static void ClearError(TemplatedControl c)
+        private static void FehlerLoeschen(TemplatedControl c)
         {
             c.ClearValue(TemplatedControl.BorderBrushProperty);
             c.ClearValue(TemplatedControl.BorderThicknessProperty);
             c.ClearValue(ToolTip.TipProperty);
         }
 
-        private void ClearAllErrors()
+        private void AlleFehlerLoeschen()
         {
-            ClearError(txtHersteller);
-            ClearError(txtModell);
-            ClearError(txtPreis);
-            ClearError(txtKapazitaetGb);
-            ClearError(cmbSchnittstelle);
+            FehlerLoeschen(txtHersteller);
+            FehlerLoeschen(txtModell);
+            FehlerLoeschen(txtPreis);
+            FehlerLoeschen(txtKapazitaetGb);
+            FehlerLoeschen(cmbSchnittstelle);
         }
         #endregion
     }
