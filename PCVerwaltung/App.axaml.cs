@@ -19,20 +19,20 @@ namespace PCVerwaltung
 
         public static ObservableCollection<Case> Cases { get; } = new()
         {
-            new Case("Fractal Design", "Meshify 2",       Formfaktor.ATX),
-            new Case("Cooler Master",  "NR400",           Formfaktor.MicroATX),
-            new Case("NZXT",           "H1",              Formfaktor.MiniITX),
-            new Case("be quiet!",      "Pure Base 500DX", Formfaktor.ATX),
-            new Case("Lian Li",        "O11 Dynamic",     Formfaktor.ATX),
+            new Case("Fractal Design", "Meshify 2", 119.90m, Formfaktor.ATX),
+            new Case("Cooler Master",  "NR400", 89.90m, Formfaktor.MicroATX),
+            new Case("NZXT",           "H1", 179.90m, Formfaktor.MiniITX),
+            new Case("be quiet!",      "Pure Base 500DX", 129.90m, Formfaktor.ATX),
+            new Case("Lian Li",        "O11 Dynamic", 119.90m, Formfaktor.ATX),
         };
 
         public static ObservableCollection<CPU> CPUs { get; } = new()
         {
-            new CPU("AMD Ryzen 7 7800X3D",  4.2, SockelTyp.AM5),
-            new CPU("Intel Core i5-13600K", 3.5, SockelTyp.LGA1700),
-            new CPU("AMD Ryzen 5 5600",     3.5, SockelTyp.AM4),
-            new CPU("Intel Core i7-12700F", 2.1, SockelTyp.LGA1700),
-            new CPU("AMD Ryzen 7 5700G",    3.8, SockelTyp.AM4),
+            new CPU("AMD", "Ryzen 7 7800X3D", 479.90m, 4.2, SockelTyp.AM5),
+            new CPU("Intel", "Core i5-13600K", 359.90m, 3.5, SockelTyp.LGA1700),
+            new CPU("AMD", "Ryzen 5 5600", 169.90m, 3.5, SockelTyp.AM4),
+            new CPU("Intel", "Core i7-12700F", 299.90m, 2.1, SockelTyp.LGA1700),
+            new CPU("AMD", "Ryzen 7 5700G", 229.90m, 3.8, SockelTyp.AM4),
         };
 
         public static ObservableCollection<Mainboard> Mainboards { get; } = new()

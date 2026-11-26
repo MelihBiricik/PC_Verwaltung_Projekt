@@ -4,6 +4,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Interactivity;
 using Avalonia.Media;
 using PCVerwaltung.Classes;
+using System.Globalization;
 
 namespace PCVerwaltung
 {
@@ -37,14 +38,29 @@ namespace PCVerwaltung
                 ok = false;
             }
 
+            if (!decimal.TryParse(txtPreis.Text, NumberStyles.Number, CultureInfo.CurrentCulture, out var preis))
+            {
+                SetError(txtPreis, "Bitte einen gültigen Preis angeben.");
+                ok = false;
+            }
+
             if (!ok) return;
 
-            var data = new Case(txtHersteller.Text!.Trim(), txtModell.Text!.Trim(), (Formfaktor)cmbFormfaktor.SelectedItem!);
+            Case data;
+            try
+            {
+                data = new Case(txtHersteller.Text!.Trim(), txtModell.Text!.Trim(), preis, (Formfaktor)cmbFormfaktor.SelectedItem!);
+            }
+            catch (ArgumentException ex)
+            {
+                await Dialogs.ShowMessage(this, "Gehäuse", ex.Message);
+                return;
+            }
 
             Saved?.Invoke(data);
 
             await Dialogs.ShowMessage(this, "Gehäuse",
-                $"Gespeichert:\nHersteller: {data.Hersteller}\nModell: {data.Modell}\nFormfaktor: {data.Formfaktor}");
+                $"Gespeichert:\nHersteller: {data.Hersteller}\nModell: {data.Modell}\nFormfaktor: {data.Formfaktor}\nPreis: {data.Preis:0.00} €");
 
             ResetFields();
         }
@@ -55,6 +71,7 @@ namespace PCVerwaltung
         {
             txtHersteller.Text = "";
             txtModell.Text = "";
+            txtPreis.Text = "";
             cmbFormfaktor.SelectedIndex = 0;
             ClearAllErrors();
         }
@@ -81,6 +98,7 @@ namespace PCVerwaltung
             ClearError(txtHersteller);
             ClearError(txtModell);
             ClearError(cmbFormfaktor);
+            ClearError(txtPreis);
         }
         #endregion
     }

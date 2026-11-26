@@ -17,6 +17,7 @@
                         <DataGridTextColumn x:DataType="klassen:Case" Header="Hersteller" Binding="{Binding Hersteller}" Width="*" />
                         <DataGridTextColumn x:DataType="klassen:Case" Header="Modell"     Binding="{Binding Modell}"     Width="2*" />
                         <DataGridTextColumn x:DataType="klassen:Case" Header="Formfaktor" Binding="{Binding Formfaktor}" Width="*" />
+                        <DataGridTextColumn x:DataType="klassen:Case" Header="Preis (€)" Binding="{Binding Preis, StringFormat={}{0:0.00}}" Width="*" />
                     </DataGrid.Columns>
                 </DataGrid>
             </TabItem>
@@ -56,9 +57,11 @@
                           AutoGenerateColumns="False" IsReadOnly="True"
                           HeadersVisibility="Column" Margin="4">
                     <DataGrid.Columns>
+                        <DataGridTextColumn x:DataType="klassen:CPU" Header="Hersteller" Binding="{Binding Hersteller}" Width="*" />
                         <DataGridTextColumn x:DataType="klassen:CPU" Header="Modell"     Binding="{Binding Modell}" Width="2*" />
                         <DataGridTextColumn x:DataType="klassen:CPU" Header="Takt (GHz)" Binding="{Binding Taktfrequenz, StringFormat={}{0:0.##}}" Width="*" />
                         <DataGridTextColumn x:DataType="klassen:CPU" Header="Sockel"     Binding="{Binding Sockel}"     Width="*" />
+                        <DataGridTextColumn x:DataType="klassen:CPU" Header="Preis (€)" Binding="{Binding Preis, StringFormat={}{0:0.00}}" Width="*" />
                     </DataGrid.Columns>
                 </DataGrid>
             </TabItem>

@@ -1,26 +1,25 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System;
 
 namespace PCVerwaltung.Classes
 {
-    public class CPU
+    public class CPU : Komponente
     {
-        
-        public double Taktfrequenz { get; set; } = 0.0;
-        public string Modell { get; set; } = "";
-        public SockelTyp Sockel { get; set; }
+        public double Taktfrequenz { get; }
+        public SockelTyp Sockel { get; }
 
-        public CPU(string modell, double taktfrequenz, SockelTyp sockel)
+        public CPU(string hersteller, string modell, decimal preis, double taktfrequenz, SockelTyp sockel) 
+            : base(hersteller, modell, preis)
         {
-            Modell = modell;
+            if (taktfrequenz <= 0)
+            {
+                throw new ArgumentException("Taktfrequenz muss größer als 0 sein.");
+            }
+
             Taktfrequenz = taktfrequenz;
             Sockel = sockel;
         }
 
-        
-        public override string ToString() => $"{Modell} ({Taktfrequenz:0.##} GHz, {Sockel})";
+        public override string ToString() 
+            => $"{Hersteller} {Modell} ({Taktfrequenz:0.##} GHz, {Sockel}) – {Preis:0.00} €";
     }
 }
