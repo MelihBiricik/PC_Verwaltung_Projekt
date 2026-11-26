@@ -5,6 +5,7 @@ using Avalonia.Interactivity;
 using Avalonia.Media;
 using PCVerwaltung.Classes;
 using System;
+using System.Globalization;
 
 namespace PCVerwaltung
 {
@@ -24,6 +25,12 @@ namespace PCVerwaltung
             FehlerAlleEntfernen();
             bool ok = true;
 
+            if (string.IsNullOrWhiteSpace(txtHersteller.Text))
+            {
+                FehlerSetzen(txtHersteller, "Bitte Hersteller angeben.");
+                ok = false;
+            }
+
             if (string.IsNullOrWhiteSpace(txtModell.Text))
             {
                 FehlerSetzen(txtModell, "Bitte Modell angeben.");
@@ -36,12 +43,29 @@ namespace PCVerwaltung
                 ok = false;
             }
 
+            decimal preis = 0;
+            if (ok && !decimal.TryParse(txtPreis.Text, NumberStyles.Number, CultureInfo.CurrentCulture, out preis))
+            {
+                FehlerSetzen(txtPreis, "Bitte einen gültigen Preis angeben.");
+                ok = false;
+            }
+
             if (!ok) return;
 
-            var cpu = new CPU(txtModell.Text!.Trim(), (double)numTaktfrequenz.Value!.Value, (SockelTyp)cmbSockel.SelectedItem!);
+            CPU cpu;
+            try
+            {
+                cpu = new CPU(txtHersteller.Text!.Trim(), txtModell.Text!.Trim(), preis, (double)numTaktfrequenz.Value!.Value, (SockelTyp)cmbSockel.SelectedItem!);
+            }
+            catch (ArgumentException ex)
+            {
+                await Dialogs.ShowMessage(this, "CPU", ex.Message);
+                return;
+            }
+
             Gespeichert?.Invoke(cpu);
 
-            await Dialogs.ShowMessage(this, "CPU", $"Gespeichert:\nModell: {cpu.Modell}\nTaktfrequenz: {cpu.Taktfrequenz:0.##} GHz\nSockel: {cpu.Sockel}");
+            await Dialogs.ShowMessage(this, "CPU", $"Gespeichert:\nHersteller: {cpu.Hersteller}\nModell: {cpu.Modell}\nPreis: {cpu.Preis:0.00} €\nTaktfrequenz: {cpu.Taktfrequenz:0.##} GHz\nSockel: {cpu.Sockel}");
 
             FelderZuruecksetzen();
         }
@@ -51,6 +75,8 @@ namespace PCVerwaltung
         private void FelderZuruecksetzen()
         {
             txtModell.Text = "";
+            txtHersteller.Text = "";
+            txtPreis.Text = "";
             numTaktfrequenz.Value = 0;
             cmbSockel.SelectedIndex = 0;
             FehlerAlleEntfernen();
@@ -78,6 +104,8 @@ namespace PCVerwaltung
             FehlerEntfernen(txtModell);
             FehlerEntfernen(numTaktfrequenz);
             FehlerEntfernen(cmbSockel);
+            FehlerEntfernen(txtHersteller);
+            FehlerEntfernen(txtPreis);
         }
         #endregion
     }
