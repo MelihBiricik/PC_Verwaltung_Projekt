@@ -1,12 +1,25 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System;
 
 namespace PCVerwaltung.Classes
 {
-    class SSD
+    public class SSD : Komponente
     {
+        public int KapazitaetGb { get; }
+        public SsdSchnittstelle Schnittstelle { get; }
+
+        public SSD(string hersteller, string modell, decimal preis, int kapazitaetGb, SsdSchnittstelle schnittstelle)
+            : base(hersteller, modell, preis)
+        {
+            if (kapazitaetGb <= 0)
+            {
+                throw new ArgumentException("Kapazität muss größer als 0 sein.");
+            }
+
+            KapazitaetGb = kapazitaetGb;
+            Schnittstelle = schnittstelle;
+        }
+
+        public override string ToString()
+            => $"{Hersteller} {Modell} ({KapazitaetGb} GB {Schnittstelle}) – {Preis:0.00} €";
     }
 }

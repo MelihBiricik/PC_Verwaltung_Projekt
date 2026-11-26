@@ -38,6 +38,36 @@
                 </DataGrid>
             </TabItem>
 
+            <!-- SSD -->
+            <TabItem Header="SSD">
+                <DataGrid ItemsSource="{Binding SSDs}"
+                          AutoGenerateColumns="False" IsReadOnly="True"
+                          HeadersVisibility="Column" Margin="4">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn x:DataType="klassen:SSD" Header="Hersteller" Binding="{Binding Hersteller}" Width="*" />
+                        <DataGridTextColumn x:DataType="klassen:SSD" Header="Modell" Binding="{Binding Modell}" Width="2*" />
+                        <DataGridTextColumn x:DataType="klassen:SSD" Header="Kapazität (GB)" Binding="{Binding KapazitaetGb}" Width="*" />
+                        <DataGridTextColumn x:DataType="klassen:SSD" Header="Schnittstelle" Binding="{Binding Schnittstelle}" Width="*" />
+                        <DataGridTextColumn x:DataType="klassen:SSD" Header="Preis (€)" Binding="{Binding Preis, StringFormat={}{0:0.00}}" Width="*" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </TabItem>
+
+            <!-- Netzteil -->
+            <TabItem Header="Netzteil">
+                <DataGrid ItemsSource="{Binding Netzteile}"
+                          AutoGenerateColumns="False" IsReadOnly="True"
+                          HeadersVisibility="Column" Margin="4">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn x:DataType="klassen:Netzteil" Header="Hersteller" Binding="{Binding Hersteller}" Width="*" />
+                        <DataGridTextColumn x:DataType="klassen:Netzteil" Header="Modell" Binding="{Binding Modell}" Width="2*" />
+                        <DataGridTextColumn x:DataType="klassen:Netzteil" Header="Leistung (W)" Binding="{Binding LeistungWatt}" Width="*" />
+                        <DataGridTextColumn x:DataType="klassen:Netzteil" Header="Zertifizierung" Binding="{Binding Zertifizierung}" Width="*" />
+                        <DataGridTextColumn x:DataType="klassen:Netzteil" Header="Preis (€)" Binding="{Binding Preis, StringFormat={}{0:0.00}}" Width="*" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </TabItem>
+
             <!-- Mainboards -->
             <TabItem Header="Mainboards">
                 <DataGrid ItemsSource="{Binding Mainboards}"
