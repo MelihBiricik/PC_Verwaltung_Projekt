@@ -5,6 +5,7 @@ using Avalonia.Interactivity;
 using Avalonia.Media;
 using PCVerwaltung.Classes;
 using System;
+using System.Globalization;
 
 namespace PCVerwaltung
 {
@@ -19,6 +20,8 @@ namespace PCVerwaltung
             cmbFormfaktor.SelectedIndex = 0;
             cmbSockel.ItemsSource = Enum.GetValues<SockelTyp>();
             cmbSockel.SelectedIndex = 0;
+            cmbRamTyp.ItemsSource = Enum.GetValues<RamTyp>();
+            cmbRamTyp.SelectedIndex = 0;
         }
 
         private async void BeimSpeichernKlick(object? sender, RoutedEventArgs e)
@@ -50,14 +53,34 @@ namespace PCVerwaltung
                 ok = false;
             }
 
+            if (cmbRamTyp.SelectedItem == null)
+            {
+                FehlerSetzen(cmbRamTyp, "Bitte RAM-Typ wählen.");
+                ok = false;
+            }
+
+            if (!decimal.TryParse(txtPreis.Text, NumberStyles.Number, CultureInfo.CurrentCulture, out var preis))
+            {
+                FehlerSetzen(txtPreis, "Bitte einen gültigen Preis angeben.");
+                ok = false;
+            }
+
             if (!ok) return;
 
-            var mainboard = new Mainboard(txtHersteller.Text!.Trim(), txtModell.Text!.Trim(), (Formfaktor)cmbFormfaktor.SelectedItem!, (SockelTyp)cmbSockel.SelectedItem!);
-            Gespeichert?.Invoke(mainboard);
+            try
+            {
+                var mainboard = new Mainboard(txtHersteller.Text!.Trim(), txtModell.Text!.Trim(), preis, (Formfaktor)cmbFormfaktor.SelectedItem!, (SockelTyp)cmbSockel.SelectedItem!, (RamTyp)cmbRamTyp.SelectedItem!);
+                Gespeichert?.Invoke(mainboard);
 
-            await Dialogs.ShowMessage(this, "Mainboard", $"Gespeichert:\nHersteller: {mainboard.Hersteller}\nModell: {mainboard.Modell}\nFormfaktor: {mainboard.Formfaktor}\nSockel: {mainboard.Sockel}");
+                await Dialogs.ShowMessage(this, "Mainboard", $"Gespeichert:\nHersteller: {mainboard.Hersteller}\nModell: {mainboard.Modell}\nFormfaktor: {mainboard.Formfaktor}\nSockel: {mainboard.Sockel}\nRAM-Typ: {mainboard.RamTyp}\nPreis: {mainboard.Preis:0.00} €");
 
-            FelderZuruecksetzen();
+                FelderZuruecksetzen();
+            }
+            catch (ArgumentException ex)
+            {
+                await Dialogs.ShowMessage(this, "Mainboard", ex.Message);
+                return;
+            }
         }
 
         private void BeimAbbrechenKlick(object? sender, RoutedEventArgs e) => FelderZuruecksetzen();
@@ -68,6 +91,8 @@ namespace PCVerwaltung
             txtModell.Text = "";
             cmbFormfaktor.SelectedIndex = 0;
             cmbSockel.SelectedIndex = 0;
+            cmbRamTyp.SelectedIndex = 0;
+            txtPreis.Text = "";
             FehlerAlleEntfernen();
         }
 
@@ -94,6 +119,8 @@ namespace PCVerwaltung
             FehlerEntfernen(txtModell);
             FehlerEntfernen(cmbFormfaktor);
             FehlerEntfernen(cmbSockel);
+            FehlerEntfernen(cmbRamTyp);
+            FehlerEntfernen(txtPreis);
         }
         #endregion
     }

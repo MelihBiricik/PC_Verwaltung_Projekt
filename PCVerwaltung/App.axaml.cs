@@ -10,11 +10,11 @@ namespace PCVerwaltung
     {
         public static ObservableCollection<Ram> Rams { get; } = new()
         {
-            new Ram("Corsair",   "Vengeance LPX",  16, RamTyp.DDR4, 3200),
-            new Ram("G.Skill",   "Ripjaws V",      32, RamTyp.DDR4, 3600),
-            new Ram("Kingston",  "Fury Beast",     16, RamTyp.DDR5, 5600),
-            new Ram("Crucial",   "Pro",            32, RamTyp.DDR5, 6000),
-            new Ram("Corsair",   "Dominator",      64, RamTyp.DDR5, 6400),
+            new Ram("Corsair",   "Vengeance LPX", 49.90m, 16, RamTyp.DDR4, 3200),
+            new Ram("G.Skill",   "Ripjaws V",      89.90m, 32, RamTyp.DDR4, 3600),
+            new Ram("Kingston",  "Fury Beast",     99.90m, 16, RamTyp.DDR5, 5600),
+            new Ram("Crucial",   "Pro",            119.90m, 32, RamTyp.DDR5, 6000),
+            new Ram("Corsair",   "Dominator",      249.90m, 64, RamTyp.DDR5, 6400),
         };
 
         public static ObservableCollection<Case> Cases { get; } = new()
@@ -37,11 +37,11 @@ namespace PCVerwaltung
 
         public static ObservableCollection<Mainboard> Mainboards { get; } = new()
         {
-            new Mainboard("ASUS",     "TUF GAMING B650-PLUS", Formfaktor.ATX,      SockelTyp.AM5),
-            new Mainboard("MSI",      "PRO B760M-A",          Formfaktor.MicroATX, SockelTyp.LGA1700),
-            new Mainboard("Gigabyte", "B550I AORUS PRO AX",   Formfaktor.MiniITX,  SockelTyp.AM4),
-            new Mainboard("ASRock",   "B650M Pro RS",         Formfaktor.MicroATX, SockelTyp.AM5),
-            new Mainboard("ASUS",     "ROG Strix Z690-A",     Formfaktor.ATX,      SockelTyp.LGA1700),
+            new Mainboard("ASUS",     "TUF GAMING B650-PLUS", 149.90m, Formfaktor.ATX,      SockelTyp.AM5, RamTyp.DDR5),
+            new Mainboard("MSI",      "PRO B760M-A",          119.90m, Formfaktor.MicroATX, SockelTyp.LGA1700, RamTyp.DDR5),
+            new Mainboard("Gigabyte", "B550I AORUS PRO AX",   99.90m, Formfaktor.MiniITX,  SockelTyp.AM4, RamTyp.DDR4),
+            new Mainboard("ASRock",   "B650M Pro RS",         129.90m, Formfaktor.MicroATX, SockelTyp.AM5, RamTyp.DDR5),
+            new Mainboard("ASUS",     "ROG Strix Z690-A",     249.90m, Formfaktor.ATX,      SockelTyp.LGA1700, RamTyp.DDR5),
         };
 
         public static ObservableCollection<PC> PCs { get; } = new()
