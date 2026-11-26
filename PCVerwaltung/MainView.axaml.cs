@@ -44,6 +44,21 @@ namespace PCVerwaltung
             view.Gespeichert += data => App.Rams.Add(data);
             ContentHost.Content = view;
         }
+
+        private void OnMenuSsd(object? sender, RoutedEventArgs e)
+        {
+            var view = new SsdView();
+            view.Gespeichert += data => App.SSDs.Add(data);
+            ContentHost.Content = view;
+        }
+
+        private void OnMenuNetzteil(object? sender, RoutedEventArgs e)
+        {
+            var view = new NetzteilView();
+            view.Gespeichert += data => App.Netzteile.Add(data);
+            ContentHost.Content = view;
+        }
+
         private void OnMenuAllLists(object? sender, RoutedEventArgs e) => ContentHost.Content = new AllListsView();
 
         // Kunden > Einpflegen: Funktion noch nicht implementiert

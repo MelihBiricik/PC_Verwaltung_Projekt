@@ -17,6 +17,24 @@ namespace PCVerwaltung
             new Ram("Corsair",   "Dominator",      249.90m, 64, RamTyp.DDR5, 6400),
         };
 
+        public static ObservableCollection<SSD> SSDs { get; } = new()
+        {
+            new SSD("Samsung", "980 Pro", 119.90m, 1000, SsdSchnittstelle.NVMe),
+            new SSD("Western Digital", "Black SN850X", 149.90m, 1000, SsdSchnittstelle.NVMe),
+            new SSD("Crucial", "P3 Plus", 69.90m, 500, SsdSchnittstelle.SATA),
+            new SSD("Kingston", "KC3000", 199.90m, 2000, SsdSchnittstelle.NVMe),
+            new SSD("ADATA", "XPG S11 Pro", 89.90m, 1000, SsdSchnittstelle.NVMe),
+        };
+
+        public static ObservableCollection<Netzteil> Netzteile { get; } = new()
+        {
+            new Netzteil("be quiet!", "Pure Power 12 M", 99.90m, 750, Effizienz.Gold),
+            new Netzteil("Corsair", "RM750e", 119.90m, 750, Effizienz.Gold),
+            new Netzteil("Seasonic", "Focus GX-750", 129.90m, 750, Effizienz.Gold),
+            new Netzteil("MSI", "Mag A750BN", 79.90m, 750, Effizienz.Bronze),
+            new Netzteil("Cooler Master", "V750 Gold", 109.90m, 750, Effizienz.Gold),
+        };
+
         public static ObservableCollection<Case> Cases { get; } = new()
         {
             new Case("Fractal Design", "Meshify 2", 119.90m, Formfaktor.ATX),
@@ -74,5 +92,7 @@ namespace PCVerwaltung
         public ObservableCollection<CPU> CPUs => App.CPUs;
         public ObservableCollection<Mainboard> Mainboards => App.Mainboards;
         public ObservableCollection<PC> PCs => App.PCs;
+        public ObservableCollection<SSD> SSDs => App.SSDs;
+        public ObservableCollection<Netzteil> Netzteile => App.Netzteile;
     }
 }

@@ -10,6 +10,8 @@
                 <MenuItem Header="Mainboard" Click="OnMenuMainboard"/>
                 <MenuItem Header="CPU"       Click="OnMenuCpu"/>
                 <MenuItem Header="RAM"       Click="OnMenuRam"/>
+                <MenuItem Header="SSD"       Click="OnMenuSsd"/>
+                <MenuItem Header="Netzteil"  Click="OnMenuNetzteil"/>
                 <Separator/>
                 <MenuItem Header="Liste anzeigen" Click="OnMenuAllLists"/>
             </MenuItem>
