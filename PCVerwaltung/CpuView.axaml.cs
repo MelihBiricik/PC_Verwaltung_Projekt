@@ -44,7 +44,7 @@ namespace PCVerwaltung
             }
 
             decimal preis = 0;
-            if (ok && !decimal.TryParse(txtPreis.Text, NumberStyles.Number, CultureInfo.CurrentCulture, out preis))
+            if (!decimal.TryParse(txtPreis.Text, NumberStyles.Number, CultureInfo.CurrentCulture, out preis))
             {
                 FehlerSetzen(txtPreis, "Bitte einen gültigen Preis angeben.");
                 ok = false;
