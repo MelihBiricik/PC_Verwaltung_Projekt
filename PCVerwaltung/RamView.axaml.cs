@@ -41,7 +41,6 @@ namespace PCVerwaltung
             if (!decimal.TryParse(txtPreis.Text, NumberStyles.Number, CultureInfo.CurrentCulture, out var preis))
             {
                 SetError(txtPreis, "Bitte einen gültigen Preis angeben.");
-                txtPreis.Text = "";
                 ok = false;
             }
 
