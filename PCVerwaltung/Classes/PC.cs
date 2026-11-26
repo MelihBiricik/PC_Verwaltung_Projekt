@@ -1,25 +1,89 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System;
 
 namespace PCVerwaltung.Classes
 {
     public class PC
     {
+        // Eigenschaften
         public Case Case { get; }
         public CPU Cpu { get; }
         public Mainboard Mainboard { get; }
+        public Ram Ram { get; }
+        public SSD Ssd { get; }
+        public Netzteil Netzteil { get; }
+        public decimal Montagepauschale { get; }
 
-        public PC(Case @case, CPU cpu, Mainboard mainboard)
+        // Konstruktor
+        public PC(Case @case, CPU cpu, Mainboard mainboard, Ram ram, SSD ssd, Netzteil netzteil, decimal montagepauschale = 0)
         {
             Case = @case ?? throw new ArgumentNullException(nameof(@case));
             Cpu = cpu ?? throw new ArgumentNullException(nameof(cpu));
             Mainboard = mainboard ?? throw new ArgumentNullException(nameof(mainboard));
+            Ram = ram ?? throw new ArgumentNullException(nameof(ram));
+            Ssd = ssd ?? throw new ArgumentNullException(nameof(ssd));
+            Netzteil = netzteil ?? throw new ArgumentNullException(nameof(netzteil));
+
+            SockelPruefen(cpu, mainboard);
+            RamTypPruefen(ram, mainboard);
+            FormfaktorPruefen(@case, mainboard);
+            MontagepauschalePruefen(montagepauschale);
         }
 
-        public override string ToString()
-            => $"{Cpu.Modell} | {Mainboard.Hersteller} {Mainboard.Modell} ({Mainboard.Formfaktor}) | {Case.Hersteller} {Case.Modell}";
+        // Private Hilfsmethoden zur Validierung
+        private static void SockelPruefen(CPU cpu, Mainboard mainboard)
+        {
+            if (cpu.Sockel != mainboard.Sockel)
+            {
+                throw new ArgumentException($"Sockel nicht kompatibel: CPU {cpu.Sockel} <-> Board {mainboard.Sockel}");
+            }
+        }
+
+        private static void RamTypPruefen(Ram ram, Mainboard mainboard)
+        {
+            if (ram.Typ != mainboard.RamTyp)
+            {
+                throw new ArgumentException($"RAM-Typ nicht kompatibel: RAM {ram.Typ} <-> Board {mainboard.RamTyp}");
+            }
+        }
+
+        private static void FormfaktorPruefen(Case @case, Mainboard mainboard)
+        {
+            var caseForm = @case.Formfaktor;
+            var boardForm = mainboard.Formfaktor;
+
+            if (caseForm == Formfaktor.ATX)
+            {
+                // ATX akzeptiert alles
+            }
+            else if (caseForm == Formfaktor.MicroATX)
+            {
+                if (boardForm != Formfaktor.MicroATX && boardForm != Formfaktor.MiniITX)
+                {
+                    throw new ArgumentException($"Formfaktor nicht kompatibel: Gehäuse {caseForm} <-> Board {boardForm}");
+                }
+            }
+            else if (caseForm == Formfaktor.MiniITX)
+            {
+                if (boardForm != Formfaktor.MiniITX)
+                {
+                    throw new ArgumentException($"Formfaktor nicht kompatibel: Gehäuse {caseForm} <-> Board {boardForm}");
+                }
+            }
+        }
+
+        private static void MontagepauschalePruefen(decimal montagepauschale)
+        {
+            if (montagepauschale < 0)
+            {
+                throw new ArgumentException("Montagepauschale darf nicht negativ sein.");
+            }
+        }
+
+        // Berechnete Eigenschaften
+        public decimal Teilepreis => Case.Preis + Cpu.Preis + Mainboard.Preis + Ram.Preis + Ssd.Preis + Netzteil.Preis;
+        public decimal Gesamtpreis => Teilepreis + Montagepauschale;
+
+        // ToString Methode
+        public override string ToString() => $"{Cpu.Modell} | {Mainboard.Hersteller} {Mainboard.Modell} ({Mainboard.Formfaktor}) | {Case.Hersteller} {Case.Modell} – {Gesamtpreis:0.00} €";
     }
 }

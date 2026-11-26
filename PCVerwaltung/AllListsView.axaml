@@ -112,6 +112,10 @@
                         <DataGridTextColumn x:DataType="klassen:PC" Header="Formfaktor" Binding="{Binding Mainboard.Formfaktor}" Width="*" />
                         <DataGridTextColumn x:DataType="klassen:PC" Header="Board-Sockel" Binding="{Binding Mainboard.Sockel}" Width="*" />
                         <DataGridTextColumn x:DataType="klassen:PC" Header="Gehäuse"    Binding="{Binding Case.Modell}"          Width="2*" />
+                        <DataGridTextColumn x:DataType="klassen:PC" Header="RAM" Binding="{Binding Ram.Modell}" Width="*" />
+                        <DataGridTextColumn x:DataType="klassen:PC" Header="SSD" Binding="{Binding Ssd.Modell}" Width="*" />
+                        <DataGridTextColumn x:DataType="klassen:PC" Header="Netzteil" Binding="{Binding Netzteil.Modell}" Width="*" />
+                        <DataGridTextColumn x:DataType="klassen:PC" Header="Gesamtpreis (€)" Binding="{Binding Gesamtpreis, StringFormat={}{0:0.00}}" Width="*" />
                     </DataGrid.Columns>
                 </DataGrid>
             </TabItem>
