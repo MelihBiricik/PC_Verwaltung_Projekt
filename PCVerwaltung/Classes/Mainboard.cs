@@ -1,34 +1,48 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System;
 
 namespace PCVerwaltung.Classes
 {
     /// <summary>
-    /// Reines DTO für den Transport/Binding – ohne Logik.
+    /// Hauptplatine einer PC-Komponente.
     /// </summary>
-    public class Mainboard
+    public class Mainboard : Komponente
     {
-        public Guid Id { get; }
-        public string Hersteller { get; set; }
-        public string Modell { get; set; }
-        public Formfaktor Formfaktor { get; set; }
-        public SockelTyp Sockel { get; set; }  
+        /// <summary>
+        /// Formfaktor der Hauptplatine.
+        /// </summary>
+        public Formfaktor Formfaktor { get; }
 
-        public Mainboard(string hersteller, string modell, Formfaktor formfaktor, SockelTyp sockel)
+        /// <summary>
+        /// Sockeltyp der Hauptplatine.
+        /// </summary>
+        public SockelTyp Sockel { get; }
+
+        /// <summary>
+        /// Typ des verwendeten Arbeitsspeichers.
+        /// </summary>
+        public RamTyp RamTyp { get; }
+
+        /// <summary>
+        /// Erstellt eine neue Hauptplatine.
+        /// </summary>
+        /// <param name="hersteller">Hersteller der Hauptplatine.</param>
+        /// <param name="modell">Modellbezeichnung der Hauptplatine.</param>
+        /// <param name="preis">Preis der Hauptplatine.</param>
+        /// <param name="formfaktor">Formfaktor der Hauptplatine.</param>
+        /// <param name="sockel">Sockeltyp der Hauptplatine.</param>
+        /// <param name="ramTyp">Typ des Arbeitsspeichers.</param>
+        public Mainboard(string hersteller, string modell, decimal preis, Formfaktor formfaktor, SockelTyp sockel, RamTyp ramTyp) 
+            : base(hersteller, modell, preis)
         {
-            if (string.IsNullOrWhiteSpace(hersteller)) throw new Exception("Board-Hersteller ist Pflicht.");
-            if (string.IsNullOrWhiteSpace(modell)) throw new Exception("Board-Modell ist Pflicht.");
-
-            Id = Guid.NewGuid();
-            Hersteller = hersteller.Trim();
-            Modell = modell.Trim();
             Formfaktor = formfaktor;
             Sockel = sockel;
+            RamTyp = ramTyp;
         }
 
-        public override string ToString() => $"{Hersteller} {Modell} ({Formfaktor}, {Sockel})";
+        /// <summary>
+        /// Gibt eine Zeichenfolgendarstellung der Hauptplatine zurück.
+        /// </summary>
+        public override string ToString() 
+            => $"{Hersteller} {Modell} ({Formfaktor}, {Sockel}, {RamTyp}) – {Preis:0.00} €";
     }
 }

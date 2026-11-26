@@ -33,6 +33,7 @@
                         <DataGridTextColumn x:DataType="klassen:Ram" Header="Kapazität (GB)" Binding="{Binding KapazitaetGb}" Width="*" />
                         <DataGridTextColumn x:DataType="klassen:Ram" Header="Typ"        Binding="{Binding Typ}"        Width="*" />
                         <DataGridTextColumn x:DataType="klassen:Ram" Header="Takt (MHz)" Binding="{Binding TaktMhz}"     Width="*" />
+                        <DataGridTextColumn x:DataType="klassen:Ram" Header="Preis (€)" Binding="{Binding Preis, StringFormat={}{0:0.00}}" Width="*" />
                     </DataGrid.Columns>
                 </DataGrid>
             </TabItem>
@@ -47,6 +48,8 @@
                         <DataGridTextColumn x:DataType="klassen:Mainboard" Header="Modell"     Binding="{Binding Modell}"     Width="2*" />
                         <DataGridTextColumn x:DataType="klassen:Mainboard" Header="Formfaktor" Binding="{Binding Formfaktor}" Width="*" />
                         <DataGridTextColumn x:DataType="klassen:Mainboard" Header="Sockel"     Binding="{Binding Sockel}"     Width="*" />
+                        <DataGridTextColumn x:DataType="klassen:Mainboard" Header="RAM-Typ" Binding="{Binding RamTyp}" Width="*" />
+                        <DataGridTextColumn x:DataType="klassen:Mainboard" Header="Preis (€)" Binding="{Binding Preis, StringFormat={}{0:0.00}}" Width="*" />
                     </DataGrid.Columns>
                 </DataGrid>
             </TabItem>

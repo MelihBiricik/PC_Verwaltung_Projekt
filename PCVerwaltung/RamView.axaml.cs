@@ -4,6 +4,8 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Interactivity;
 using Avalonia.Media;
 using PCVerwaltung.Classes;
+using System;
+using System.Globalization;
 
 namespace PCVerwaltung
 {
@@ -36,6 +38,13 @@ namespace PCVerwaltung
                 ok = false;
             }
 
+            if (!decimal.TryParse(txtPreis.Text, NumberStyles.Number, CultureInfo.CurrentCulture, out var preis))
+            {
+                SetError(txtPreis, "Bitte einen gültigen Preis angeben.");
+                txtPreis.Text = "";
+                ok = false;
+            }
+
             if (!int.TryParse(txtKapazitaetGb.Text, out int kapazitaetGb) || kapazitaetGb <= 0)
             {
                 SetError(txtKapazitaetGb, "Bitte Kapazität (GB) angeben.");
@@ -56,14 +65,22 @@ namespace PCVerwaltung
 
             if (!ok) return;
 
-            var data = new Ram(txtHersteller.Text!.Trim(), txtModell.Text!.Trim(), kapazitaetGb, (RamTyp)cmbTyp.SelectedItem!, taktMhz);
+            try
+            {
+                var data = new Ram(txtHersteller.Text!.Trim(), txtModell.Text!.Trim(), preis, kapazitaetGb, (RamTyp)cmbTyp.SelectedItem!, taktMhz);
 
-            Gespeichert?.Invoke(data);
+                Gespeichert?.Invoke(data);
 
-            await Dialogs.ShowMessage(this, "RAM",
-                $"Gespeichert:\nHersteller: {data.Hersteller}\nModell: {data.Modell}\nKapazität: {data.KapazitaetGb} GB\nTyp: {data.Typ}\nTakt: {data.TaktMhz} MHz");
+                await Dialogs.ShowMessage(this, "RAM",
+                    $"Gespeichert:\nHersteller: {data.Hersteller}\nModell: {data.Modell}\nPreis: {data.Preis:0.00} €\nKapazität: {data.KapazitaetGb} GB\nTyp: {data.Typ}\nTakt: {data.TaktMhz} MHz");
 
-            ResetFields();
+                ResetFields();
+            }
+            catch (ArgumentException ex)
+            {
+                await Dialogs.ShowMessage(this, "RAM", ex.Message);
+                return;
+            }
         }
 
         private void OnCancelClick(object? sender, RoutedEventArgs e) => ResetFields();
@@ -72,6 +89,7 @@ namespace PCVerwaltung
         {
             txtHersteller.Text = "";
             txtModell.Text = "";
+            txtPreis.Text = "";
             txtKapazitaetGb.Text = "";
             cmbTyp.SelectedIndex = 0;
             txtTaktMhz.Text = "";
@@ -99,6 +117,7 @@ namespace PCVerwaltung
         {
             ClearError(txtHersteller);
             ClearError(txtModell);
+            ClearError(txtPreis);
             ClearError(txtKapazitaetGb);
             ClearError(cmbTyp);
             ClearError(txtTaktMhz);
