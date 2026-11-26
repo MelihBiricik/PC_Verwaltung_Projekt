@@ -92,6 +92,7 @@ namespace PCVerwaltung
             cmbFormfaktor.SelectedIndex = 0;
             cmbSockel.SelectedIndex = 0;
             cmbRamTyp.SelectedIndex = 0;
+            txtPreis.Text = "";
             FehlerAlleEntfernen();
         }
 
@@ -119,6 +120,7 @@ namespace PCVerwaltung
             FehlerEntfernen(cmbFormfaktor);
             FehlerEntfernen(cmbSockel);
             FehlerEntfernen(cmbRamTyp);
+            FehlerEntfernen(txtPreis);
         }
         #endregion
     }
