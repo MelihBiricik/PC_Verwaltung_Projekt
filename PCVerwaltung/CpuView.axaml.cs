@@ -23,34 +23,34 @@ namespace PCVerwaltung
         private async void BeimSpeichernKlick(object? sender, RoutedEventArgs e)
         {
             FehlerAlleEntfernen();
-            bool ok = true;
+            bool gueltig = true;
 
             if (string.IsNullOrWhiteSpace(txtHersteller.Text))
             {
                 FehlerSetzen(txtHersteller, "Bitte Hersteller angeben.");
-                ok = false;
+                gueltig = false;
             }
 
             if (string.IsNullOrWhiteSpace(txtModell.Text))
             {
                 FehlerSetzen(txtModell, "Bitte Modell angeben.");
-                ok = false;
+                gueltig = false;
             }
 
             if (numTaktfrequenz.Value == null || numTaktfrequenz.Value <= 0)
             {
                 FehlerSetzen(numTaktfrequenz, "Bitte eine Taktfrequenz größer 0 angeben.");
-                ok = false;
+                gueltig = false;
             }
 
             decimal preis = 0;
             if (!decimal.TryParse(txtPreis.Text, NumberStyles.Number, CultureInfo.CurrentCulture, out preis))
             {
                 FehlerSetzen(txtPreis, "Bitte einen gültigen Preis angeben.");
-                ok = false;
+                gueltig = false;
             }
 
-            if (!ok) return;
+            if (!gueltig) return;
 
             CPU cpu;
             try

@@ -8,10 +8,7 @@ namespace PCVerwaltung.Classes
 {
     public class Case : Komponente
     {
-        public string Hersteller { get; set; } = "";
-        public string Modell { get; set; } = "";
-        public decimal Preis { get; set; } = 0;
-        public Formfaktor Formfaktor { get; } = Formfaktor.ATX;
+        public Formfaktor Formfaktor { get; }
 
         public Case(string hersteller, string modell, decimal preis, Formfaktor formfaktor) : base(hersteller, modell, preis)
         {
