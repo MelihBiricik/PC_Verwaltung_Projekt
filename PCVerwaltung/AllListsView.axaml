@@ -10,7 +10,11 @@
         <TabControl Grid.Row="1">
             <!-- Cases -->
             <TabItem Header="Gehäuse">
-                <DataGrid ItemsSource="{Binding Cases}"
+                <DockPanel>
+                    <Button DockPanel.Dock="Bottom" Content="Löschen" Margin="4" HorizontalAlignment="Left"
+                            IsEnabled="{Binding SelectedItem, ElementName=GehaeuseTabelle, Converter={x:Static ObjectConverters.IsNotNull}}"
+                            Click="BeimLoeschenGehaeuseKlicken"/>
+                <DataGrid x:Name="GehaeuseTabelle" ItemsSource="{Binding Cases}"
                           AutoGenerateColumns="False" IsReadOnly="True"
                           HeadersVisibility="Column" Margin="4">
                     <DataGrid.Columns>
@@ -20,11 +24,16 @@
                         <DataGridTextColumn x:DataType="klassen:Case" Header="Preis (€)" Binding="{Binding Preis, StringFormat={}{0:0.00}}" Width="*" />
                     </DataGrid.Columns>
                 </DataGrid>
+                </DockPanel>
             </TabItem>
 
             <!-- RAM -->
             <TabItem Header="RAM">
-                <DataGrid ItemsSource="{Binding Rams}"
+                <DockPanel>
+                    <Button DockPanel.Dock="Bottom" Content="Löschen" Margin="4" HorizontalAlignment="Left"
+                            IsEnabled="{Binding SelectedItem, ElementName=RamTabelle, Converter={x:Static ObjectConverters.IsNotNull}}"
+                            Click="BeimLoeschenRamKlicken"/>
+                <DataGrid x:Name="RamTabelle" ItemsSource="{Binding Rams}"
                           AutoGenerateColumns="False" IsReadOnly="True"
                           HeadersVisibility="Column" Margin="4">
                     <DataGrid.Columns>
@@ -36,11 +45,16 @@
                         <DataGridTextColumn x:DataType="klassen:Ram" Header="Preis (€)" Binding="{Binding Preis, StringFormat={}{0:0.00}}" Width="*" />
                     </DataGrid.Columns>
                 </DataGrid>
+                </DockPanel>
             </TabItem>
 
             <!-- SSD -->
             <TabItem Header="SSD">
-                <DataGrid ItemsSource="{Binding SSDs}"
+                <DockPanel>
+                    <Button DockPanel.Dock="Bottom" Content="Löschen" Margin="4" HorizontalAlignment="Left"
+                            IsEnabled="{Binding SelectedItem, ElementName=SsdTabelle, Converter={x:Static ObjectConverters.IsNotNull}}"
+                            Click="BeimLoeschenSsdKlicken"/>
+                <DataGrid x:Name="SsdTabelle" ItemsSource="{Binding SSDs}"
                           AutoGenerateColumns="False" IsReadOnly="True"
                           HeadersVisibility="Column" Margin="4">
                     <DataGrid.Columns>
@@ -51,11 +65,16 @@
                         <DataGridTextColumn x:DataType="klassen:SSD" Header="Preis (€)" Binding="{Binding Preis, StringFormat={}{0:0.00}}" Width="*" />
                     </DataGrid.Columns>
                 </DataGrid>
+                </DockPanel>
             </TabItem>
 
             <!-- Netzteil -->
             <TabItem Header="Netzteil">
-                <DataGrid ItemsSource="{Binding Netzteile}"
+                <DockPanel>
+                    <Button DockPanel.Dock="Bottom" Content="Löschen" Margin="4" HorizontalAlignment="Left"
+                            IsEnabled="{Binding SelectedItem, ElementName=NetzteilTabelle, Converter={x:Static ObjectConverters.IsNotNull}}"
+                            Click="BeimLoeschenNetzteilKlicken"/>
+                <DataGrid x:Name="NetzteilTabelle" ItemsSource="{Binding Netzteile}"
                           AutoGenerateColumns="False" IsReadOnly="True"
                           HeadersVisibility="Column" Margin="4">
                     <DataGrid.Columns>
@@ -66,11 +85,16 @@
                         <DataGridTextColumn x:DataType="klassen:Netzteil" Header="Preis (€)" Binding="{Binding Preis, StringFormat={}{0:0.00}}" Width="*" />
                     </DataGrid.Columns>
                 </DataGrid>
+                </DockPanel>
             </TabItem>
 
             <!-- Mainboards -->
             <TabItem Header="Mainboards">
-                <DataGrid ItemsSource="{Binding Mainboards}"
+                <DockPanel>
+                    <Button DockPanel.Dock="Bottom" Content="Löschen" Margin="4" HorizontalAlignment="Left"
+                            IsEnabled="{Binding SelectedItem, ElementName=MainboardTabelle, Converter={x:Static ObjectConverters.IsNotNull}}"
+                            Click="BeimLoeschenMainboardKlicken"/>
+                <DataGrid x:Name="MainboardTabelle" ItemsSource="{Binding Mainboards}"
                           AutoGenerateColumns="False" IsReadOnly="True"
                           HeadersVisibility="Column" Margin="4">
                     <DataGrid.Columns>
@@ -82,11 +106,16 @@
                         <DataGridTextColumn x:DataType="klassen:Mainboard" Header="Preis (€)" Binding="{Binding Preis, StringFormat={}{0:0.00}}" Width="*" />
                     </DataGrid.Columns>
                 </DataGrid>
+                </DockPanel>
             </TabItem>
 
             <!-- CPUs -->
             <TabItem Header="CPUs">
-                <DataGrid ItemsSource="{Binding CPUs}"
+                <DockPanel>
+                    <Button DockPanel.Dock="Bottom" Content="Löschen" Margin="4" HorizontalAlignment="Left"
+                            IsEnabled="{Binding SelectedItem, ElementName=CpuTabelle, Converter={x:Static ObjectConverters.IsNotNull}}"
+                            Click="BeimLoeschenCpuKlicken"/>
+                <DataGrid x:Name="CpuTabelle" ItemsSource="{Binding CPUs}"
                           AutoGenerateColumns="False" IsReadOnly="True"
                           HeadersVisibility="Column" Margin="4">
                     <DataGrid.Columns>
@@ -97,11 +126,16 @@
                         <DataGridTextColumn x:DataType="klassen:CPU" Header="Preis (€)" Binding="{Binding Preis, StringFormat={}{0:0.00}}" Width="*" />
                     </DataGrid.Columns>
                 </DataGrid>
+                </DockPanel>
             </TabItem>
 
             <!-- Kunden -->
             <TabItem Header="Kunden">
-                <DataGrid ItemsSource="{Binding Kunden}"
+                <DockPanel>
+                    <Button DockPanel.Dock="Bottom" Content="Löschen" Margin="4" HorizontalAlignment="Left"
+                            IsEnabled="{Binding SelectedItem, ElementName=KundenTabelle, Converter={x:Static ObjectConverters.IsNotNull}}"
+                            Click="BeimLoeschenKundeKlicken"/>
+                <DataGrid x:Name="KundenTabelle" ItemsSource="{Binding Kunden}"
                           AutoGenerateColumns="False" IsReadOnly="True"
                           HeadersVisibility="Column" Margin="4">
                     <DataGrid.Columns>
@@ -114,11 +148,16 @@
                         <DataGridTextColumn x:DataType="klassen:Kunde" Header="Telefon" Binding="{Binding Telefon}" Width="*" />
                     </DataGrid.Columns>
                 </DataGrid>
+                </DockPanel>
             </TabItem>
 
             <!-- PCs (zusammengesetzte Objekte) -->
             <TabItem Header="PCs">
-                <DataGrid ItemsSource="{Binding PCs}"
+                <DockPanel>
+                    <Button DockPanel.Dock="Bottom" Content="Löschen" Margin="4" HorizontalAlignment="Left"
+                            IsEnabled="{Binding SelectedItem, ElementName=PcTabelle, Converter={x:Static ObjectConverters.IsNotNull}}"
+                            Click="BeimLoeschenPcKlicken"/>
+                <DataGrid x:Name="PcTabelle" ItemsSource="{Binding PCs}"
                           AutoGenerateColumns="False" IsReadOnly="True"
                           HeadersVisibility="Column" Margin="4">
                     <DataGrid.Columns>
@@ -135,6 +174,7 @@
                         <DataGridTextColumn x:DataType="klassen:PC" Header="Gesamtpreis (€)" Binding="{Binding Gesamtpreis, StringFormat={}{0:0.00}}" Width="*" />
                     </DataGrid.Columns>
                 </DataGrid>
+                </DockPanel>
             </TabItem>
         </TabControl>
     </Grid>
