@@ -12,6 +12,17 @@ namespace PCVerwaltung
             ContentHost.Content = new AllListsView();
         }
 
+        /// <summary>
+        /// Öffnet ein Formular in ContentHost.
+        /// </summary>
+        /// <param name="ansicht">Die anzuzeigende UserControl.</param>
+        public void FormularOeffnen(UserControl ansicht) => ContentHost.Content = ansicht;
+
+        /// <summary>
+        /// Öffnet die Übersicht aller Listen.
+        /// </summary>
+        public void AlleListenOeffnen() => ContentHost.Content = new AllListsView();
+
         private void OnMenuGehaeuse(object? sender, RoutedEventArgs e)
         {
             var view = new GehaeuseView();
@@ -59,7 +70,7 @@ namespace PCVerwaltung
             ContentHost.Content = view;
         }
 
-        private void OnMenuAllLists(object? sender, RoutedEventArgs e) => ContentHost.Content = new AllListsView();
+        private void OnMenuAllLists(object? sender, RoutedEventArgs e) => AlleListenOeffnen();
 
         // Kunden > Einpflegen
         private void BeimMenueKundeEinpflegen(object? sender, RoutedEventArgs e)

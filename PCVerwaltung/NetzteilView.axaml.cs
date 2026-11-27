@@ -13,6 +13,8 @@ namespace PCVerwaltung
     {
         public event Action<Netzteil>? Gespeichert;
 
+        private Netzteil? bearbeiteterEintrag;
+
         public NetzteilView()
         {
             InitializeComponent();
@@ -60,12 +62,12 @@ namespace PCVerwaltung
 
             try
             {
-                var data = new Netzteil(txtHersteller.Text!.Trim(), txtModell.Text!.Trim(), preis, leistungWatt, (Effizienz)cmbZertifizierung.SelectedItem!);
-
-                Gespeichert?.Invoke(data);
+                var data = new Netzteil(txtHersteller.Text!.Trim(), txtModell.Text!.Trim(), preis, leistungWatt, (Effizienz)cmbZertifizierung.SelectedItem!, bearbeiteterEintrag?.Id);
 
                 await Dialogs.ShowMessage(this, "Netzteil",
                     $"Gespeichert:\nHersteller: {data.Hersteller}\nModell: {data.Modell}\nPreis: {data.Preis:0.00} €\nLeistung: {data.LeistungWatt} W\nZertifizierung: {data.Zertifizierung}");
+
+                Gespeichert?.Invoke(data);
 
                 FelderZuruecksetzen();
             }
@@ -86,6 +88,21 @@ namespace PCVerwaltung
             txtLeistungWatt.Text = "";
             cmbZertifizierung.SelectedIndex = 0;
             AlleFehlerLoeschen();
+        }
+
+        /// <summary>
+        /// Lädt ein Netzteil in die Bearbeitungsansicht.
+        /// </summary>
+        /// <param name="eintrag">Das zu bearbeitende Netzteil.</param>
+        public void ZumBearbeitenLaden(Netzteil eintrag)
+        {
+            bearbeiteterEintrag = eintrag;
+            txtHersteller.Text = eintrag.Hersteller;
+            txtModell.Text = eintrag.Modell;
+            txtPreis.Text = eintrag.Preis.ToString(CultureInfo.CurrentCulture);
+            txtLeistungWatt.Text = eintrag.LeistungWatt.ToString();
+            cmbZertifizierung.SelectedItem = eintrag.Zertifizierung;
+            btnSpeichern.Content = "Änderungen speichern";
         }
 
         #region Simple-Validation-Helpers

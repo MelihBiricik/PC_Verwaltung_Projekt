@@ -13,11 +13,30 @@ namespace PCVerwaltung
         // Event, damit der Host (MainView) das Ergebnis bekommt
         public event Action<Case>? Saved;
 
+        // Feld für den aktuellen Bearbeitungszustand
+        private Case? bearbeiteterEintrag;
+
         public GehaeuseView()
         {
             InitializeComponent();
             cmbFormfaktor.ItemsSource = Enum.GetValues<Formfaktor>();
             cmbFormfaktor.SelectedItem = Formfaktor.ATX;
+        }
+
+        /// <summary>
+        /// Lädt einen bestehenden Eintrag zum Bearbeiten.
+        /// </summary>
+        /// <param name="eintrag">Der zu bearbeitende Case-Eintrag.</param>
+        public void ZumBearbeitenLaden(Case eintrag)
+        {
+            bearbeiteterEintrag = eintrag;
+
+            txtHersteller.Text = eintrag.Hersteller;
+            txtModell.Text = eintrag.Modell;
+            txtPreis.Text = eintrag.Preis.ToString(CultureInfo.CurrentCulture);
+            cmbFormfaktor.SelectedItem = eintrag.Formfaktor;
+
+            btnSpeichern.Content = "Änderungen speichern";
         }
 
         private async void OnSaveClick(object? sender, RoutedEventArgs e)
@@ -49,7 +68,7 @@ namespace PCVerwaltung
             Case data;
             try
             {
-                data = new Case(txtHersteller.Text!.Trim(), txtModell.Text!.Trim(), preis, (Formfaktor)cmbFormfaktor.SelectedItem!);
+                data = new Case(txtHersteller.Text!.Trim(), txtModell.Text!.Trim(), preis, (Formfaktor)cmbFormfaktor.SelectedItem!, bearbeiteterEintrag?.Id);
             }
             catch (ArgumentException ex)
             {
@@ -57,10 +76,11 @@ namespace PCVerwaltung
                 return;
             }
 
-            Saved?.Invoke(data);
-
+            // Reihenfolge: Erfolgsmeldung zuerst, dann Event, dann Reset
             await Dialogs.ShowMessage(this, "Gehäuse",
                 $"Gespeichert:\nHersteller: {data.Hersteller}\nModell: {data.Modell}\nFormfaktor: {data.Formfaktor}\nPreis: {data.Preis:0.00} €");
+
+            Saved?.Invoke(data);
 
             ResetFields();
         }
