@@ -81,7 +81,7 @@ namespace PCVerwaltung
             return text.Contains(suchtext, StringComparison.OrdinalIgnoreCase);
         }
 
-        /// <summary>Hebt die Abonnement des Änderungsereignisses auf.</summary>
+        /// <summary>Hebt das Abonnement des Änderungsereignisses auf.</summary>
         public void Trennen()
         {
             _quelle.CollectionChanged -= BeiQuelleGeaendert;

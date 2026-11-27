@@ -19,6 +19,9 @@
                 <MenuItem Header="_Zusammenstellen"    Click="OnMenuPcSystemAssemble"/>
                 <MenuItem Header="_Rechnung erstellen" Click="OnMenuGenerateInvoice"/>
             </MenuItem>
+            <MenuItem Header="Auswertung">
+                <MenuItem Header="_Umsatz" Click="BeimMenueUmsatz"/>
+            </MenuItem>
             <MenuItem Header="Kunden">
                 <MenuItem Header="_Einpflegen" Click="BeimMenueKundeEinpflegen"/>
                 <MenuItem Header="_Bearbeiten" Click="BeimMenueKundeBearbeiten"/>
