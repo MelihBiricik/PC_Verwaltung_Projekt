@@ -73,6 +73,12 @@ namespace PCVerwaltung.Persistenz
 
             foreach (var datensatz in datensaetze)
             {
+                if (datensatz == null)
+                {
+                    uebersprungen++;
+                    continue;
+                }
+
                 try
                 {
                     geladen.Add(zuModell(datensatz));

@@ -34,7 +34,7 @@ namespace PCVerwaltung.Persistenz
         public static List<T>? Laden<T>(string dateiname)
         {
             Directory.CreateDirectory(Ordner);
-            string pfad = Path.Combine(Ordner, dateiname + ".json");
+            string pfad = Path.Combine(Ordner, dateiname);
             if (!File.Exists(pfad))
             {
                 return null;
@@ -52,10 +52,10 @@ namespace PCVerwaltung.Persistenz
         public static void Speichern<T>(string dateiname, IEnumerable<T> daten)
         {
             Directory.CreateDirectory(Ordner);
-            string ziel = Path.Combine(Ordner, dateiname + ".json");
+            string ziel = Path.Combine(Ordner, dateiname);
             string temp = ziel + ".tmp";
             string jsonText = JsonSerializer.Serialize(daten, _jsonOptions);
-            File.WriteAllText(temp, jsonText, System.Text.Encoding.UTF8);
+            File.WriteAllText(temp, jsonText, new System.Text.UTF8Encoding(false));
             File.Move(temp, ziel, overwrite: true);
         }
 
@@ -65,8 +65,8 @@ namespace PCVerwaltung.Persistenz
         /// <param name="dateiname">Der Name der Datei.</param>
         public static void DefekteDateiUmbenennen(string dateiname)
         {
-            string ziel = Path.Combine(Ordner, dateiname + ".defekt");
-            string quelle = Path.Combine(Ordner, dateiname + ".json");
+            string ziel = Path.Combine(Ordner, Path.ChangeExtension(dateiname, ".defekt"));
+            string quelle = Path.Combine(Ordner, dateiname);
             File.Move(quelle, ziel, overwrite: true);
         }
     }
