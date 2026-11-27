@@ -35,5 +35,42 @@ namespace PCVerwaltung
             else
                 dlg.Show();
         }
+
+        /// <summary>Ja/Nein-Rückfrage; liefert true nur bei "Ja".</summary>
+        public static async Task<bool> Bestaetigen(Visual besitzer, string titel, string text)
+        {
+            var ja = new Button { Content = "Ja", MinWidth = 80 };
+            var nein = new Button { Content = "Nein", MinWidth = 80 };
+            var dlg = new Window
+            {
+                Title = titel,
+                SizeToContent = SizeToContent.WidthAndHeight,
+                CanResize = false,
+                WindowStartupLocation = WindowStartupLocation.CenterOwner,
+                Content = new StackPanel
+                {
+                    Margin = new Thickness(20),
+                    Spacing = 16,
+                    MinWidth = 280,
+                    Children =
+                    {
+                        new TextBlock { Text = text, TextWrapping = Avalonia.Media.TextWrapping.Wrap, MaxWidth = 420 },
+                        new StackPanel
+                        {
+                            Orientation = Orientation.Horizontal,
+                            Spacing = 8,
+                            HorizontalAlignment = HorizontalAlignment.Right,
+                            Children = { ja, nein }
+                        }
+                    }
+                }
+            };
+            ja.Click += (_, _) => dlg.Close(true);
+            nein.Click += (_, _) => dlg.Close(false);
+
+            if (TopLevel.GetTopLevel(besitzer) is Window parent)
+                return await dlg.ShowDialog<bool>(parent);
+            return false;
+        }
     }
 }
