@@ -11,6 +11,7 @@
             <!-- Cases -->
             <TabItem Header="Gehäuse">
                 <DockPanel>
+                    <TextBox x:Name="GehaeuseSuche" DockPanel.Dock="Top" Watermark="Suchen..." Margin="4" TextChanged="BeimSuchtextGeaendert"/>
                     <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="8" Margin="4">
                         <Button Content="Bearbeiten"
                                 IsEnabled="{Binding SelectedItem, ElementName=GehaeuseTabelle, Converter={x:Static ObjectConverters.IsNotNull}}"
@@ -19,7 +20,7 @@
                                 IsEnabled="{Binding SelectedItem, ElementName=GehaeuseTabelle, Converter={x:Static ObjectConverters.IsNotNull}}"
                                 Click="BeimLoeschenGehaeuseKlicken"/>
                     </StackPanel>
-                    <DataGrid x:Name="GehaeuseTabelle" ItemsSource="{Binding Cases}"
+                    <DataGrid x:Name="GehaeuseTabelle" CanUserSortColumns="True"
                               AutoGenerateColumns="False" IsReadOnly="True"
                               HeadersVisibility="Column" Margin="4">
                         <DataGrid.Columns>
@@ -35,6 +36,7 @@
             <!-- RAM -->
             <TabItem Header="RAM">
                 <DockPanel>
+                    <TextBox x:Name="RamSuche" DockPanel.Dock="Top" Watermark="Suchen..." Margin="4" TextChanged="BeimSuchtextGeaendert"/>
                     <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="8" Margin="4">
                         <Button Content="Bearbeiten"
                                 IsEnabled="{Binding SelectedItem, ElementName=RamTabelle, Converter={x:Static ObjectConverters.IsNotNull}}"
@@ -43,7 +45,7 @@
                                 IsEnabled="{Binding SelectedItem, ElementName=RamTabelle, Converter={x:Static ObjectConverters.IsNotNull}}"
                                 Click="BeimLoeschenRamKlicken"/>
                     </StackPanel>
-                    <DataGrid x:Name="RamTabelle" ItemsSource="{Binding Rams}"
+                    <DataGrid x:Name="RamTabelle" CanUserSortColumns="True"
                               AutoGenerateColumns="False" IsReadOnly="True"
                               HeadersVisibility="Column" Margin="4">
                         <DataGrid.Columns>
@@ -51,6 +53,7 @@
                             <DataGridTextColumn x:DataType="klassen:Ram" Header="Modell"     Binding="{Binding Modell}"     Width="2*" />
                             <DataGridTextColumn x:DataType="klassen:Ram" Header="Kapazität (GB)" Binding="{Binding KapazitaetGb}" Width="*" />
                             <DataGridTextColumn x:DataType="klassen:Ram" Header="Typ"        Binding="{Binding Typ}"        Width="*" />
+                            <DataGridTextColumn x:DataType="klassen:Ram" Header="Module" Binding="{Binding AnzahlModule}" Width="*" />
                             <DataGridTextColumn x:DataType="klassen:Ram" Header="Takt (MHz)" Binding="{Binding TaktMhz}"     Width="*" />
                             <DataGridTextColumn x:DataType="klassen:Ram" Header="Preis (€)" Binding="{Binding Preis, StringFormat={}{0:0.00}}" Width="*" />
                         </DataGrid.Columns>
@@ -61,6 +64,7 @@
             <!-- SSD -->
             <TabItem Header="SSD">
                 <DockPanel>
+                    <TextBox x:Name="SsdSuche" DockPanel.Dock="Top" Watermark="Suchen..." Margin="4" TextChanged="BeimSuchtextGeaendert"/>
                     <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="8" Margin="4">
                         <Button Content="Bearbeiten"
                                 IsEnabled="{Binding SelectedItem, ElementName=SsdTabelle, Converter={x:Static ObjectConverters.IsNotNull}}"
@@ -69,7 +73,7 @@
                                 IsEnabled="{Binding SelectedItem, ElementName=SsdTabelle, Converter={x:Static ObjectConverters.IsNotNull}}"
                                 Click="BeimLoeschenSsdKlicken"/>
                     </StackPanel>
-                    <DataGrid x:Name="SsdTabelle" ItemsSource="{Binding SSDs}"
+                    <DataGrid x:Name="SsdTabelle" CanUserSortColumns="True"
                               AutoGenerateColumns="False" IsReadOnly="True"
                               HeadersVisibility="Column" Margin="4">
                         <DataGrid.Columns>
@@ -86,6 +90,7 @@
             <!-- Netzteil -->
             <TabItem Header="Netzteil">
                 <DockPanel>
+                    <TextBox x:Name="NetzteilSuche" DockPanel.Dock="Top" Watermark="Suchen..." Margin="4" TextChanged="BeimSuchtextGeaendert"/>
                     <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="8" Margin="4">
                         <Button Content="Bearbeiten"
                                 IsEnabled="{Binding SelectedItem, ElementName=NetzteilTabelle, Converter={x:Static ObjectConverters.IsNotNull}}"
@@ -94,7 +99,7 @@
                                 IsEnabled="{Binding SelectedItem, ElementName=NetzteilTabelle, Converter={x:Static ObjectConverters.IsNotNull}}"
                                 Click="BeimLoeschenNetzteilKlicken"/>
                     </StackPanel>
-                    <DataGrid x:Name="NetzteilTabelle" ItemsSource="{Binding Netzteile}"
+                    <DataGrid x:Name="NetzteilTabelle" CanUserSortColumns="True"
                               AutoGenerateColumns="False" IsReadOnly="True"
                               HeadersVisibility="Column" Margin="4">
                         <DataGrid.Columns>
@@ -111,6 +116,7 @@
             <!-- Mainboards -->
             <TabItem Header="Mainboards">
                 <DockPanel>
+                    <TextBox x:Name="MainboardSuche" DockPanel.Dock="Top" Watermark="Suchen..." Margin="4" TextChanged="BeimSuchtextGeaendert"/>
                     <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="8" Margin="4">
                         <Button Content="Bearbeiten"
                                 IsEnabled="{Binding SelectedItem, ElementName=MainboardTabelle, Converter={x:Static ObjectConverters.IsNotNull}}"
@@ -119,7 +125,7 @@
                                 IsEnabled="{Binding SelectedItem, ElementName=MainboardTabelle, Converter={x:Static ObjectConverters.IsNotNull}}"
                                 Click="BeimLoeschenMainboardKlicken"/>
                     </StackPanel>
-                    <DataGrid x:Name="MainboardTabelle" ItemsSource="{Binding Mainboards}"
+                    <DataGrid x:Name="MainboardTabelle" CanUserSortColumns="True"
                               AutoGenerateColumns="False" IsReadOnly="True"
                               HeadersVisibility="Column" Margin="4">
                         <DataGrid.Columns>
@@ -128,6 +134,7 @@
                             <DataGridTextColumn x:DataType="klassen:Mainboard" Header="Formfaktor" Binding="{Binding Formfaktor}" Width="*" />
                             <DataGridTextColumn x:DataType="klassen:Mainboard" Header="Sockel"     Binding="{Binding Sockel}"     Width="*" />
                             <DataGridTextColumn x:DataType="klassen:Mainboard" Header="RAM-Typ" Binding="{Binding RamTyp}" Width="*" />
+                            <DataGridTextColumn x:DataType="klassen:Mainboard" Header="RAM-Steckplätze" Binding="{Binding RamSteckplaetze}" Width="*" />
                             <DataGridTextColumn x:DataType="klassen:Mainboard" Header="Preis (€)" Binding="{Binding Preis, StringFormat={}{0:0.00}}" Width="*" />
                         </DataGrid.Columns>
                     </DataGrid>
@@ -137,6 +144,7 @@
             <!-- CPUs -->
             <TabItem Header="CPUs">
                 <DockPanel>
+                    <TextBox x:Name="CpuSuche" DockPanel.Dock="Top" Watermark="Suchen..." Margin="4" TextChanged="BeimSuchtextGeaendert"/>
                     <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="8" Margin="4">
                         <Button Content="Bearbeiten"
                                 IsEnabled="{Binding SelectedItem, ElementName=CpuTabelle, Converter={x:Static ObjectConverters.IsNotNull}}"
@@ -145,7 +153,7 @@
                                 IsEnabled="{Binding SelectedItem, ElementName=CpuTabelle, Converter={x:Static ObjectConverters.IsNotNull}}"
                                 Click="BeimLoeschenCpuKlicken"/>
                     </StackPanel>
-                    <DataGrid x:Name="CpuTabelle" ItemsSource="{Binding CPUs}"
+                    <DataGrid x:Name="CpuTabelle" CanUserSortColumns="True"
                               AutoGenerateColumns="False" IsReadOnly="True"
                               HeadersVisibility="Column" Margin="4">
                         <DataGrid.Columns>
@@ -162,6 +170,7 @@
             <!-- Kunden -->
             <TabItem Header="Kunden">
                 <DockPanel>
+                    <TextBox x:Name="KundenSuche" DockPanel.Dock="Top" Watermark="Suchen..." Margin="4" TextChanged="BeimSuchtextGeaendert"/>
                     <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="8" Margin="4">
                         <Button Content="Bearbeiten"
                                 IsEnabled="{Binding SelectedItem, ElementName=KundenTabelle, Converter={x:Static ObjectConverters.IsNotNull}}"
@@ -170,7 +179,7 @@
                                 IsEnabled="{Binding SelectedItem, ElementName=KundenTabelle, Converter={x:Static ObjectConverters.IsNotNull}}"
                                 Click="BeimLoeschenKundeKlicken"/>
                     </StackPanel>
-                    <DataGrid x:Name="KundenTabelle" ItemsSource="{Binding Kunden}"
+                    <DataGrid x:Name="KundenTabelle" CanUserSortColumns="True"
                               AutoGenerateColumns="False" IsReadOnly="True"
                               HeadersVisibility="Column" Margin="4">
                         <DataGrid.Columns>
@@ -189,10 +198,11 @@
             <!-- PCs (zusammengesetzte Objekte) -->
             <TabItem Header="PCs">
                 <DockPanel>
+                    <TextBox x:Name="PcSuche" DockPanel.Dock="Top" Watermark="Suchen..." Margin="4" TextChanged="BeimSuchtextGeaendert"/>
                     <Button DockPanel.Dock="Bottom" Content="Löschen" Margin="4" HorizontalAlignment="Left"
                             IsEnabled="{Binding SelectedItem, ElementName=PcTabelle, Converter={x:Static ObjectConverters.IsNotNull}}"
                             Click="BeimLoeschenPcKlicken"/>
-                    <DataGrid x:Name="PcTabelle" ItemsSource="{Binding PCs}"
+                    <DataGrid x:Name="PcTabelle" CanUserSortColumns="True"
                               AutoGenerateColumns="False" IsReadOnly="True"
                               HeadersVisibility="Column" Margin="4">
                         <DataGrid.Columns>
