@@ -12,4 +12,10 @@ fi
 if [ "$1" = "run" ]; then
   exec "$DOTNET" run --project PCVerwaltung/PCVerwaltung.csproj
 fi
-"$DOTNET" build PCVerwaltung.sln -nologo -v q 2>&1 | grep -vE '^\s*$' | tail -40
+"$DOTNET" build PCVerwaltung.sln -nologo -v q 2>&1 | grep -vE '^\s*$' | tail -40 || exit 1
+# Unit tests (PCVerwaltung.Tests): a failing test fails the build gate.
+if [ -d PCVerwaltung.Tests ]; then
+  echo "--- tests ---"
+  "$DOTNET" test PCVerwaltung.sln --no-build -nologo -v q 2>&1 | grep -E 'Passed!|Failed!|Failed |error' | tail -40
+  [ "${PIPESTATUS[0]}" -eq 0 ] || { echo "TESTS FAILED"; exit 1; }
+fi

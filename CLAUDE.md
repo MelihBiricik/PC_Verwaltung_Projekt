@@ -21,7 +21,7 @@ Avalonia 11 desktop app (.NET 8, Material.Avalonia) to manage PC hardware, assem
 - **No inheritance on your own:** don't add base classes or interfaces (e.g. a shared `Komponente`) unless an issue asks for it; that decision is open in issue #6.
 
 ## Build
-`.claude/scripts/build.sh` (or `build.sh run`), see `build-check` skill. .NET 8 SDK lives in `~/.dotnet`.
+`.claude/scripts/build.sh` (or `build.sh run`) builds the solution and runs the xUnit tests in `PCVerwaltung.Tests/` (a failing test fails the gate), see `build-check` skill. .NET 8 SDK lives in `~/.dotnet`.
 
 ## Work routing (Claude + free models)
 - **Main session (Claude):** planning (`plan-feature`), specs and design decisions, hard debugging.
