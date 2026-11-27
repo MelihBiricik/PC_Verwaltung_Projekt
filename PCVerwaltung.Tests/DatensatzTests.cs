@@ -16,8 +16,8 @@ public class DatensatzTests
 
     private static Case NeuesGehaeuse() => new("NZXT", "H5", 99m, Formfaktor.ATX);
     private static CPU NeueCpu() => new("AMD", "5600X", 199m, 3.7, SockelTyp.AM4);
-    private static Mainboard NeuesMainboard() => new("MSI", "B550", 150m, Formfaktor.ATX, SockelTyp.AM4, RamTyp.DDR4);
-    private static Ram NeuerRam() => new("Corsair", "Vengeance", 89m, 16, RamTyp.DDR4, 3200);
+    private static Mainboard NeuesMainboard() => new("MSI", "B550", 150m, Formfaktor.ATX, SockelTyp.AM4, RamTyp.DDR4, 4);
+    private static Ram NeuerRam() => new("Corsair", "Vengeance", 89m, 16, RamTyp.DDR4, 3200, 2);
     private static SSD NeueSsd() => new("Samsung", "980", 70m, 1000, SsdSchnittstelle.NVMe);
     private static Netzteil NeuesNetzteil() => new("be quiet!", "Pure Power", 90m, 650, Effizienz.Gold);
     private static Kunde NeuerKunde() => new("Muster", "12345", "Berlin", "Max", "Hauptstr. 1", "max@example.de", "0301234");

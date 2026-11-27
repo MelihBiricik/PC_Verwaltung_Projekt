@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
     <Grid Margin="12" MaxWidth="520" HorizontalAlignment="Left"
-          RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,*" ColumnDefinitions="160,*">
+          RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,*" ColumnDefinitions="160,*">
 
         <!-- Hersteller -->
         <TextBlock Text="Hersteller:" VerticalAlignment="Center" Margin="0,6"/>
@@ -26,12 +26,16 @@
         <TextBlock Grid.Row="4" Text="Takt (MHz):" VerticalAlignment="Center" Margin="0,6"/>
         <TextBox x:Name="txtTaktMhz" Grid.Row="4" Grid.Column="1" Margin="0,4"/>
 
+        <!-- Anzahl Module -->
+        <TextBlock Grid.Row="5" Text="Anzahl Module:" VerticalAlignment="Center" Margin="0,6"/>
+        <TextBox x:Name="txtAnzahlModule" Grid.Row="5" Grid.Column="1" Margin="0,4"/>
+
         <!-- Preis -->
-        <TextBlock Grid.Row="5" Text="Preis (€):" VerticalAlignment="Center" Margin="0,6"/>
-        <TextBox x:Name="txtPreis" Grid.Row="5" Grid.Column="1" Margin="0,4"/>
+        <TextBlock Grid.Row="6" Text="Preis (€):" VerticalAlignment="Center" Margin="0,6"/>
+        <TextBox x:Name="txtPreis" Grid.Row="6" Grid.Column="1" Margin="0,4"/>
 
         <!-- Buttons -->
-        <StackPanel Grid.Row="6" Grid.ColumnSpan="2" Orientation="Horizontal"
+        <StackPanel Grid.Row="7" Grid.ColumnSpan="2" Orientation="Horizontal"
                     HorizontalAlignment="Right" Margin="0,12,0,0" Spacing="8">
             <Button x:Name="btnSpeichern" Content="Speichern" MinWidth="110" Click="OnSaveClick"/>
             <Button Content="Abbrechen" MinWidth="100" Click="OnCancelClick"/>

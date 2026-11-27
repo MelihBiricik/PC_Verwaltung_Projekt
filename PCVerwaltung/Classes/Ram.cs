@@ -7,8 +7,9 @@ namespace PCVerwaltung.Classes
         public int KapazitaetGb { get; }
         public RamTyp Typ { get; }
         public int TaktMhz { get; }
+        public int AnzahlModule { get; }
 
-        public Ram(string hersteller, string modell, decimal preis, int kapazitaetGb, RamTyp typ, int taktMhz, Guid? id = null)
+        public Ram(string hersteller, string modell, decimal preis, int kapazitaetGb, RamTyp typ, int taktMhz, int anzahlModule, Guid? id = null)
             : base(hersteller, modell, preis, id)
         {
             if (kapazitaetGb <= 0)
@@ -21,12 +22,20 @@ namespace PCVerwaltung.Classes
                 throw new ArgumentException("Takt muss größer als 0 sein.");
             }
 
+            if (anzahlModule <= 0)
+            {
+                throw new ArgumentException("Anzahl der Module muss größer als 0 sein.");
+            }
+
             KapazitaetGb = kapazitaetGb;
             Typ = typ;
             TaktMhz = taktMhz;
+            AnzahlModule = anzahlModule;
         }
 
+        public int KapazitaetProModulGb => KapazitaetGb / AnzahlModule;
+
         public override string ToString()
-            => $"{Hersteller} {Modell} ({KapazitaetGb} GB {Typ}, {TaktMhz} MHz) – {Preis:0.00} €";
+            => $"{Hersteller} {Modell} ({AnzahlModule}x {KapazitaetProModulGb} GB {Typ}, {TaktMhz} MHz) – {Preis:0.00} €";
     }
 }

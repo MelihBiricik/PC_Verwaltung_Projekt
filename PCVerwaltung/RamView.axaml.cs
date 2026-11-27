@@ -35,6 +35,7 @@ namespace PCVerwaltung
             txtKapazitaetGb.Text = eintrag.KapazitaetGb.ToString();
             cmbTyp.SelectedItem = eintrag.Typ;
             txtTaktMhz.Text = eintrag.TaktMhz.ToString();
+            txtAnzahlModule.Text = eintrag.AnzahlModule.ToString();
             btnSpeichern.Content = "Änderungen speichern";
         }
 
@@ -74,6 +75,12 @@ namespace PCVerwaltung
                 ok = false;
             }
 
+            if (!int.TryParse(txtAnzahlModule.Text, out int anzahlModule) || anzahlModule <= 0)
+            {
+                SetError(txtAnzahlModule, "Bitte Anzahl Module angeben.");
+                ok = false;
+            }
+
             if (cmbTyp.SelectedItem == null)
             {
                 SetError(cmbTyp, "Bitte Typ angeben.");
@@ -84,10 +91,10 @@ namespace PCVerwaltung
 
             try
             {
-                var data = new Ram(txtHersteller.Text!.Trim(), txtModell.Text!.Trim(), preis, kapazitaetGb, (RamTyp)cmbTyp.SelectedItem!, taktMhz, bearbeiteterEintrag?.Id);
+                var data = new Ram(txtHersteller.Text!.Trim(), txtModell.Text!.Trim(), preis, kapazitaetGb, (RamTyp)cmbTyp.SelectedItem!, taktMhz, anzahlModule, bearbeiteterEintrag?.Id);
 
                 await Dialogs.ShowMessage(this, "RAM",
-                    $"Gespeichert:\nHersteller: {data.Hersteller}\nModell: {data.Modell}\nPreis: {data.Preis:0.00} €\nKapazität: {data.KapazitaetGb} GB\nTyp: {data.Typ}\nTakt: {data.TaktMhz} MHz");
+                    $"Gespeichert:\nHersteller: {data.Hersteller}\nModell: {data.Modell}\nPreis: {data.Preis:0.00} €\nKapazität: {data.KapazitaetGb} GB\nTyp: {data.Typ}\nTakt: {data.TaktMhz} MHz\nModule: {data.AnzahlModule}");
 
                 Gespeichert?.Invoke(data);
 
@@ -110,6 +117,7 @@ namespace PCVerwaltung
             txtKapazitaetGb.Text = "";
             cmbTyp.SelectedIndex = 0;
             txtTaktMhz.Text = "";
+            txtAnzahlModule.Text = "";
             bearbeiteterEintrag = null;
             ClearAllErrors();
         }
@@ -139,6 +147,7 @@ namespace PCVerwaltung
             ClearError(txtKapazitaetGb);
             ClearError(cmbTyp);
             ClearError(txtTaktMhz);
+            ClearError(txtAnzahlModule);
         }
         #endregion
     }

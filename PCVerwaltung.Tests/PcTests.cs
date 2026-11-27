@@ -10,8 +10,8 @@ public class PcTests
     {
         var caseItem = new Case("Gehäuse", "ATX", 100m, Formfaktor.ATX);
         var cpu = new CPU("Prozessor", "AM4", 200m, 3.5, SockelTyp.AM4);
-        var mainboard = new Mainboard("Mainboard", "ATX", 150m, Formfaktor.ATX, SockelTyp.AM4, RamTyp.DDR4);
-        var ram = new Ram("Arbeitsspeicher", "DDR4", 80m, 16, RamTyp.DDR4, 3200);
+        var mainboard = new Mainboard("Mainboard", "ATX", 150m, Formfaktor.ATX, SockelTyp.AM4, RamTyp.DDR4, 4);
+        var ram = new Ram("Arbeitsspeicher", "DDR4", 80m, 16, RamTyp.DDR4, 3200, 2);
         var ssd = new SSD("Festplatte", "SATA", 70m, 500, SsdSchnittstelle.SATA);
         var netzteil = new Netzteil("Netzteil", "Bronze", 90m, 550, Effizienz.Bronze);
 
@@ -34,8 +34,8 @@ public class PcTests
         // Arrange
         var caseItem = new Case("Gehäuse", "ATX", 100m, Formfaktor.ATX);
         var cpu = new CPU("Prozessor", "AM5", 200m, 3.5, SockelTyp.AM5);
-        var mainboard = new Mainboard("Mainboard", "ATX", 150m, Formfaktor.ATX, SockelTyp.AM4, RamTyp.DDR4);
-        var ram = new Ram("Arbeitsspeicher", "DDR4", 80m, 16, RamTyp.DDR4, 3200);
+        var mainboard = new Mainboard("Mainboard", "ATX", 150m, Formfaktor.ATX, SockelTyp.AM4, RamTyp.DDR4, 4);
+        var ram = new Ram("Arbeitsspeicher", "DDR4", 80m, 16, RamTyp.DDR4, 3200, 2);
         var ssd = new SSD("Festplatte", "SATA", 70m, 500, SsdSchnittstelle.SATA);
         var netzteil = new Netzteil("Netzteil", "Bronze", 90m, 550, Effizienz.Bronze);
 
@@ -49,8 +49,8 @@ public class PcTests
         // Arrange
         var caseItem = new Case("Gehäuse", "ATX", 100m, Formfaktor.ATX);
         var cpu = new CPU("Prozessor", "AM4", 200m, 3.5, SockelTyp.AM4);
-        var mainboard = new Mainboard("Mainboard", "ATX", 150m, Formfaktor.ATX, SockelTyp.AM4, RamTyp.DDR4);
-        var ram = new Ram("Arbeitsspeicher", "DDR5", 80m, 16, RamTyp.DDR5, 4800);
+        var mainboard = new Mainboard("Mainboard", "ATX", 150m, Formfaktor.ATX, SockelTyp.AM4, RamTyp.DDR4, 4);
+        var ram = new Ram("Arbeitsspeicher", "DDR5", 80m, 16, RamTyp.DDR5, 4800, 2);
         var ssd = new SSD("Festplatte", "SATA", 70m, 500, SsdSchnittstelle.SATA);
         var netzteil = new Netzteil("Netzteil", "Bronze", 90m, 550, Effizienz.Bronze);
 
@@ -64,8 +64,8 @@ public class PcTests
         // Arrange
         var caseItem = new Case("Gehäuse", "MiniITX", 100m, Formfaktor.MiniITX);
         var cpu = new CPU("Prozessor", "AM4", 200m, 3.5, SockelTyp.AM4);
-        var mainboard = new Mainboard("Mainboard", "ATX", 150m, Formfaktor.ATX, SockelTyp.AM4, RamTyp.DDR4);
-        var ram = new Ram("Arbeitsspeicher", "DDR4", 80m, 16, RamTyp.DDR4, 3200);
+        var mainboard = new Mainboard("Mainboard", "ATX", 150m, Formfaktor.ATX, SockelTyp.AM4, RamTyp.DDR4, 4);
+        var ram = new Ram("Arbeitsspeicher", "DDR4", 80m, 16, RamTyp.DDR4, 3200, 2);
         var ssd = new SSD("Festplatte", "SATA", 70m, 500, SsdSchnittstelle.SATA);
         var netzteil = new Netzteil("Netzteil", "Bronze", 90m, 550, Effizienz.Bronze);
 
@@ -79,8 +79,8 @@ public class PcTests
         // Arrange
         var caseItem = new Case("Gehäuse", "MicroATX", 100m, Formfaktor.MicroATX);
         var cpu = new CPU("Prozessor", "AM4", 200m, 3.5, SockelTyp.AM4);
-        var mainboard = new Mainboard("Mainboard", "ATX", 150m, Formfaktor.ATX, SockelTyp.AM4, RamTyp.DDR4);
-        var ram = new Ram("Arbeitsspeicher", "DDR4", 80m, 16, RamTyp.DDR4, 3200);
+        var mainboard = new Mainboard("Mainboard", "ATX", 150m, Formfaktor.ATX, SockelTyp.AM4, RamTyp.DDR4, 4);
+        var ram = new Ram("Arbeitsspeicher", "DDR4", 80m, 16, RamTyp.DDR4, 3200, 2);
         var ssd = new SSD("Festplatte", "SATA", 70m, 500, SsdSchnittstelle.SATA);
         var netzteil = new Netzteil("Netzteil", "Bronze", 90m, 550, Effizienz.Bronze);
 
@@ -94,8 +94,8 @@ public class PcTests
         // Arrange
         var caseItem = new Case("Gehäuse", "MicroATX", 100m, Formfaktor.MicroATX);
         var cpu = new CPU("Prozessor", "AM4", 200m, 3.5, SockelTyp.AM4);
-        var mainboard = new Mainboard("Mainboard", "MiniITX", 150m, Formfaktor.MiniITX, SockelTyp.AM4, RamTyp.DDR4);
-        var ram = new Ram("Arbeitsspeicher", "DDR4", 80m, 16, RamTyp.DDR4, 3200);
+        var mainboard = new Mainboard("Mainboard", "MiniITX", 150m, Formfaktor.MiniITX, SockelTyp.AM4, RamTyp.DDR4, 2);
+        var ram = new Ram("Arbeitsspeicher", "DDR4", 80m, 16, RamTyp.DDR4, 3200, 2);
         var ssd = new SSD("Festplatte", "SATA", 70m, 500, SsdSchnittstelle.SATA);
         var netzteil = new Netzteil("Netzteil", "Bronze", 90m, 550, Effizienz.Bronze);
 
@@ -112,8 +112,8 @@ public class PcTests
         // Arrange
         var caseItem = new Case("Gehäuse", "ATX", 100m, Formfaktor.ATX);
         var cpu = new CPU("Prozessor", "AM4", 200m, 3.5, SockelTyp.AM4);
-        var mainboard = new Mainboard("Mainboard", "ATX", 150m, Formfaktor.ATX, SockelTyp.AM4, RamTyp.DDR4);
-        var ram = new Ram("Arbeitsspeicher", "DDR4", 80m, 16, RamTyp.DDR4, 3200);
+        var mainboard = new Mainboard("Mainboard", "ATX", 150m, Formfaktor.ATX, SockelTyp.AM4, RamTyp.DDR4, 4);
+        var ram = new Ram("Arbeitsspeicher", "DDR4", 80m, 16, RamTyp.DDR4, 3200, 2);
         var ssd = new SSD("Festplatte", "SATA", 70m, 500, SsdSchnittstelle.SATA);
         var netzteil = new Netzteil("Netzteil", "Bronze", 90m, 550, Effizienz.Bronze);
 
@@ -143,8 +143,8 @@ public class PcTests
         // Arrange
         var caseItem = new Case("Gehäuse", "ATX", 100m, Formfaktor.ATX);
         var cpu = new CPU("Prozessor", "AM4", 200m, 3.5, SockelTyp.AM4);
-        var mainboard = new Mainboard("Mainboard", "ATX", 150m, Formfaktor.ATX, SockelTyp.AM4, RamTyp.DDR4);
-        var ram = new Ram("Arbeitsspeicher", "DDR4", 80m, 16, RamTyp.DDR4, 3200);
+        var mainboard = new Mainboard("Mainboard", "ATX", 150m, Formfaktor.ATX, SockelTyp.AM4, RamTyp.DDR4, 4);
+        var ram = new Ram("Arbeitsspeicher", "DDR4", 80m, 16, RamTyp.DDR4, 3200, 2);
         var ssd = new SSD("Festplatte", "SATA", 70m, 500, SsdSchnittstelle.SATA);
         var netzteil = new Netzteil("Netzteil", "Bronze", 90m, 550, Effizienz.Bronze);
 
