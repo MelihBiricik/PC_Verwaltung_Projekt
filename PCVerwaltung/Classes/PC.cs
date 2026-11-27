@@ -30,6 +30,7 @@ namespace PCVerwaltung.Classes
             RamTypPruefen(ram, mainboard);
             FormfaktorPruefen(@case, mainboard);
             MontagepauschalePruefen(montagepauschale);
+            Montagepauschale = montagepauschale;
         }
 
         // Private Hilfsmethoden zur Validierung
