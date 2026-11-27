@@ -129,52 +129,52 @@ public class KomponentenTests
     [Fact]
     public void Ram_LeererHersteller_WirftException()
     {
-        Assert.Throws<ArgumentException>(() => new Ram("", "Vengeance", 89m, 16, RamTyp.DDR4, 3200));
+        Assert.Throws<ArgumentException>(() => new Ram("", "Vengeance", 89m, 16, RamTyp.DDR4, 3200, 2));
     }
 
     [Fact]
     public void Ram_WhitespaceHersteller_WirftException()
     {
-        Assert.Throws<ArgumentException>(() => new Ram("   ", "Vengeance", 89m, 16, RamTyp.DDR4, 3200));
+        Assert.Throws<ArgumentException>(() => new Ram("   ", "Vengeance", 89m, 16, RamTyp.DDR4, 3200, 2));
     }
 
     [Fact]
     public void Ram_LeeresModell_WirftException()
     {
-        Assert.Throws<ArgumentException>(() => new Ram("Corsair", "", 89m, 16, RamTyp.DDR4, 3200));
+        Assert.Throws<ArgumentException>(() => new Ram("Corsair", "", 89m, 16, RamTyp.DDR4, 3200, 2));
     }
 
     [Fact]
     public void Ram_PreisNull_WirftException()
     {
-        Assert.Throws<ArgumentException>(() => new Ram("Corsair", "Vengeance", 0m, 16, RamTyp.DDR4, 3200));
+        Assert.Throws<ArgumentException>(() => new Ram("Corsair", "Vengeance", 0m, 16, RamTyp.DDR4, 3200, 2));
     }
 
     [Fact]
     public void Ram_NegativerPreis_WirftException()
     {
-        Assert.Throws<ArgumentException>(() => new Ram("Corsair", "Vengeance", -50m, 16, RamTyp.DDR4, 3200));
+        Assert.Throws<ArgumentException>(() => new Ram("Corsair", "Vengeance", -50m, 16, RamTyp.DDR4, 3200, 2));
     }
 
     [Fact]
     public void Ram_MitId_IdWirdBeibehalten()
     {
         var id = Guid.NewGuid();
-        var ram = new Ram("Corsair", "Vengeance", 89m, 16, RamTyp.DDR4, 3200, id);
+        var ram = new Ram("Corsair", "Vengeance", 89m, 16, RamTyp.DDR4, 3200, 2, id);
         Assert.Equal(id, ram.Id);
     }
 
     [Fact]
     public void Ram_OhneId_IdIstNichtGuidEmpty()
     {
-        var ram = new Ram("Corsair", "Vengeance", 89m, 16, RamTyp.DDR4, 3200);
+        var ram = new Ram("Corsair", "Vengeance", 89m, 16, RamTyp.DDR4, 3200, 2);
         Assert.NotEqual(Guid.Empty, ram.Id);
     }
 
     [Fact]
     public void Ram_GueltigeInstanz_ErfolgreichErstellt()
     {
-        var ram = new Ram("Corsair", "Vengeance", 89m, 16, RamTyp.DDR4, 3200);
+        var ram = new Ram("Corsair", "Vengeance", 89m, 16, RamTyp.DDR4, 3200, 2);
         Assert.Equal("Corsair", ram.Hersteller);
         Assert.Equal("Vengeance", ram.Modell);
         Assert.Equal(89m, ram.Preis);

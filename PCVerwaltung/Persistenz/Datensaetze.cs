@@ -15,16 +15,27 @@ namespace PCVerwaltung.Persistenz
         public CPU ZuModell() => new(Hersteller, Modell, Preis, Taktfrequenz, Sockel, IdHilfe.IdOderNeu(Id));
     }
 
-    public sealed record MainboardDatensatz(Guid Id, string Hersteller, string Modell, decimal Preis, Formfaktor Formfaktor, SockelTyp Sockel, RamTyp RamTyp)
+    public sealed record MainboardDatensatz(Guid Id, string Hersteller, string Modell, decimal Preis, Formfaktor Formfaktor, SockelTyp Sockel, RamTyp RamTyp, int RamSteckplaetze)
     {
-        public static MainboardDatensatz AusModell(Mainboard m) => new(m.Id, m.Hersteller, m.Modell, m.Preis, m.Formfaktor, m.Sockel, m.RamTyp);
-        public Mainboard ZuModell() => new(Hersteller, Modell, Preis, Formfaktor, Sockel, RamTyp, IdHilfe.IdOderNeu(Id));
+        private const int StandardRamSteckplaetzeMiniItx = 2; // Fallback für alte JSON-Dateien
+        private const int StandardRamSteckplaetzeAnderes = 4;
+
+        public static MainboardDatensatz AusModell(Mainboard m) => new(m.Id, m.Hersteller, m.Modell, m.Preis, m.Formfaktor, m.Sockel, m.RamTyp, m.RamSteckplaetze);
+        public Mainboard ZuModell() 
+        {
+            int steckplaetze = RamSteckplaetze > 0 ? RamSteckplaetze : (Formfaktor == Formfaktor.MiniITX ? StandardRamSteckplaetzeMiniItx : StandardRamSteckplaetzeAnderes);
+            return new(Hersteller, Modell, Preis, Formfaktor, Sockel, RamTyp, steckplaetze, IdHilfe.IdOderNeu(Id));
+        }
     }
 
-    public sealed record RamDatensatz(Guid Id, string Hersteller, string Modell, decimal Preis, int KapazitaetGb, RamTyp Typ, int TaktMhz)
+    public sealed record RamDatensatz(Guid Id, string Hersteller, string Modell, decimal Preis, int KapazitaetGb, RamTyp Typ, int TaktMhz, int AnzahlModule)
     {
-        public static RamDatensatz AusModell(Ram m) => new(m.Id, m.Hersteller, m.Modell, m.Preis, m.KapazitaetGb, m.Typ, m.TaktMhz);
-        public Ram ZuModell() => new(Hersteller, Modell, Preis, KapazitaetGb, Typ, TaktMhz, IdHilfe.IdOderNeu(Id));
+        public static RamDatensatz AusModell(Ram m) => new(m.Id, m.Hersteller, m.Modell, m.Preis, m.KapazitaetGb, m.Typ, m.TaktMhz, m.AnzahlModule);
+        public Ram ZuModell() 
+        {
+            int module = AnzahlModule > 0 ? AnzahlModule : 2;
+            return new(Hersteller, Modell, Preis, KapazitaetGb, Typ, TaktMhz, module, IdHilfe.IdOderNeu(Id));
+        }
     }
 
     public sealed record SsdDatensatz(Guid Id, string Hersteller, string Modell, decimal Preis, int KapazitaetGb, SsdSchnittstelle Schnittstelle)

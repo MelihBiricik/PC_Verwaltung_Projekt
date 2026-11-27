@@ -23,6 +23,11 @@ namespace PCVerwaltung.Classes
         public RamTyp RamTyp { get; }
 
         /// <summary>
+        /// Anzahl der RAM-Steckplätze.
+        /// </summary>
+        public int RamSteckplaetze { get; }
+
+        /// <summary>
         /// Erstellt eine neue Hauptplatine.
         /// </summary>
         /// <param name="hersteller">Hersteller der Hauptplatine.</param>
@@ -31,19 +36,26 @@ namespace PCVerwaltung.Classes
         /// <param name="formfaktor">Formfaktor der Hauptplatine.</param>
         /// <param name="sockel">Sockeltyp der Hauptplatine.</param>
         /// <param name="ramTyp">Typ des Arbeitsspeichers.</param>
+        /// <param name="ramSteckplaetze">Anzahl der RAM-Steckplätze.</param>
         /// <param name="id">Optionale Kennung (beim Laden aus einer Datei), sonst wird eine neue erzeugt.</param>
-        public Mainboard(string hersteller, string modell, decimal preis, Formfaktor formfaktor, SockelTyp sockel, RamTyp ramTyp, Guid? id = null) 
+        public Mainboard(string hersteller, string modell, decimal preis, Formfaktor formfaktor, SockelTyp sockel, RamTyp ramTyp, int ramSteckplaetze, Guid? id = null) 
             : base(hersteller, modell, preis, id)
         {
+            if (ramSteckplaetze <= 0)
+            {
+                throw new ArgumentException("Anzahl der RAM-Steckplätze muss größer als 0 sein.");
+            }
+
             Formfaktor = formfaktor;
             Sockel = sockel;
             RamTyp = ramTyp;
+            RamSteckplaetze = ramSteckplaetze;
         }
 
         /// <summary>
         /// Gibt eine Zeichenfolgendarstellung der Hauptplatine zurück.
         /// </summary>
         public override string ToString() 
-            => $"{Hersteller} {Modell} ({Formfaktor}, {Sockel}, {RamTyp}) – {Preis:0.00} €";
+            => $"{Hersteller} {Modell} ({Formfaktor}, {Sockel}, {RamTyp}, {RamSteckplaetze} RAM-Slots) – {Preis:0.00} €";
     }
 }

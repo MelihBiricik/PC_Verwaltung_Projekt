@@ -36,6 +36,7 @@ namespace PCVerwaltung
             cmbSockel.SelectedItem = eintrag.Sockel;
             cmbRamTyp.SelectedItem = eintrag.RamTyp;
             txtPreis.Text = eintrag.Preis.ToString(CultureInfo.CurrentCulture);
+            txtRamSteckplaetze.Text = eintrag.RamSteckplaetze.ToString();
             btnSpeichern.Content = "Änderungen speichern";
         }
 
@@ -74,6 +75,12 @@ namespace PCVerwaltung
                 ok = false;
             }
 
+            if (!int.TryParse(txtRamSteckplaetze.Text, out int ramSteckplaetze) || ramSteckplaetze <= 0)
+            {
+                FehlerSetzen(txtRamSteckplaetze, "Bitte Anzahl RAM-Steckplätze angeben.");
+                ok = false;
+            }
+
             if (!decimal.TryParse(txtPreis.Text, NumberStyles.Number, CultureInfo.CurrentCulture, out var preis))
             {
                 FehlerSetzen(txtPreis, "Bitte einen gültigen Preis angeben.");
@@ -84,9 +91,9 @@ namespace PCVerwaltung
 
             try
             {
-                var mainboard = new Mainboard(txtHersteller.Text!.Trim(), txtModell.Text!.Trim(), preis, (Formfaktor)cmbFormfaktor.SelectedItem!, (SockelTyp)cmbSockel.SelectedItem!, (RamTyp)cmbRamTyp.SelectedItem!, bearbeiteterEintrag?.Id);
+                var mainboard = new Mainboard(txtHersteller.Text!.Trim(), txtModell.Text!.Trim(), preis, (Formfaktor)cmbFormfaktor.SelectedItem!, (SockelTyp)cmbSockel.SelectedItem!, (RamTyp)cmbRamTyp.SelectedItem!, ramSteckplaetze, bearbeiteterEintrag?.Id);
 
-                await Dialogs.ShowMessage(this, "Mainboard", $"Gespeichert:\nHersteller: {mainboard.Hersteller}\nModell: {mainboard.Modell}\nFormfaktor: {mainboard.Formfaktor}\nSockel: {mainboard.Sockel}\nRAM-Typ: {mainboard.RamTyp}\nPreis: {mainboard.Preis:0.00} €");
+                await Dialogs.ShowMessage(this, "Mainboard", $"Gespeichert:\nHersteller: {mainboard.Hersteller}\nModell: {mainboard.Modell}\nFormfaktor: {mainboard.Formfaktor}\nSockel: {mainboard.Sockel}\nRAM-Typ: {mainboard.RamTyp}\nRAM-Steckplätze: {mainboard.RamSteckplaetze}\nPreis: {mainboard.Preis:0.00} €");
 
                 Gespeichert?.Invoke(mainboard);
 
@@ -109,6 +116,7 @@ namespace PCVerwaltung
             cmbSockel.SelectedIndex = 0;
             cmbRamTyp.SelectedIndex = 0;
             txtPreis.Text = "";
+            txtRamSteckplaetze.Text = "";
             bearbeiteterEintrag = null;
             FehlerAlleEntfernen();
         }
@@ -138,6 +146,7 @@ namespace PCVerwaltung
             FehlerEntfernen(cmbSockel);
             FehlerEntfernen(cmbRamTyp);
             FehlerEntfernen(txtPreis);
+            FehlerEntfernen(txtRamSteckplaetze);
         }
         #endregion
     }

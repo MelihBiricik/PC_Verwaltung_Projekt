@@ -28,6 +28,7 @@ namespace PCVerwaltung.Classes
 
             SockelPruefen(cpu, mainboard);
             RamTypPruefen(ram, mainboard);
+            RamModuleAnzahlPruefen(ram, mainboard);
             FormfaktorPruefen(@case, mainboard);
             MontagepauschalePruefen(montagepauschale);
             Montagepauschale = montagepauschale;
@@ -47,6 +48,14 @@ namespace PCVerwaltung.Classes
             if (ram.Typ != mainboard.RamTyp)
             {
                 throw new ArgumentException($"RAM-Typ nicht kompatibel: RAM {ram.Typ} <-> Board {mainboard.RamTyp}");
+            }
+        }
+
+        private static void RamModuleAnzahlPruefen(Ram ram, Mainboard mainboard)
+        {
+            if (ram.AnzahlModule > mainboard.RamSteckplaetze)
+            {
+                throw new ArgumentException($"Zu viele RAM-Module: {ram.AnzahlModule} Module <-> Board hat {mainboard.RamSteckplaetze} Steckplätze");
             }
         }
 
