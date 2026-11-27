@@ -11,6 +11,48 @@ namespace PCVerwaltung
         {
             InitializeComponent();
             DataContext = App.Data;
+            ListenEinrichten();
+        }
+
+        private GefilterteListe<Case> _gehaeuse = null!;
+        private GefilterteListe<CPU> _cpus = null!;
+        private GefilterteListe<Mainboard> _mainboards = null!;
+        private GefilterteListe<Ram> _rams = null!;
+        private GefilterteListe<SSD> _ssds = null!;
+        private GefilterteListe<Netzteil> _netzteile = null!;
+        private GefilterteListe<PC> _pcs = null!;
+        private GefilterteListe<Kunde> _kunden = null!;
+
+        /// <summary>Erstellt je Tabelle eine gefilterte Anzeige-Liste; die Collections in App bleiben unverändert.</summary>
+        private void ListenEinrichten()
+        {
+            _gehaeuse = Verbinden(GehaeuseTabelle, App.Cases, e => $"{e.Hersteller} {e.Modell}");
+            _cpus = Verbinden(CpuTabelle, App.CPUs, e => $"{e.Hersteller} {e.Modell}");
+            _mainboards = Verbinden(MainboardTabelle, App.Mainboards, e => $"{e.Hersteller} {e.Modell}");
+            _rams = Verbinden(RamTabelle, App.Rams, e => $"{e.Hersteller} {e.Modell}");
+            _ssds = Verbinden(SsdTabelle, App.SSDs, e => $"{e.Hersteller} {e.Modell}");
+            _netzteile = Verbinden(NetzteilTabelle, App.Netzteile, e => $"{e.Hersteller} {e.Modell}");
+            _pcs = Verbinden(PcTabelle, App.PCs, e => e.ToString());
+            _kunden = Verbinden(KundenTabelle, App.Kunden, e => $"{e.Vorname} {e.Nachname} {e.Ort}");
+        }
+
+        private static GefilterteListe<T> Verbinden<T>(DataGrid tabelle, ObservableCollection<T> quelle, Func<T, string> suchtext) where T : class
+        {
+            var liste = new GefilterteListe<T>(quelle, suchtext);
+            tabelle.ItemsSource = liste.Anzeige;
+            return liste;
+        }
+
+        private void BeimSuchtextGeaendert(object? sender, TextChangedEventArgs e)
+        {
+            _gehaeuse.Suchtext = GehaeuseSuche.Text ?? "";
+            _cpus.Suchtext = CpuSuche.Text ?? "";
+            _mainboards.Suchtext = MainboardSuche.Text ?? "";
+            _rams.Suchtext = RamSuche.Text ?? "";
+            _ssds.Suchtext = SsdSuche.Text ?? "";
+            _netzteile.Suchtext = NetzteilSuche.Text ?? "";
+            _pcs.Suchtext = PcSuche.Text ?? "";
+            _kunden.Suchtext = KundenSuche.Text ?? "";
         }
 
         private async void BeimLoeschenGehaeuseKlicken(object? sender, RoutedEventArgs e)
