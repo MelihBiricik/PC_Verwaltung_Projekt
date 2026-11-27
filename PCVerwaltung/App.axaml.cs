@@ -79,6 +79,8 @@ namespace PCVerwaltung
             new PC(Cases[4], CPUs[0], Mainboards[3], Rams[2], SSDs[4], Netzteile[4]),
         };
 
+        public static ObservableCollection<Rechnung> Rechnungen { get; } = new();
+
         /// <summary>DataContext für die Views (Bindings brauchen Instanz-Properties).</summary>
         public static AppData Data { get; } = new();
 
@@ -103,5 +105,6 @@ namespace PCVerwaltung
         public ObservableCollection<SSD> SSDs => App.SSDs;
         public ObservableCollection<Netzteil> Netzteile => App.Netzteile;
         public ObservableCollection<Kunde> Kunden => App.Kunden;
+        public ObservableCollection<Rechnung> Rechnungen => App.Rechnungen;
     }
 }

@@ -1,9 +1,34 @@
 <UserControl x:Class="PCVerwaltung.InvoiceView"
              xmlns="https://github.com/avaloniaui"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <Grid Margin="16">
-        <TextBlock Text="Rechnung erstellen [ToDo]"
-                   FontSize="20" FontWeight="SemiBold"/>
-        <!-- TODO: Felder/Logik nach Bedarf -->
-    </Grid>
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="using:PCVerwaltung"
+             xmlns:klassen="using:PCVerwaltung.Classes"
+             x:DataType="local:AppData">
+    <ScrollViewer>
+        <StackPanel Margin="16" Spacing="8">
+            <StackPanel Orientation="Horizontal" Spacing="12">
+                <ComboBox x:Name="CmbKunde" ItemsSource="{Binding Kunden}" PlaceholderText="Kunde wählen" MinWidth="240"/>
+                <ComboBox x:Name="CmbPc" ItemsSource="{Binding PCs}" PlaceholderText="PC wählen" MinWidth="360"/>
+                <ComboBox x:Name="CmbZahlungsart" PlaceholderText="Zahlungsart" MinWidth="160"/>
+                <Button Content="Rechnung erstellen" Click="BeimErstellenKlick"/>
+            </StackPanel>
+            <Border x:Name="RechnungsBereich" IsVisible="False" Padding="12">
+                <StackPanel Spacing="4">
+                    <TextBlock x:Name="TxtNummer"/>
+                    <TextBlock x:Name="TxtDatum"/>
+                    <TextBlock x:Name="TxtKunde"/>
+                    <DataGrid x:Name="DgPositionen" AutoGenerateColumns="False" IsReadOnly="True" Height="260">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn x:DataType="klassen:Rechnungsposition" Header="Bezeichnung" Binding="{Binding Bezeichnung}" Width="*"/>
+                            <DataGridTextColumn x:DataType="klassen:Rechnungsposition" Header="Preis" Binding="{Binding Preis, StringFormat='{}{0:0.00} €'}" Width="140"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    <TextBlock x:Name="TxtNetto"/>
+                    <TextBlock x:Name="TxtMwst"/>
+                    <TextBlock x:Name="TxtBrutto"/>
+                    <TextBlock x:Name="TxtZahlungsart"/>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
 </UserControl>

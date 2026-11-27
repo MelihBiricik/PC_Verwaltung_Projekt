@@ -1,4 +1,8 @@
 using Avalonia.Controls;
+using Avalonia.Interactivity;
+using System;
+using System.Linq;
+using PCVerwaltung.Classes;
 
 namespace PCVerwaltung
 {
@@ -7,6 +11,50 @@ namespace PCVerwaltung
         public InvoiceView()
         {
             InitializeComponent();
+            DataContext = App.Data;
+            CmbZahlungsart.ItemsSource = Enum.GetValues<Finanzierung>();
+            CmbZahlungsart.SelectedItem = Finanzierung.Rechnung;
+        }
+
+        private async void BeimErstellenKlick(object? sender, RoutedEventArgs e)
+        {
+            var kunde = CmbKunde.SelectedItem as Kunde;
+            var pc = CmbPc.SelectedItem as PC;
+            var finanzierung = CmbZahlungsart.SelectedItem as Finanzierung?;
+
+            if (kunde == null || pc == null)
+            {
+                await Dialogs.ShowMessage(this, "Auswahl unvollständig", "Bitte Kunde und PC auswählen.");
+                return;
+            }
+
+            try
+            {
+                var rechnung = new Rechnung(kunde, pc, finanzierung ?? Finanzierung.Rechnung);
+                App.Rechnungen.Add(rechnung);
+                RechnungAnzeigen(rechnung);
+            }
+            catch (ArgumentException ex)
+            {
+                await Dialogs.ShowMessage(this, "Fehler", ex.Message);
+            }
+        }
+
+        private void RechnungAnzeigen(Rechnung r)
+        {
+            RechnungsBereich.IsVisible = true;
+            TxtNummer.Text = $"Rechnungsnummer: {r.Rechnungsnummer}";
+            TxtDatum.Text = $"Datum: {r.Datum:dd.MM.yyyy}";
+
+            var k = r.Kunde;
+            var adresszeilen = new[] { $"{k.Vorname} {k.Nachname}".Trim(), k.Strasse, $"{k.Plz} {k.Ort}".Trim() };
+            TxtKunde.Text = string.Join(Environment.NewLine, adresszeilen.Where(zeile => !string.IsNullOrEmpty(zeile)));
+
+            DgPositionen.ItemsSource = r.Positionen;
+            TxtNetto.Text = $"Netto: {r.Nettosumme:0.00} €";
+            TxtMwst.Text = $"MwSt 19 %: {r.Mehrwertsteuer:0.00} €";
+            TxtBrutto.Text = $"Brutto: {r.Bruttosumme:0.00} €";
+            TxtZahlungsart.Text = $"Zahlungsart: {r.Finanzierung}";
         }
     }
 }
