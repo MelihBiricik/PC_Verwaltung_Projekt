@@ -20,6 +20,23 @@ namespace PCVerwaltung
             cmbSockel.SelectedIndex = 0;
         }
 
+        private CPU? bearbeiteterEintrag;
+
+        /// <summary>
+        /// Lädt einen CPU-Eintrag zum Bearbeiten vor.
+        /// </summary>
+        /// <param name="eintrag">Der zu bearbeitende CPU-Eintrag.</param>
+        public void ZumBearbeitenLaden(CPU eintrag)
+        {
+            bearbeiteterEintrag = eintrag;
+            txtHersteller.Text = eintrag.Hersteller;
+            txtModell.Text = eintrag.Modell;
+            txtPreis.Text = eintrag.Preis.ToString(CultureInfo.CurrentCulture);
+            numTaktfrequenz.Value = (decimal)eintrag.Taktfrequenz;
+            cmbSockel.SelectedItem = eintrag.Sockel;
+            btnSpeichern.Content = "Änderungen speichern";
+        }
+
         private async void BeimSpeichernKlick(object? sender, RoutedEventArgs e)
         {
             FehlerAlleEntfernen();
@@ -55,7 +72,7 @@ namespace PCVerwaltung
             CPU cpu;
             try
             {
-                cpu = new CPU(txtHersteller.Text!.Trim(), txtModell.Text!.Trim(), preis, (double)numTaktfrequenz.Value!.Value, (SockelTyp)cmbSockel.SelectedItem!);
+                cpu = new CPU(txtHersteller.Text!.Trim(), txtModell.Text!.Trim(), preis, (double)numTaktfrequenz.Value!.Value, (SockelTyp)cmbSockel.SelectedItem!, bearbeiteterEintrag?.Id);
             }
             catch (ArgumentException ex)
             {
@@ -63,9 +80,9 @@ namespace PCVerwaltung
                 return;
             }
 
-            Gespeichert?.Invoke(cpu);
-
             await Dialogs.ShowMessage(this, "CPU", $"Gespeichert:\nHersteller: {cpu.Hersteller}\nModell: {cpu.Modell}\nPreis: {cpu.Preis:0.00} €\nTaktfrequenz: {cpu.Taktfrequenz:0.##} GHz\nSockel: {cpu.Sockel}");
+
+            Gespeichert?.Invoke(cpu);
 
             FelderZuruecksetzen();
         }

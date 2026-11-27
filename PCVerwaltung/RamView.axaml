@@ -33,7 +33,7 @@
         <!-- Buttons -->
         <StackPanel Grid.Row="6" Grid.ColumnSpan="2" Orientation="Horizontal"
                     HorizontalAlignment="Right" Margin="0,12,0,0" Spacing="8">
-            <Button Content="Speichern" MinWidth="110" Click="OnSaveClick"/>
+            <Button x:Name="btnSpeichern" Content="Speichern" MinWidth="110" Click="OnSaveClick"/>
             <Button Content="Abbrechen" MinWidth="100" Click="OnCancelClick"/>
         </StackPanel>
     </Grid>

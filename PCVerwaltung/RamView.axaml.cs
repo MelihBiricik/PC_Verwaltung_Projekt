@@ -13,11 +13,29 @@ namespace PCVerwaltung
     {
         public event Action<Ram>? Gespeichert;
 
+        private Ram? bearbeiteterEintrag;
+
         public RamView()
         {
             InitializeComponent();
             cmbTyp.ItemsSource = Enum.GetValues<RamTyp>();
             cmbTyp.SelectedItem = RamTyp.DDR4;
+        }
+
+        /// <summary>
+        /// Lädt einen RAM-Eintrag zum Bearbeiten in die Steuerelemente.
+        /// </summary>
+        /// <param name="eintrag">Der zu bearbeitende RAM-Eintrag.</param>
+        public void ZumBearbeitenLaden(Ram eintrag)
+        {
+            bearbeiteterEintrag = eintrag;
+            txtHersteller.Text = eintrag.Hersteller;
+            txtModell.Text = eintrag.Modell;
+            txtPreis.Text = eintrag.Preis.ToString(CultureInfo.CurrentCulture);
+            txtKapazitaetGb.Text = eintrag.KapazitaetGb.ToString();
+            cmbTyp.SelectedItem = eintrag.Typ;
+            txtTaktMhz.Text = eintrag.TaktMhz.ToString();
+            btnSpeichern.Content = "Änderungen speichern";
         }
 
         private async void OnSaveClick(object? sender, RoutedEventArgs e)
@@ -66,12 +84,12 @@ namespace PCVerwaltung
 
             try
             {
-                var data = new Ram(txtHersteller.Text!.Trim(), txtModell.Text!.Trim(), preis, kapazitaetGb, (RamTyp)cmbTyp.SelectedItem!, taktMhz);
-
-                Gespeichert?.Invoke(data);
+                var data = new Ram(txtHersteller.Text!.Trim(), txtModell.Text!.Trim(), preis, kapazitaetGb, (RamTyp)cmbTyp.SelectedItem!, taktMhz, bearbeiteterEintrag?.Id);
 
                 await Dialogs.ShowMessage(this, "RAM",
                     $"Gespeichert:\nHersteller: {data.Hersteller}\nModell: {data.Modell}\nPreis: {data.Preis:0.00} €\nKapazität: {data.KapazitaetGb} GB\nTyp: {data.Typ}\nTakt: {data.TaktMhz} MHz");
+
+                Gespeichert?.Invoke(data);
 
                 ResetFields();
             }
@@ -92,6 +110,7 @@ namespace PCVerwaltung
             txtKapazitaetGb.Text = "";
             cmbTyp.SelectedIndex = 0;
             txtTaktMhz.Text = "";
+            bearbeiteterEintrag = null;
             ClearAllErrors();
         }
 

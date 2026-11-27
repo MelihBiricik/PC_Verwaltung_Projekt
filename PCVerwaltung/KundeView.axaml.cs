@@ -18,6 +18,27 @@ namespace PCVerwaltung
             InitializeComponent();
         }
 
+        private Kunde? bearbeiteterEintrag;
+
+        /// <summary>
+        /// Lädt einen bestehenden Kunden zum Bearbeiten.
+        /// </summary>
+        /// <param name="eintrag">Der zu bearbeitende Kunde.</param>
+        public void ZumBearbeitenLaden(Kunde eintrag)
+        {
+            bearbeiteterEintrag = eintrag;
+
+            txtNachname.Text = eintrag.Nachname;
+            txtPlz.Text = eintrag.Plz;
+            txtOrt.Text = eintrag.Ort;
+            txtVorname.Text = eintrag.Vorname;
+            txtStrasse.Text = eintrag.Strasse;
+            txtEmail.Text = eintrag.Email;
+            txtTelefon.Text = eintrag.Telefon;
+
+            btnSpeichern.Content = "Änderungen speichern";
+        }
+
         private async void BeimSpeichernKlick(object? sender, RoutedEventArgs e)
         {
             FehlerAlleEntfernen();
@@ -53,7 +74,8 @@ namespace PCVerwaltung
                     txtVorname.Text!.Trim(),
                     txtStrasse.Text!.Trim(),
                     txtEmail.Text!.Trim(),
-                    txtTelefon.Text!.Trim()
+                    txtTelefon.Text!.Trim(),
+                    bearbeiteterEintrag?.Id
                 );
             }
             catch (ArgumentException ex)
@@ -62,9 +84,9 @@ namespace PCVerwaltung
                 return;
             }
 
-            Gespeichert?.Invoke(kunde);
-
             await Dialogs.ShowMessage(this, "Kunde", "Kunde gespeichert.");
+
+            Gespeichert?.Invoke(kunde);
 
             FelderZuruecksetzen();
         }
@@ -80,6 +102,7 @@ namespace PCVerwaltung
             txtOrt.Text = "";
             txtEmail.Text = "";
             txtTelefon.Text = "";
+            bearbeiteterEintrag = null;
             FehlerAlleEntfernen();
         }
 

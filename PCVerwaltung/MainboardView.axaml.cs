@@ -13,6 +13,8 @@ namespace PCVerwaltung
     {
         public event Action<Mainboard>? Gespeichert;
 
+        private Mainboard? bearbeiteterEintrag;
+
         public MainboardView()
         {
             InitializeComponent();
@@ -22,6 +24,19 @@ namespace PCVerwaltung
             cmbSockel.SelectedIndex = 0;
             cmbRamTyp.ItemsSource = Enum.GetValues<RamTyp>();
             cmbRamTyp.SelectedIndex = 0;
+        }
+
+        /// <summary>Lädt einen bestehenden Eintrag zum Bearbeiten ins Formular.</summary>
+        public void ZumBearbeitenLaden(Mainboard eintrag)
+        {
+            bearbeiteterEintrag = eintrag;
+            txtHersteller.Text = eintrag.Hersteller;
+            txtModell.Text = eintrag.Modell;
+            cmbFormfaktor.SelectedItem = eintrag.Formfaktor;
+            cmbSockel.SelectedItem = eintrag.Sockel;
+            cmbRamTyp.SelectedItem = eintrag.RamTyp;
+            txtPreis.Text = eintrag.Preis.ToString(CultureInfo.CurrentCulture);
+            btnSpeichern.Content = "Änderungen speichern";
         }
 
         private async void BeimSpeichernKlick(object? sender, RoutedEventArgs e)
@@ -69,10 +84,11 @@ namespace PCVerwaltung
 
             try
             {
-                var mainboard = new Mainboard(txtHersteller.Text!.Trim(), txtModell.Text!.Trim(), preis, (Formfaktor)cmbFormfaktor.SelectedItem!, (SockelTyp)cmbSockel.SelectedItem!, (RamTyp)cmbRamTyp.SelectedItem!);
-                Gespeichert?.Invoke(mainboard);
+                var mainboard = new Mainboard(txtHersteller.Text!.Trim(), txtModell.Text!.Trim(), preis, (Formfaktor)cmbFormfaktor.SelectedItem!, (SockelTyp)cmbSockel.SelectedItem!, (RamTyp)cmbRamTyp.SelectedItem!, bearbeiteterEintrag?.Id);
 
                 await Dialogs.ShowMessage(this, "Mainboard", $"Gespeichert:\nHersteller: {mainboard.Hersteller}\nModell: {mainboard.Modell}\nFormfaktor: {mainboard.Formfaktor}\nSockel: {mainboard.Sockel}\nRAM-Typ: {mainboard.RamTyp}\nPreis: {mainboard.Preis:0.00} €");
+
+                Gespeichert?.Invoke(mainboard);
 
                 FelderZuruecksetzen();
             }
@@ -93,6 +109,7 @@ namespace PCVerwaltung
             cmbSockel.SelectedIndex = 0;
             cmbRamTyp.SelectedIndex = 0;
             txtPreis.Text = "";
+            bearbeiteterEintrag = null;
             FehlerAlleEntfernen();
         }
 

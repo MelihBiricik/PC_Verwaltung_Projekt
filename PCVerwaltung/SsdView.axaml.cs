@@ -13,11 +13,28 @@ namespace PCVerwaltung
     {
         public event Action<SSD>? Gespeichert;
 
+        private SSD? bearbeiteterEintrag;
+
         public SsdView()
         {
             InitializeComponent();
             cmbSchnittstelle.ItemsSource = Enum.GetValues<SsdSchnittstelle>();
             cmbSchnittstelle.SelectedItem = SsdSchnittstelle.SATA;
+        }
+
+        /// <summary>
+        /// Lädt die Daten eines bestehenden SSD-Eintrags in die Eingabefelder zum Bearbeiten.
+        /// </summary>
+        /// <param name="eintrag">Der zu bearbeitende SSD-Eintrag.</param>
+        public void ZumBearbeitenLaden(SSD eintrag)
+        {
+            bearbeiteterEintrag = eintrag;
+            txtHersteller.Text = eintrag.Hersteller;
+            txtModell.Text = eintrag.Modell;
+            txtPreis.Text = eintrag.Preis.ToString(CultureInfo.CurrentCulture);
+            txtKapazitaetGb.Text = eintrag.KapazitaetGb.ToString();
+            cmbSchnittstelle.SelectedItem = eintrag.Schnittstelle;
+            btnSpeichern.Content = "Änderungen speichern";
         }
 
         private async void BeimSpeichernKlicken(object? sender, RoutedEventArgs e)
@@ -60,12 +77,12 @@ namespace PCVerwaltung
 
             try
             {
-                var data = new SSD(txtHersteller.Text!.Trim(), txtModell.Text!.Trim(), preis, kapazitaetGb, (SsdSchnittstelle)cmbSchnittstelle.SelectedItem!);
-
-                Gespeichert?.Invoke(data);
+                var data = new SSD(txtHersteller.Text!.Trim(), txtModell.Text!.Trim(), preis, kapazitaetGb, (SsdSchnittstelle)cmbSchnittstelle.SelectedItem!, bearbeiteterEintrag?.Id);
 
                 await Dialogs.ShowMessage(this, "SSD",
                     $"Gespeichert:\nHersteller: {data.Hersteller}\nModell: {data.Modell}\nPreis: {data.Preis:0.00} €\nKapazität: {data.KapazitaetGb} GB\nSchnittstelle: {data.Schnittstelle}");
+
+                Gespeichert?.Invoke(data);
 
                 FelderZuruecksetzen();
             }
