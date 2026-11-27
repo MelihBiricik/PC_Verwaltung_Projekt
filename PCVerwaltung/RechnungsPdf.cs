@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using PCVerwaltung.Classes;
 using QuestPDF.Fluent;
@@ -15,7 +16,7 @@ namespace PCVerwaltung
 
         public RechnungsPdf(Rechnung rechnung)
         {
-            _rechnung = rechnung ?? throw new System.ArgumentException("Rechnung ist Pflicht.");
+            _rechnung = rechnung ?? throw new ArgumentException("Rechnung ist Pflicht.");
         }
 
         /// <summary>

@@ -43,23 +43,23 @@ namespace PCVerwaltung.Persistenz
         private static PC PcAusDatensatz(PcDatensatz d)
         {
             return new PC(
-                TeilSuchen(App.Cases, d.CaseId),
-                TeilSuchen(App.CPUs, d.CpuId),
-                TeilSuchen(App.Mainboards, d.MainboardId),
-                TeilSuchen(App.Rams, d.RamId),
-                TeilSuchen(App.SSDs, d.SsdId),
-                TeilSuchen(App.Netzteile, d.NetzteilId),
+                FindenOderFehler(App.Cases, t => t.Id == d.CaseId),
+                FindenOderFehler(App.CPUs, t => t.Id == d.CpuId),
+                FindenOderFehler(App.Mainboards, t => t.Id == d.MainboardId),
+                FindenOderFehler(App.Rams, t => t.Id == d.RamId),
+                FindenOderFehler(App.SSDs, t => t.Id == d.SsdId),
+                FindenOderFehler(App.Netzteile, t => t.Id == d.NetzteilId),
                 d.Montagepauschale,
                 d.Id == Guid.Empty ? Guid.NewGuid() : d.Id
             );
         }
 
         /// <summary>
-        /// Sucht ein Teil anhand seiner ID.
+        /// Sucht ein Teil anhand einer Bedingung und wirft eine ArgumentException, falls es nicht gefunden wird.
         /// </summary>
-        private static T TeilSuchen<T>(IEnumerable<T> teile, Guid id) where T : Komponente
+        private static T FindenOderFehler<T>(IEnumerable<T> teile, Func<T, bool> bedingung)
         {
-            var teil = teile.FirstOrDefault(t => t.Id == id);
+            var teil = teile.FirstOrDefault(bedingung);
             if (teil == null)
             {
                 throw new ArgumentException("Teil nicht gefunden.");
@@ -79,12 +79,12 @@ namespace PCVerwaltung.Persistenz
                 try
                 {
                     App.PCs.Add(new PC(
-                        TeilPerName(App.Cases, v.Case),
-                        TeilPerName(App.CPUs, v.Cpu),
-                        TeilPerName(App.Mainboards, v.Mainboard),
-                        TeilPerName(App.Rams, v.Ram),
-                        TeilPerName(App.SSDs, v.Ssd),
-                        TeilPerName(App.Netzteile, v.Netzteil),
+                        FindenOderFehler(App.Cases, t => t.Hersteller == v.Case.Hersteller && t.Modell == v.Case.Modell),
+                        FindenOderFehler(App.CPUs, t => t.Hersteller == v.Cpu.Hersteller && t.Modell == v.Cpu.Modell),
+                        FindenOderFehler(App.Mainboards, t => t.Hersteller == v.Mainboard.Hersteller && t.Modell == v.Mainboard.Modell),
+                        FindenOderFehler(App.Rams, t => t.Hersteller == v.Ram.Hersteller && t.Modell == v.Ram.Modell),
+                        FindenOderFehler(App.SSDs, t => t.Hersteller == v.Ssd.Hersteller && t.Modell == v.Ssd.Modell),
+                        FindenOderFehler(App.Netzteile, t => t.Hersteller == v.Netzteil.Hersteller && t.Modell == v.Netzteil.Modell),
                         v.Montagepauschale
                     ));
                 }
@@ -93,19 +93,6 @@ namespace PCVerwaltung.Persistenz
                     // Beispiel-PC wird bei fehlenden Teilen übersprungen
                 }
             }
-        }
-
-        /// <summary>
-        /// Sucht ein Teil anhand von Hersteller und Modell.
-        /// </summary>
-        private static T TeilPerName<T>(IEnumerable<T> teile, T vorlage) where T : Komponente
-        {
-            var teil = teile.FirstOrDefault(t => t.Hersteller == vorlage.Hersteller && t.Modell == vorlage.Modell);
-            if (teil == null)
-            {
-                throw new ArgumentException("Teil nicht gefunden.");
-            }
-            return teil;
         }
     }
 }

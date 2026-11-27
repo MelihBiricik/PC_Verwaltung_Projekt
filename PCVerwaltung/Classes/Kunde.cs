@@ -50,7 +50,6 @@ namespace PCVerwaltung.Classes
         /// <summary>
         /// Erstellt einen neuen Kunden.
         /// </summary>
-        /// <param name="id">Die eindeutige Kennung des Kunden (optional). Wenn nicht angegeben, wird eine neue GUID generiert).</param>
         /// <param name="nachname">Der Nachname des Kunden.</param>
         /// <param name="plz">Die Postleitzahl des Kunden.</param>
         /// <param name="ort">Der Ort des Kunden.</param>
@@ -58,6 +57,7 @@ namespace PCVerwaltung.Classes
         /// <param name="strasse">Die Straße des Kunden (optional, Standard: leer).</param>
         /// <param name="email">Die E-Mail-Adresse des Kunden (optional, Standard: leer).</param>
         /// <param name="telefon">Die Telefonnummer des Kunden (optional, Standard: leer).</param>
+        /// <param name="id">Die eindeutige Kennung des Kunden (optional). Wenn nicht angegeben, wird eine neue GUID generiert.</param>
         public Kunde(string nachname, string plz, string ort, string vorname = "", string strasse = "", string email = "", string telefon = "", Guid? id = null)
         {
             this.Id = id ?? Guid.NewGuid();

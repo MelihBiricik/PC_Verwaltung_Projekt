@@ -44,7 +44,7 @@ namespace PCVerwaltung
 
             // Montagepauschale parsen (CurrentCulture, leerer Text = 0)
             decimal pauschale = 0;
-            string pauschaleText = TxtMontagepauschale.Text;
+            string? pauschaleText = TxtMontagepauschale.Text;
             if (!string.IsNullOrWhiteSpace(pauschaleText))
             {
                 if (!decimal.TryParse(pauschaleText, NumberStyles.Any, CultureInfo.CurrentCulture, out pauschale))
@@ -99,7 +99,7 @@ namespace PCVerwaltung
 
             // Montagepauschale parsen
             decimal pauschale = 0;
-            string pauschaleText = TxtMontagepauschale.Text;
+            string? pauschaleText = TxtMontagepauschale.Text;
             if (!string.IsNullOrWhiteSpace(pauschaleText))
             {
                 if (!decimal.TryParse(pauschaleText, NumberStyles.Any, CultureInfo.CurrentCulture, out pauschale))

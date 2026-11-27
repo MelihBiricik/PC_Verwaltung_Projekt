@@ -72,7 +72,11 @@ namespace PCVerwaltung
             }
 
             var speicher = TopLevel.GetTopLevel(this)?.StorageProvider;
-            if (speicher is null) return;
+            if (speicher is null)
+            {
+                await Dialogs.ShowMessage(this, "Fehler", "Der Dateidialog ist nicht verfügbar.");
+                return;
+            }
 
             var datei = await speicher.SaveFilePickerAsync(new FilePickerSaveOptions
             {
