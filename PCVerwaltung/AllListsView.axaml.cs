@@ -52,6 +52,7 @@ namespace PCVerwaltung
         /// <summary>Erstellt je Tabelle eine gefilterte Anzeige-Liste; die Collections in App bleiben unverändert.</summary>
         private void ListenEinrichten()
         {
+            ListenTrennen();
             _gehaeuse = Verbinden(GehaeuseTabelle, App.Cases, e => $"{e.Hersteller} {e.Modell}");
             _cpus = Verbinden(CpuTabelle, App.CPUs, e => $"{e.Hersteller} {e.Modell}");
             _mainboards = Verbinden(MainboardTabelle, App.Mainboards, e => $"{e.Hersteller} {e.Modell}");
