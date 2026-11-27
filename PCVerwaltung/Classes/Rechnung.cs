@@ -1,8 +1,6 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System.Threading;
 
 namespace PCVerwaltung.Classes
 {
@@ -64,35 +62,31 @@ namespace PCVerwaltung.Classes
                 throw new ArgumentException("PC ist Pflicht.");
             }
 
+            Kunde = kunde;
+            PC = pc;
+            Finanzierung = finanzierung;
+
             Datum = DateTime.Today;
-            int n = Interlocked.Increment(ref _zaehler);
-            Rechnungsnummer = $"RE-{Datum.Year}-{n:D4}";
+            int laufendeNummer = Interlocked.Increment(ref _zaehler);
+            Rechnungsnummer = $"RE-{Datum.Year}-{laufendeNummer:D4}";
 
             // Erstellen der Positionen
             var positionenListe = new List<Rechnungsposition>();
 
-            // 1. Gehäuse
-            positionenListe.Add(new Rechnungsposition($"Gehäuse: {pc.Case.Hersteller} {pc.Case.Modell}", pc.Case.Preis));
-
-            // 2. CPU
-            positionenListe.Add(new Rechnungsposition($"CPU: {pc.Cpu.Hersteller} {pc.Cpu.Modell}", pc.Cpu.Preis));
-
-            // 3. Mainboard
-            positionenListe.Add(new Rechnungsposition($"Mainboard: {pc.Mainboard.Hersteller} {pc.Mainboard.Modell}", pc.Mainboard.Preis));
-
-            // 4. RAM
-            positionenListe.Add(new Rechnungsposition($"RAM: {pc.Ram.Hersteller} {pc.Ram.Modell}", pc.Ram.Preis));
-
-            // 5. SSD
-            positionenListe.Add(new Rechnungsposition($"SSD: {pc.Ssd.Hersteller} {pc.Ssd.Modell}", pc.Ssd.Preis));
-
-            // 6. Netzteil
-            positionenListe.Add(new Rechnungsposition($"Netzteil: {pc.Netzteil.Hersteller} {pc.Netzteil.Modell}", pc.Netzteil.Preis));
-
-            // 7. Montagepauschale
+            positionenListe.Add(TeilPosition("Gehäuse", pc.Case.Hersteller, pc.Case.Modell, pc.Case.Preis));
+            positionenListe.Add(TeilPosition("CPU", pc.Cpu.Hersteller, pc.Cpu.Modell, pc.Cpu.Preis));
+            positionenListe.Add(TeilPosition("Mainboard", pc.Mainboard.Hersteller, pc.Mainboard.Modell, pc.Mainboard.Preis));
+            positionenListe.Add(TeilPosition("RAM", pc.Ram.Hersteller, pc.Ram.Modell, pc.Ram.Preis));
+            positionenListe.Add(TeilPosition("SSD", pc.Ssd.Hersteller, pc.Ssd.Modell, pc.Ssd.Preis));
+            positionenListe.Add(TeilPosition("Netzteil", pc.Netzteil.Hersteller, pc.Netzteil.Modell, pc.Netzteil.Preis));
             positionenListe.Add(new Rechnungsposition("Montagepauschale", pc.Montagepauschale));
 
             Positionen = positionenListe.AsReadOnly();
+        }
+
+        private static Rechnungsposition TeilPosition(string art, string hersteller, string modell, decimal preis)
+        {
+            return new Rechnungsposition($"{art}: {hersteller} {modell}", preis);
         }
 
         /// <summary>
