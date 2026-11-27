@@ -7,8 +7,8 @@ namespace PCVerwaltung.Classes
         public int LeistungWatt { get; }
         public Effizienz Zertifizierung { get; }
 
-        public Netzteil(string hersteller, string modell, decimal preis, int leistungWatt, Effizienz zertifizierung)
-            : base(hersteller, modell, preis)
+        public Netzteil(string hersteller, string modell, decimal preis, int leistungWatt, Effizienz zertifizierung, Guid? id = null)
+            : base(hersteller, modell, preis, id)
         {
             if (leistungWatt <= 0)
             {

@@ -8,8 +8,8 @@ namespace PCVerwaltung.Classes
         public RamTyp Typ { get; }
         public int TaktMhz { get; }
 
-        public Ram(string hersteller, string modell, decimal preis, int kapazitaetGb, RamTyp typ, int taktMhz)
-            : base(hersteller, modell, preis)
+        public Ram(string hersteller, string modell, decimal preis, int kapazitaetGb, RamTyp typ, int taktMhz, Guid? id = null)
+            : base(hersteller, modell, preis, id)
         {
             if (kapazitaetGb <= 0)
             {
