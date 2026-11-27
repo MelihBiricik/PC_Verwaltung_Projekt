@@ -12,7 +12,7 @@ namespace PCVerwaltung.Persistenz
     /// Lädt und speichert die Komponenten-Collections der App als JSON-Dateien.
     /// Enthält keinen UI-Code; Hinweise für den Benutzer landen in <see cref="Meldungen"/>.
     /// </summary>
-    public static class Datenspeicher
+    public static partial class Datenspeicher
     {
         /// <summary>Hinweise, die die UI nach dem Öffnen des Fensters anzeigen kann.</summary>
         public static List<string> Meldungen { get; } = new();
@@ -26,6 +26,8 @@ namespace PCVerwaltung.Persistenz
             LadenOderSpeichern<Ram, RamDatensatz>(App.Rams, "rams.json", d => d.ZuModell(), RamDatensatz.AusModell);
             LadenOderSpeichern<SSD, SsdDatensatz>(App.SSDs, "ssds.json", d => d.ZuModell(), SsdDatensatz.AusModell);
             LadenOderSpeichern<Netzteil, NetzteilDatensatz>(App.Netzteile, "netzteile.json", d => d.ZuModell(), NetzteilDatensatz.AusModell);
+            LadenOderSpeichern<Kunde, KundeDatensatz>(App.Kunden, "kunden.json", d => d.ZuModell(), KundeDatensatz.AusModell);
+            PcsLaden();
         }
 
         /// <summary>Speichert jede Collection bei jeder Änderung sofort in ihre Datei.</summary>
@@ -37,6 +39,8 @@ namespace PCVerwaltung.Persistenz
             VerbindeSpeichern(App.Rams, "rams.json", RamDatensatz.AusModell);
             VerbindeSpeichern(App.SSDs, "ssds.json", SsdDatensatz.AusModell);
             VerbindeSpeichern(App.Netzteile, "netzteile.json", NetzteilDatensatz.AusModell);
+            VerbindeSpeichern(App.Kunden, "kunden.json", KundeDatensatz.AusModell);
+            VerbindeSpeichern(App.PCs, "pcs.json", PcDatensatz.AusModell);
         }
 
         private static void LadenOderSpeichern<TModell, TDatensatz>(
