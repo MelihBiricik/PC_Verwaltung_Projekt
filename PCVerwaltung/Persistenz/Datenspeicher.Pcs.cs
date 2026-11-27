@@ -50,7 +50,7 @@ namespace PCVerwaltung.Persistenz
                 FindenOderFehler(App.SSDs, t => t.Id == d.SsdId),
                 FindenOderFehler(App.Netzteile, t => t.Id == d.NetzteilId),
                 d.Montagepauschale,
-                d.Id == Guid.Empty ? Guid.NewGuid() : d.Id
+                IdHilfe.IdOderNeu(d.Id)
             );
         }
 
