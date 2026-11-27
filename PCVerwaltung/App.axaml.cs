@@ -1,8 +1,10 @@
 using System.Collections.ObjectModel;
+using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using PCVerwaltung.Classes;
+using PCVerwaltung.Persistenz;
 
 namespace PCVerwaltung
 {
@@ -84,12 +86,28 @@ namespace PCVerwaltung
         /// <summary>DataContext für die Views (Bindings brauchen Instanz-Properties).</summary>
         public static AppData Data { get; } = new();
 
+        private static async Task MeldungenAnzeigen(MainView fenster)
+        {
+            if (Datenspeicher.Meldungen.Count == 0)
+                return;
+
+            await Dialogs.ShowMessage(fenster, "Hinweis", string.Join("\n", Datenspeicher.Meldungen));
+            Datenspeicher.Meldungen.Clear();
+        }
+
         public override void Initialize() => AvaloniaXamlLoader.Load(this);
 
         public override void OnFrameworkInitializationCompleted()
         {
             if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
-                desktop.MainWindow = new MainView();
+            {
+                Datenspeicher.AllesLaden();
+                Datenspeicher.AenderungenVerbinden();
+
+                var fenster = new MainView();
+                fenster.Opened += async (_, _) => await MeldungenAnzeigen(fenster);
+                desktop.MainWindow = fenster;
+            }
 
             base.OnFrameworkInitializationCompleted();
         }

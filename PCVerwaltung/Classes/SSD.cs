@@ -7,8 +7,8 @@ namespace PCVerwaltung.Classes
         public int KapazitaetGb { get; }
         public SsdSchnittstelle Schnittstelle { get; }
 
-        public SSD(string hersteller, string modell, decimal preis, int kapazitaetGb, SsdSchnittstelle schnittstelle)
-            : base(hersteller, modell, preis)
+        public SSD(string hersteller, string modell, decimal preis, int kapazitaetGb, SsdSchnittstelle schnittstelle, Guid? id = null)
+            : base(hersteller, modell, preis, id)
         {
             if (kapazitaetGb <= 0)
             {

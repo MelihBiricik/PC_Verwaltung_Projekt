@@ -1,3 +1,5 @@
+using System;
+
 namespace PCVerwaltung.Classes
 {
     /// <summary>
@@ -31,8 +33,9 @@ namespace PCVerwaltung.Classes
         /// <param name="hersteller">Der Hersteller der Komponente.</param>
         /// <param name="modell">Das Modell der Komponente.</param>
         /// <param name="preis">Der Preis der Komponente.</param>
+        /// <param name="id">Optionale Kennung (beim Laden aus einer Datei), sonst wird eine neue erzeugt.</param>
         /// <exception cref="ArgumentException">Wird ausgelöst, wenn Hersteller oder Modell leer sind oder Preis ungültig ist.</exception>
-        protected Komponente(string hersteller, string modell, decimal preis)
+        protected Komponente(string hersteller, string modell, decimal preis, Guid? id = null)
         {
             if (string.IsNullOrWhiteSpace(hersteller))
             {
@@ -49,7 +52,7 @@ namespace PCVerwaltung.Classes
                 throw new ArgumentException("Preis muss größer als 0 sein.");
             }
 
-            Id = Guid.NewGuid();
+            Id = id ?? Guid.NewGuid();
             Hersteller = hersteller.Trim();
             Modell = modell.Trim();
             Preis = preis;

@@ -31,8 +31,9 @@ namespace PCVerwaltung.Classes
         /// <param name="formfaktor">Formfaktor der Hauptplatine.</param>
         /// <param name="sockel">Sockeltyp der Hauptplatine.</param>
         /// <param name="ramTyp">Typ des Arbeitsspeichers.</param>
-        public Mainboard(string hersteller, string modell, decimal preis, Formfaktor formfaktor, SockelTyp sockel, RamTyp ramTyp) 
-            : base(hersteller, modell, preis)
+        /// <param name="id">Optional: ID der Hauptplatine.</param>
+        public Mainboard(string hersteller, string modell, decimal preis, Formfaktor formfaktor, SockelTyp sockel, RamTyp ramTyp, Guid? id = null) 
+            : base(hersteller, modell, preis, id)
         {
             Formfaktor = formfaktor;
             Sockel = sockel;

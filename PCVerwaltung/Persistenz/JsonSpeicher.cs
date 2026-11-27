@@ -1,0 +1,73 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+
+namespace PCVerwaltung.Persistenz
+{
+    /// <summary>
+    /// Statische Klasse für den Umgang mit JSON-Daten.
+    /// </summary>
+    public static class JsonSpeicher
+    {
+        /// <summary>
+        /// Der Pfad zum Ordner für die Daten.
+        /// </summary>
+        public static string Ordner { get; } = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "PCVerwaltung");
+
+        /// <summary>
+        /// Optionen für die Serialisierung.
+        /// </summary>
+        private static readonly JsonSerializerOptions _jsonOptions = new JsonSerializerOptions
+        {
+            WriteIndented = true,
+            Converters = { new JsonStringEnumConverter() }
+        };
+
+        /// <summary>
+        /// Lädt Daten vom Typ T aus einer JSON-Datei.
+        /// </summary>
+        /// <typeparam name="T">Der Typ der Daten.</typeparam>
+        /// <param name="dateiname">Der Name der Datei.</param>
+        /// <returns>Eine Liste der geladenen Daten oder null, wenn die Datei fehlt.</returns>
+        public static List<T>? Laden<T>(string dateiname)
+        {
+            Directory.CreateDirectory(Ordner);
+            string pfad = Path.Combine(Ordner, dateiname + ".json");
+            if (!File.Exists(pfad))
+            {
+                return null;
+            }
+            string jsonText = File.ReadAllText(pfad);
+            return JsonSerializer.Deserialize<List<T>>(jsonText, _jsonOptions);
+        }
+
+        /// <summary>
+        /// Speichert Daten vom Typ T in eine JSON-Datei.
+        /// </summary>
+        /// <typeparam name="T">Der Typ der Daten.</typeparam>
+        /// <param name="dateiname">Der Name der Datei.</param>
+        /// <param name="daten">Die zu speichernden Daten.</param>
+        public static void Speichern<T>(string dateiname, IEnumerable<T> daten)
+        {
+            Directory.CreateDirectory(Ordner);
+            string ziel = Path.Combine(Ordner, dateiname + ".json");
+            string temp = ziel + ".tmp";
+            string jsonText = JsonSerializer.Serialize(daten, _jsonOptions);
+            File.WriteAllText(temp, jsonText, System.Text.Encoding.UTF8);
+            File.Move(temp, ziel, overwrite: true);
+        }
+
+        /// <summary>
+        /// Benennt eine beschädigte Datei um.
+        /// </summary>
+        /// <param name="dateiname">Der Name der Datei.</param>
+        public static void DefekteDateiUmbenennen(string dateiname)
+        {
+            string ziel = Path.Combine(Ordner, dateiname + ".defekt");
+            string quelle = Path.Combine(Ordner, dateiname + ".json");
+            File.Move(quelle, ziel, overwrite: true);
+        }
+    }
+}
