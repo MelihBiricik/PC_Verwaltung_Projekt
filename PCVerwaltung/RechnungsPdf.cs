@@ -1,0 +1,83 @@
+using System.Linq;
+using PCVerwaltung.Classes;
+using QuestPDF.Fluent;
+using QuestPDF.Helpers;
+using QuestPDF.Infrastructure;
+
+namespace PCVerwaltung
+{
+    /// <summary>
+    /// Erzeugt aus einer Rechnung ein PDF-Dokument.
+    /// </summary>
+    public class RechnungsPdf
+    {
+        private readonly Rechnung _rechnung;
+
+        public RechnungsPdf(Rechnung rechnung)
+        {
+            _rechnung = rechnung ?? throw new System.ArgumentException("Rechnung ist Pflicht.");
+        }
+
+        /// <summary>
+        /// Speichert die Rechnung als PDF unter dem angegebenen Pfad.
+        /// </summary>
+        public void Speichern(string pfad)
+        {
+            Document.Create(dokument => dokument.Page(seite =>
+            {
+                seite.Size(PageSizes.A4);
+                seite.Margin(40);
+                seite.DefaultTextStyle(stil => stil.FontSize(11));
+                seite.Content().Column(InhaltBauen);
+            })).GeneratePdf(pfad);
+        }
+
+        private void InhaltBauen(ColumnDescriptor spalte)
+        {
+            spalte.Spacing(8);
+            spalte.Item().Text("Rechnung").Bold().FontSize(20);
+            spalte.Item().Text($"Rechnungsnummer: {_rechnung.Rechnungsnummer}");
+            spalte.Item().Text($"Datum: {_rechnung.Datum:dd.MM.yyyy}");
+            spalte.Item().PaddingVertical(8).Text(AdresseErmitteln());
+            spalte.Item().Element(PositionenTabelle);
+            spalte.Item().Text($"Netto: {_rechnung.Nettosumme:0.00} €");
+            spalte.Item().Text($"MwSt 19 %: {_rechnung.Mehrwertsteuer:0.00} €");
+            spalte.Item().Text($"Brutto: {_rechnung.Bruttosumme:0.00} €").Bold();
+            spalte.Item().Text($"Zahlungsart: {_rechnung.Finanzierung}");
+        }
+
+        private string AdresseErmitteln()
+        {
+            var k = _rechnung.Kunde;
+            var zeilen = new[] { $"{k.Vorname} {k.Nachname}".Trim(), k.Strasse, $"{k.Plz} {k.Ort}".Trim() };
+            return string.Join("\n", zeilen.Where(zeile => !string.IsNullOrEmpty(zeile)));
+        }
+
+        private void PositionenTabelle(IContainer behaelter)
+        {
+            behaelter.Table(tabelle =>
+            {
+                tabelle.ColumnsDefinition(spalten =>
+                {
+                    spalten.RelativeColumn(4);
+                    spalten.RelativeColumn(1);
+                });
+                tabelle.Header(kopf =>
+                {
+                    kopf.Cell().Element(ZelleFormatieren).Text("Bezeichnung").Bold();
+                    kopf.Cell().Element(ZelleFormatieren).AlignRight().Text("Preis").Bold();
+                });
+                foreach (var position in _rechnung.Positionen)
+                {
+                    tabelle.Cell().Element(ZelleFormatieren).Text(position.Bezeichnung);
+                    tabelle.Cell().Element(ZelleFormatieren).AlignRight().Text($"{position.Preis:0.00} €");
+                }
+            });
+        }
+
+        private static IContainer ZelleFormatieren(IContainer behaelter)
+        {
+            return behaelter.BorderBottom(1).BorderColor(Colors.Grey.Lighten1).PaddingVertical(4);
+        }
+    }
+}
