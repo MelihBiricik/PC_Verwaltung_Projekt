@@ -52,6 +52,41 @@ namespace PCVerwaltung.Classes
         /// <param name="finanzierung">Die Finanzierungsart.</param>
         public Rechnung(Kunde kunde, PC pc, Finanzierung finanzierung)
         {
+            PflichtfelderPruefen(kunde, pc);
+            Kunde = kunde;
+            PC = pc;
+            Finanzierung = finanzierung;
+
+            Datum = DateTime.Today;
+            int laufendeNummer = Interlocked.Increment(ref _zaehler);
+            Rechnungsnummer = $"RE-{Datum.Year}-{laufendeNummer:D4}";
+
+            Positionen = PositionenBauen(pc).AsReadOnly();
+        }
+
+        /// <summary>
+        /// Erstellt eine neue Rechnung mit angegebener Nummer und dem angegebenen Datum.
+        /// </summary>
+        /// <param name="kunde">Der Kunde (Pflichtfeld).</param>
+        /// <param name="pc">Der PC (Pflichtfeld).</param>
+        /// <param name="finanzierung">Die Finanzierungsart.</param>
+        /// <param name="rechnungsnummer">Die Rechnungsnummer (Pflichtfeld).</param>
+        /// <param name="datum">Das Datum der Rechnungserstellung.</param>
+        public Rechnung(Kunde kunde, PC pc, Finanzierung finanzierung, string rechnungsnummer, DateTime datum)
+        {
+            PflichtfelderPruefen(kunde, pc);
+            NummerPruefen(rechnungsnummer);
+            Kunde = kunde;
+            PC = pc;
+            Finanzierung = finanzierung;
+            Rechnungsnummer = rechnungsnummer;
+            Datum = datum;
+
+            Positionen = PositionenBauen(pc).AsReadOnly();
+        }
+
+        private static void PflichtfelderPruefen(Kunde kunde, PC pc)
+        {
             if (kunde == null)
             {
                 throw new ArgumentException("Kunde ist Pflicht.");
@@ -62,26 +97,29 @@ namespace PCVerwaltung.Classes
                 throw new ArgumentException("PC ist Pflicht.");
             }
 
-            Kunde = kunde;
-            PC = pc;
-            Finanzierung = finanzierung;
+        }
 
-            Datum = DateTime.Today;
-            int laufendeNummer = Interlocked.Increment(ref _zaehler);
-            Rechnungsnummer = $"RE-{Datum.Year}-{laufendeNummer:D4}";
+        private static void NummerPruefen(string rechnungsnummer)
+        {
+            if (string.IsNullOrWhiteSpace(rechnungsnummer))
+            {
+                throw new ArgumentException("Rechnungsnummer ist Pflicht.");
+            }
+        }
 
-            // Erstellen der Positionen
-            var positionenListe = new List<Rechnungsposition>();
-
-            positionenListe.Add(TeilPosition("Gehäuse", pc.Case.Hersteller, pc.Case.Modell, pc.Case.Preis));
-            positionenListe.Add(TeilPosition("CPU", pc.Cpu.Hersteller, pc.Cpu.Modell, pc.Cpu.Preis));
-            positionenListe.Add(TeilPosition("Mainboard", pc.Mainboard.Hersteller, pc.Mainboard.Modell, pc.Mainboard.Preis));
-            positionenListe.Add(TeilPosition("RAM", pc.Ram.Hersteller, pc.Ram.Modell, pc.Ram.Preis));
-            positionenListe.Add(TeilPosition("SSD", pc.Ssd.Hersteller, pc.Ssd.Modell, pc.Ssd.Preis));
-            positionenListe.Add(TeilPosition("Netzteil", pc.Netzteil.Hersteller, pc.Netzteil.Modell, pc.Netzteil.Preis));
-            positionenListe.Add(new Rechnungsposition("Montagepauschale", pc.Montagepauschale));
-
-            Positionen = positionenListe.AsReadOnly();
+        private static List<Rechnungsposition> PositionenBauen(PC pc)
+        {
+            var positionenListe = new List<Rechnungsposition>
+            {
+                TeilPosition("Gehäuse", pc.Case.Hersteller, pc.Case.Modell, pc.Case.Preis),
+                TeilPosition("CPU", pc.Cpu.Hersteller, pc.Cpu.Modell, pc.Cpu.Preis),
+                TeilPosition("Mainboard", pc.Mainboard.Hersteller, pc.Mainboard.Modell, pc.Mainboard.Preis),
+                TeilPosition("RAM", pc.Ram.Hersteller, pc.Ram.Modell, pc.Ram.Preis),
+                TeilPosition("SSD", pc.Ssd.Hersteller, pc.Ssd.Modell, pc.Ssd.Preis),
+                TeilPosition("Netzteil", pc.Netzteil.Hersteller, pc.Netzteil.Modell, pc.Netzteil.Preis),
+                new Rechnungsposition("Montagepauschale", pc.Montagepauschale)
+            };
+            return positionenListe;
         }
 
         private static Rechnungsposition TeilPosition(string art, string hersteller, string modell, decimal preis)
@@ -110,6 +148,23 @@ namespace PCVerwaltung.Classes
         public override string ToString()
         {
             return $"{Rechnungsnummer} – {Kunde.Nachname} – {Bruttosumme:0.00} €";
+        }
+
+        /// <summary>
+        /// Setzt den Zähler für die Rechnungsnummern auf einen höheren Wert fort.
+        /// </summary>
+        /// <param name="letzteNummer">Die letzte verwendete Rechnungsnummer.</param>
+        public static void ZaehlerFortsetzen(int letzteNummer)
+        {
+            int aktuell;
+            do
+            {
+                aktuell = Volatile.Read(ref _zaehler);
+                if (aktuell >= letzteNummer)
+                {
+                    return;
+                }
+            } while (Interlocked.CompareExchange(ref _zaehler, letzteNummer, aktuell) != aktuell);
         }
     }
 }

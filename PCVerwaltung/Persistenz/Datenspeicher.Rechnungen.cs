@@ -1,0 +1,62 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Text.Json;
+using PCVerwaltung.Classes;
+
+namespace PCVerwaltung.Persistenz;
+
+public static partial class Datenspeicher
+{
+    private static void RechnungenLaden()
+    {
+        const string dateiname = "rechnungen.json";
+        try
+        {
+            var datensaetze = JsonSpeicher.Laden<RechnungDatensatz>(dateiname);
+            if (datensaetze == null)
+            {
+                JsonSpeicher.Speichern(dateiname, App.Rechnungen.Select(RechnungDatensatz.AusModell));
+                return;
+            }
+            Uebernehmen(App.Rechnungen, dateiname, datensaetze, RechnungAusDatensatz);
+            RechnungszaehlerFortsetzen();
+        }
+        catch (JsonException)
+        {
+            BeschaedigteDateiBehandeln(App.Rechnungen, dateiname, RechnungDatensatz.AusModell);
+        }
+        catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+        {
+            Meldungen.Add($"{dateiname} konnte nicht gelesen werden: {ex.Message}");
+        }
+    }
+
+    private static Rechnung RechnungAusDatensatz(RechnungDatensatz d)
+    {
+        var kunde = App.Kunden.FirstOrDefault(k => k.Id == d.KundeId);
+        var pc = App.PCs.FirstOrDefault(p => p.Id == d.PcId);
+        if (kunde == null || pc == null)
+        {
+            throw new ArgumentException("Kunde oder PC nicht gefunden.");
+        }
+        return new Rechnung(kunde, pc, d.Finanzierung, d.Rechnungsnummer, d.Datum);
+    }
+
+    private static void RechnungszaehlerFortsetzen()
+    {
+        int hoechste = 0;
+        foreach (var rechnung in App.Rechnungen)
+        {
+            var teile = rechnung.Rechnungsnummer.Split('-');
+            if (teile.Length > 1 && int.TryParse(teile[^1], out int nummer))
+            {
+                if (nummer > hoechste)
+                {
+                    hoechste = nummer;
+                }
+            }
+        }
+        Rechnung.ZaehlerFortsetzen(hoechste);
+    }
+}
