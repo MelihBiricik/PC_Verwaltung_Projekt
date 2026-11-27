@@ -11,6 +11,7 @@
                 <ComboBox x:Name="CmbPc" ItemsSource="{Binding PCs}" PlaceholderText="PC wählen" MinWidth="360"/>
                 <ComboBox x:Name="CmbZahlungsart" PlaceholderText="Zahlungsart" MinWidth="160"/>
                 <Button Content="Rechnung erstellen" Click="BeimErstellenKlick"/>
+                <Button x:Name="BtnPdf" Content="Als PDF speichern" Click="BeimPdfSpeichernKlick" IsEnabled="False"/>
             </StackPanel>
             <Border x:Name="RechnungsBereich" IsVisible="False" Padding="12">
                 <StackPanel Spacing="4">
