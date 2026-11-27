@@ -5,6 +5,7 @@ namespace PCVerwaltung.Classes
     public class PC
     {
         // Eigenschaften
+        public Guid Id { get; }
         public Case Case { get; }
         public CPU Cpu { get; }
         public Mainboard Mainboard { get; }
@@ -14,8 +15,10 @@ namespace PCVerwaltung.Classes
         public decimal Montagepauschale { get; }
 
         // Konstruktor
-        public PC(Case @case, CPU cpu, Mainboard mainboard, Ram ram, SSD ssd, Netzteil netzteil, decimal montagepauschale = 0)
+        public PC(Case @case, CPU cpu, Mainboard mainboard, Ram ram, SSD ssd, Netzteil netzteil, decimal montagepauschale = 0, Guid? id = null)
         {
+            Id = id ?? Guid.NewGuid();
+
             Case = @case ?? throw new ArgumentNullException(nameof(@case));
             Cpu = cpu ?? throw new ArgumentNullException(nameof(cpu));
             Mainboard = mainboard ?? throw new ArgumentNullException(nameof(mainboard));

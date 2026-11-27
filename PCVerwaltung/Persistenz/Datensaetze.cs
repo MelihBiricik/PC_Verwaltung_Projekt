@@ -38,3 +38,14 @@ public sealed record NetzteilDatensatz(Guid Id, string Hersteller, string Modell
     public static NetzteilDatensatz AusModell(Netzteil m) => new(m.Id, m.Hersteller, m.Modell, m.Preis, m.LeistungWatt, m.Zertifizierung);
     public Netzteil ZuModell() => new(Hersteller, Modell, Preis, LeistungWatt, Zertifizierung, (Id == Guid.Empty ? Guid.NewGuid() : Id));
 }
+
+public sealed record KundeDatensatz(Guid Id, string Vorname, string Nachname, string Strasse, string Plz, string Ort, string Email, string Telefon)
+{
+    public static KundeDatensatz AusModell(Kunde m) => new(m.Id, m.Vorname, m.Nachname, m.Strasse, m.Plz, m.Ort, m.Email, m.Telefon);
+    public Kunde ZuModell() => new(Nachname, Plz, Ort, Vorname, Strasse, Email, Telefon, Id == Guid.Empty ? Guid.NewGuid() : Id);
+}
+
+public sealed record PcDatensatz(Guid Id, Guid CaseId, Guid CpuId, Guid MainboardId, Guid RamId, Guid SsdId, Guid NetzteilId, decimal Montagepauschale)
+{
+    public static PcDatensatz AusModell(PC p) => new(p.Id, p.Case.Id, p.Cpu.Id, p.Mainboard.Id, p.Ram.Id, p.Ssd.Id, p.Netzteil.Id, p.Montagepauschale);
+}
