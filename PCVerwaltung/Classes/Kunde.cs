@@ -1,12 +1,91 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System;
 
 namespace PCVerwaltung.Classes
 {
-    class Kunde
+    /// <summary>
+    /// Ein Kunde der PC-Verwaltung.
+    /// </summary>
+    public class Kunde
     {
+        /// <summary>
+        /// Der Vorname des Kunden.
+        /// </summary>
+        public string Vorname { get; }
+
+        /// <summary>
+        /// Der Nachname des Kunden.
+        /// </summary>
+        public string Nachname { get; }
+
+        /// <summary>
+        /// Die Straße des Kunden.
+        /// </summary>
+        public string Strasse { get; }
+
+        /// <summary>
+        /// Die Postleitzahl des Kunden.
+        /// </summary>
+        public string Plz { get; }
+
+        /// <summary>
+        /// Der Ort des Kunden.
+        /// </summary>
+        public string Ort { get; }
+
+        /// <summary>
+        /// Die E-Mail-Adresse des Kunden.
+        /// </summary>
+        public string Email { get; }
+
+        /// <summary>
+        /// Die Telefonnummer des Kunden.
+        /// </summary>
+        public string Telefon { get; }
+
+        /// <summary>
+        /// Erstellt einen neuen Kunden.
+        /// </summary>
+        /// <param name="nachname">Der Nachname des Kunden.</param>
+        /// <param name="plz">Die Postleitzahl des Kunden.</param>
+        /// <param name="ort">Der Ort des Kunden.</param>
+        /// <param name="vorname">Der Vorname des Kunden (optional, Standard: leer).</param>
+        /// <param name="strasse">Die Straße des Kunden (optional, Standard: leer).</param>
+        /// <param name="email">Die E-Mail-Adresse des Kunden (optional, Standard: leer).</param>
+        /// <param name="telefon">Die Telefonnummer des Kunden (optional, Standard: leer).</param>
+        public Kunde(string nachname, string plz, string ort, string vorname = "", string strasse = "", string email = "", string telefon = "")
+        {
+            // Trim und Null-Handling
+            this.Nachname = nachname?.Trim() ?? "";
+            this.Plz = plz?.Trim() ?? "";
+            this.Ort = ort?.Trim() ?? "";
+            this.Vorname = vorname?.Trim() ?? "";
+            this.Strasse = strasse?.Trim() ?? "";
+            this.Email = email?.Trim() ?? "";
+            this.Telefon = telefon?.Trim() ?? "";
+
+            // Validierung
+            if (string.IsNullOrWhiteSpace(this.Nachname))
+            {
+                throw new ArgumentException("Nachname darf nicht leer sein.");
+            }
+
+            if (string.IsNullOrWhiteSpace(this.Ort))
+            {
+                throw new ArgumentException("Ort darf nicht leer sein.");
+            }
+
+            if (this.Plz.Length != 5 || !this.Plz.All(char.IsAsciiDigit))
+            {
+                throw new ArgumentException("PLZ muss genau 5 Ziffern enthalten.");
+            }
+        }
+
+        /// <summary>
+        /// Gibt eine Zeichenfolgendarstellung des Kunden zurück.
+        /// </summary>
+        public override string ToString()
+        {
+            return $"{Vorname} {Nachname}, {Plz} {Ort}".Trim();
+        }
     }
 }

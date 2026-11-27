@@ -61,10 +61,12 @@ namespace PCVerwaltung
 
         private void OnMenuAllLists(object? sender, RoutedEventArgs e) => ContentHost.Content = new AllListsView();
 
-        // Kunden > Einpflegen: Funktion noch nicht implementiert
-        private async void BeimMenueKundeEinpflegen(object? sender, RoutedEventArgs e)
+        // Kunden > Einpflegen
+        private void BeimMenueKundeEinpflegen(object? sender, RoutedEventArgs e)
         {
-            await Dialogs.ShowMessage(this, "Kunden", "Noch nicht verfügbar.");
+            var ansicht = new KundeView();
+            ansicht.Gespeichert += kunde => App.Kunden.Add(kunde);
+            ContentHost.Content = ansicht;
         }
 
         // Kunden > Bearbeiten: Funktion noch nicht implementiert

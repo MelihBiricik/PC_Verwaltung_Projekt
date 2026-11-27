@@ -1,0 +1,43 @@
+<UserControl x:Class="PCVerwaltung.KundeView"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Grid Margin="12" MaxWidth="520" HorizontalAlignment="Left"
+          RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,*" ColumnDefinitions="160,*">
+
+        <!-- Vorname -->
+        <TextBlock Text="Vorname:" VerticalAlignment="Center" Margin="0,6"/>
+        <TextBox x:Name="txtVorname" Grid.Column="1" Margin="0,4" MinWidth="300"/>
+
+        <!-- Nachname -->
+        <TextBlock Grid.Row="1" Text="Nachname:" VerticalAlignment="Center" Margin="0,6"/>
+        <TextBox x:Name="txtNachname" Grid.Row="1" Grid.Column="1" Margin="0,4" MinWidth="300"/>
+
+        <!-- Straße -->
+        <TextBlock Grid.Row="2" Text="Straße:" VerticalAlignment="Center" Margin="0,6"/>
+        <TextBox x:Name="txtStrasse" Grid.Row="2" Grid.Column="1" Margin="0,4" MinWidth="300"/>
+
+        <!-- PLZ -->
+        <TextBlock Grid.Row="3" Text="PLZ:" VerticalAlignment="Center" Margin="0,6"/>
+        <TextBox x:Name="txtPlz" Grid.Row="3" Grid.Column="1" Margin="0,4" MinWidth="300"/>
+
+        <!-- Ort -->
+        <TextBlock Grid.Row="4" Text="Ort:" VerticalAlignment="Center" Margin="0,6"/>
+        <TextBox x:Name="txtOrt" Grid.Row="4" Grid.Column="1" Margin="0,4" MinWidth="300"/>
+
+        <!-- E-Mail -->
+        <TextBlock Grid.Row="5" Text="E-Mail:" VerticalAlignment="Center" Margin="0,6"/>
+        <TextBox x:Name="txtEmail" Grid.Row="5" Grid.Column="1" Margin="0,4" MinWidth="300"/>
+
+        <!-- Telefon -->
+        <TextBlock Grid.Row="6" Text="Telefon:" VerticalAlignment="Center" Margin="0,6"/>
+        <TextBox x:Name="txtTelefon" Grid.Row="6" Grid.Column="1" Margin="0,4" MinWidth="300"/>
+
+        <!-- Buttons -->
+        <StackPanel Grid.Row="7" Grid.ColumnSpan="2" Orientation="Horizontal"
+                    HorizontalAlignment="Right" Margin="0,12,0,0" Spacing="8">
+            <Button Content="Speichern" MinWidth="110" Click="BeimSpeichernKlick"/>
+            <Button Content="Abbrechen" MinWidth="100" Click="BeimAbbrechenKlick"/>
+        </StackPanel>
+    </Grid>
+</UserControl>
