@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using PCVerwaltung.Classes;
@@ -11,7 +12,32 @@ namespace PCVerwaltung
         {
             InitializeComponent();
             DataContext = App.Data;
+        }
+
+        protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+        {
+            base.OnAttachedToVisualTree(e);
             ListenEinrichten();
+            SuchtexteUebernehmen();
+        }
+
+        protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+        {
+            base.OnDetachedFromVisualTree(e);
+            ListenTrennen();
+        }
+
+        /// <summary>Trennt alle gefilterten Listen von den App-Collections.</summary>
+        private void ListenTrennen()
+        {
+            _gehaeuse?.Trennen();
+            _cpus?.Trennen();
+            _mainboards?.Trennen();
+            _rams?.Trennen();
+            _ssds?.Trennen();
+            _netzteile?.Trennen();
+            _pcs?.Trennen();
+            _kunden?.Trennen();
         }
 
         private GefilterteListe<Case> _gehaeuse = null!;
@@ -36,14 +62,17 @@ namespace PCVerwaltung
             _kunden = Verbinden(KundenTabelle, App.Kunden, e => $"{e.Vorname} {e.Nachname} {e.Ort}");
         }
 
-        private static GefilterteListe<T> Verbinden<T>(DataGrid tabelle, ObservableCollection<T> quelle, Func<T, string> suchtext) where T : class
+        private static GefilterteListe<T> Verbinden<T>(DataGrid tabelle, ObservableCollection<T> quelle, Func<T, string> suchtextWaehler) where T : class
         {
-            var liste = new GefilterteListe<T>(quelle, suchtext);
+            var liste = new GefilterteListe<T>(quelle, suchtextWaehler);
             tabelle.ItemsSource = liste.Anzeige;
             return liste;
         }
 
         private void BeimSuchtextGeaendert(object? sender, TextChangedEventArgs e)
+            => SuchtexteUebernehmen();
+
+        private void SuchtexteUebernehmen()
         {
             _gehaeuse.Suchtext = GehaeuseSuche.Text ?? "";
             _cpus.Suchtext = CpuSuche.Text ?? "";

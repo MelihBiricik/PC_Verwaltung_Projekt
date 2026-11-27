@@ -4,6 +4,7 @@ using System.Collections.Specialized;
 
 namespace PCVerwaltung
 {
+    /// <summary>filtert eine Quell-Collection nach Suchtext, ohne sie zu veraendern.</summary>
     public class GefilterteListe<T> where T : class
     {
         private readonly ObservableCollection<T> _quelle;
@@ -18,12 +19,17 @@ namespace PCVerwaltung
                 throw new ArgumentNullException(nameof(quelle));
             }
 
+            if (suchtextWaehler == null)
+            {
+                throw new ArgumentNullException(nameof(suchtextWaehler));
+            }
+
             _quelle = quelle;
             _suchtextWaehler = suchtextWaehler;
             _anzeige = new ObservableCollection<T>();
             _suchtext = string.Empty;
 
-            _quelle.CollectionChanged += (object? sender, NotifyCollectionChangedEventArgs e) => Aktualisieren();
+            _quelle.CollectionChanged += BeiQuelleGeaendert;
             Aktualisieren();
         }
 
@@ -45,14 +51,19 @@ namespace PCVerwaltung
 
             string suchtext = _suchtext.Trim();
 
-            foreach (T item in _quelle)
+            foreach (T eintrag in _quelle)
             {
-                string itemText = _suchtextWaehler(item);
-                if (Passt(itemText, suchtext))
+                string eintragText = _suchtextWaehler(eintrag);
+                if (Passt(eintragText, suchtext))
                 {
-                    _anzeige.Add(item);
+                    _anzeige.Add(eintrag);
                 }
             }
+        }
+
+        private void BeiQuelleGeaendert(object? sender, NotifyCollectionChangedEventArgs e)
+        {
+            Aktualisieren();
         }
 
         private static bool Passt(string? text, string? suchtext)
@@ -68,6 +79,12 @@ namespace PCVerwaltung
             }
 
             return text.Contains(suchtext, StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// <summary>Hebt die Abonnement des Änderungsereignisses auf.</summary>
+        public void Trennen()
+        {
+            _quelle.CollectionChanged -= BeiQuelleGeaendert;
         }
     }
 }
