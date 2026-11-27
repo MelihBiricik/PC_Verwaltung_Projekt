@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using Avalonia.Platform.Storage;
 using System;
 using System.Linq;
 using PCVerwaltung.Classes;
@@ -8,6 +9,8 @@ namespace PCVerwaltung
 {
     public partial class InvoiceView : UserControl
     {
+        private Rechnung? _aktuelleRechnung;
+
         public InvoiceView()
         {
             InitializeComponent();
@@ -42,6 +45,9 @@ namespace PCVerwaltung
 
         private void RechnungAnzeigen(Rechnung r)
         {
+            _aktuelleRechnung = r;
+            BtnPdf.IsEnabled = true;
+            
             RechnungsBereich.IsVisible = true;
             TxtNummer.Text = $"Rechnungsnummer: {r.Rechnungsnummer}";
             TxtDatum.Text = $"Datum: {r.Datum:dd.MM.yyyy}";
@@ -55,6 +61,44 @@ namespace PCVerwaltung
             TxtMwst.Text = $"MwSt 19 %: {r.Mehrwertsteuer:0.00} €";
             TxtBrutto.Text = $"Brutto: {r.Bruttosumme:0.00} €";
             TxtZahlungsart.Text = $"Zahlungsart: {r.Finanzierung}";
+        }
+
+        private async void BeimPdfSpeichernKlick(object? sender, RoutedEventArgs e)
+        {
+            if (_aktuelleRechnung is null)
+            {
+                await Dialogs.ShowMessage(this, "Keine Rechnung", "Bitte zuerst eine Rechnung erstellen.");
+                return;
+            }
+
+            var speicher = TopLevel.GetTopLevel(this)?.StorageProvider;
+            if (speicher is null) return;
+
+            var datei = await speicher.SaveFilePickerAsync(new FilePickerSaveOptions
+            {
+                Title = "Rechnung als PDF speichern",
+                SuggestedFileName = $"{_aktuelleRechnung.Rechnungsnummer}.pdf",
+                DefaultExtension = "pdf",
+                FileTypeChoices = new[]
+                {
+                    new FilePickerFileType("PDF")
+                    {
+                        Patterns = new[] { "*.pdf" }
+                    }
+                }
+            });
+
+            if (datei is null) return;
+
+            try
+            {
+                new RechnungsPdf(_aktuelleRechnung).Speichern(datei.Path.LocalPath);
+                await Dialogs.ShowMessage(this, "Gespeichert", "Die Rechnung wurde als PDF gespeichert.");
+            }
+            catch (Exception ex)
+            {
+                await Dialogs.ShowMessage(this, "Fehler", ex.Message);
+            }
         }
     }
 }

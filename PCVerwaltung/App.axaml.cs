@@ -99,6 +99,8 @@ namespace PCVerwaltung
 
         public override void OnFrameworkInitializationCompleted()
         {
+            QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community;
+
             if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
             {
                 Datenspeicher.AllesLaden();
