@@ -1,0 +1,153 @@
+using System.Text.Json;
+using PCVerwaltung.Classes;
+using PCVerwaltung.Persistenz;
+using Xunit;
+
+namespace PCVerwaltung.Tests;
+
+public class DatensatzTests
+{
+    // Serialisiert nach JSON und liest wieder ein (ohne Dateisystem).
+    private static T Rundlauf<T>(T wert)
+    {
+        string json = JsonSerializer.Serialize(wert);
+        return JsonSerializer.Deserialize<T>(json)!;
+    }
+
+    private static Case NeuesGehaeuse() => new("NZXT", "H5", 99m, Formfaktor.ATX);
+    private static CPU NeueCpu() => new("AMD", "5600X", 199m, 3.7, SockelTyp.AM4);
+    private static Mainboard NeuesMainboard() => new("MSI", "B550", 150m, Formfaktor.ATX, SockelTyp.AM4, RamTyp.DDR4);
+    private static Ram NeuerRam() => new("Corsair", "Vengeance", 89m, 16, RamTyp.DDR4, 3200);
+    private static SSD NeueSsd() => new("Samsung", "980", 70m, 1000, SsdSchnittstelle.NVMe);
+    private static Netzteil NeuesNetzteil() => new("be quiet!", "Pure Power", 90m, 650, Effizienz.Gold);
+    private static Kunde NeuerKunde() => new("Muster", "12345", "Berlin", "Max", "Hauptstr. 1", "max@example.de", "0301234");
+
+    private static PC NeuerPc() => new(NeuesGehaeuse(), NeueCpu(), NeuesMainboard(), NeuerRam(), NeueSsd(), NeuesNetzteil(), 50m);
+
+    [Fact]
+    public void Gehaeuse_Rundlauf_BehaeltIdUndWerte()
+    {
+        var original = NeuesGehaeuse();
+        var zurueck = Rundlauf(GehaeuseDatensatz.AusModell(original)).ZuModell();
+        Assert.Equal(original.Id, zurueck.Id);
+        Assert.Equal(original.Hersteller, zurueck.Hersteller);
+        Assert.Equal(original.Modell, zurueck.Modell);
+        Assert.Equal(original.Preis, zurueck.Preis);
+        Assert.Equal(original.Formfaktor, zurueck.Formfaktor);
+    }
+
+    [Fact]
+    public void Cpu_Rundlauf_BehaeltIdUndWerte()
+    {
+        var original = NeueCpu();
+        var zurueck = Rundlauf(CpuDatensatz.AusModell(original)).ZuModell();
+        Assert.Equal(original.Id, zurueck.Id);
+        Assert.Equal(original.Hersteller, zurueck.Hersteller);
+        Assert.Equal(original.Modell, zurueck.Modell);
+        Assert.Equal(original.Preis, zurueck.Preis);
+        Assert.Equal(original.Taktfrequenz, zurueck.Taktfrequenz);
+        Assert.Equal(original.Sockel, zurueck.Sockel);
+    }
+
+    [Fact]
+    public void Mainboard_Rundlauf_BehaeltIdUndWerte()
+    {
+        var original = NeuesMainboard();
+        var zurueck = Rundlauf(MainboardDatensatz.AusModell(original)).ZuModell();
+        Assert.Equal(original.Id, zurueck.Id);
+        Assert.Equal(original.Hersteller, zurueck.Hersteller);
+        Assert.Equal(original.Modell, zurueck.Modell);
+        Assert.Equal(original.Preis, zurueck.Preis);
+        Assert.Equal(original.Formfaktor, zurueck.Formfaktor);
+        Assert.Equal(original.Sockel, zurueck.Sockel);
+        Assert.Equal(original.RamTyp, zurueck.RamTyp);
+    }
+
+    [Fact]
+    public void Ram_Rundlauf_BehaeltIdUndWerte()
+    {
+        var original = NeuerRam();
+        var zurueck = Rundlauf(RamDatensatz.AusModell(original)).ZuModell();
+        Assert.Equal(original.Id, zurueck.Id);
+        Assert.Equal(original.Hersteller, zurueck.Hersteller);
+        Assert.Equal(original.Modell, zurueck.Modell);
+        Assert.Equal(original.Preis, zurueck.Preis);
+        Assert.Equal(original.KapazitaetGb, zurueck.KapazitaetGb);
+        Assert.Equal(original.Typ, zurueck.Typ);
+        Assert.Equal(original.TaktMhz, zurueck.TaktMhz);
+    }
+
+    [Fact]
+    public void Ssd_Rundlauf_BehaeltIdUndWerte()
+    {
+        var original = NeueSsd();
+        var zurueck = Rundlauf(SsdDatensatz.AusModell(original)).ZuModell();
+        Assert.Equal(original.Id, zurueck.Id);
+        Assert.Equal(original.Hersteller, zurueck.Hersteller);
+        Assert.Equal(original.Modell, zurueck.Modell);
+        Assert.Equal(original.Preis, zurueck.Preis);
+        Assert.Equal(original.KapazitaetGb, zurueck.KapazitaetGb);
+        Assert.Equal(original.Schnittstelle, zurueck.Schnittstelle);
+    }
+
+    [Fact]
+    public void Netzteil_Rundlauf_BehaeltIdUndWerte()
+    {
+        var original = NeuesNetzteil();
+        var zurueck = Rundlauf(NetzteilDatensatz.AusModell(original)).ZuModell();
+        Assert.Equal(original.Id, zurueck.Id);
+        Assert.Equal(original.Hersteller, zurueck.Hersteller);
+        Assert.Equal(original.Modell, zurueck.Modell);
+        Assert.Equal(original.Preis, zurueck.Preis);
+        Assert.Equal(original.LeistungWatt, zurueck.LeistungWatt);
+        Assert.Equal(original.Zertifizierung, zurueck.Zertifizierung);
+    }
+
+    [Fact]
+    public void Kunde_Rundlauf_BehaeltIdUndWerte()
+    {
+        var original = NeuerKunde();
+        var zurueck = Rundlauf(KundeDatensatz.AusModell(original)).ZuModell();
+        Assert.Equal(original.Id, zurueck.Id);
+        Assert.Equal(original.Nachname, zurueck.Nachname);
+        Assert.Equal(original.Plz, zurueck.Plz);
+        Assert.Equal(original.Ort, zurueck.Ort);
+        Assert.Equal(original.Vorname, zurueck.Vorname);
+        Assert.Equal(original.Strasse, zurueck.Strasse);
+        Assert.Equal(original.Email, zurueck.Email);
+        Assert.Equal(original.Telefon, zurueck.Telefon);
+    }
+
+    [Fact]
+    public void Pc_Rundlauf_BehaeltIdsUndMontagepauschale()
+    {
+        var pc = NeuerPc();
+        var datensatz = PcDatensatz.AusModell(pc);
+        var zurueck = Rundlauf(datensatz);
+        Assert.Equal(datensatz, zurueck);
+        Assert.Equal(pc.Id, zurueck.Id);
+        Assert.Equal(pc.Case.Id, zurueck.CaseId);
+        Assert.Equal(pc.Cpu.Id, zurueck.CpuId);
+        Assert.Equal(pc.Mainboard.Id, zurueck.MainboardId);
+        Assert.Equal(pc.Ram.Id, zurueck.RamId);
+        Assert.Equal(pc.Ssd.Id, zurueck.SsdId);
+        Assert.Equal(pc.Netzteil.Id, zurueck.NetzteilId);
+        Assert.Equal(50m, zurueck.Montagepauschale);
+    }
+
+    [Fact]
+    public void Rechnung_Rundlauf_BehaeltNummerDatumUndIds()
+    {
+        var kunde = NeuerKunde();
+        var pc = NeuerPc();
+        var rechnung = new Rechnung(kunde, pc, Finanzierung.Bar, "RE-2026-0001", new DateTime(2026, 5, 17));
+        var datensatz = RechnungDatensatz.AusModell(rechnung);
+        var zurueck = Rundlauf(datensatz);
+        Assert.Equal(datensatz, zurueck);
+        Assert.Equal("RE-2026-0001", zurueck.Rechnungsnummer);
+        Assert.Equal(new DateTime(2026, 5, 17), zurueck.Datum);
+        Assert.Equal(kunde.Id, zurueck.KundeId);
+        Assert.Equal(pc.Id, zurueck.PcId);
+        Assert.Equal(Finanzierung.Bar, zurueck.Finanzierung);
+    }
+}
