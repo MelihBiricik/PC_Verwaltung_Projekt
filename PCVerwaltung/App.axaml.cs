@@ -62,6 +62,14 @@ namespace PCVerwaltung
             new Mainboard("ASUS",     "ROG Strix Z690-A",     249.90m, Formfaktor.ATX,      SockelTyp.LGA1700, RamTyp.DDR5),
         };
 
+        public static ObservableCollection<Kunde> Kunden { get; } = new()
+        {
+            new Kunde("Müller", "10115", "Berlin", "Anna", "Hauptstraße 1", "anna.mueller@example.de", "030 123456"),
+            new Kunde("Schmidt", "80331", "München", "Jonas", "Marienplatz 5", "jonas.schmidt@example.de", "089 654321"),
+            new Kunde("Weber", "20095", "Hamburg", "Lea", "Mönckebergstraße 12", "lea.weber@example.de", "040 111222"),
+            new Kunde("Fischer", "50667", "Köln", "Paul", "Domstraße 3", "paul.fischer@example.de", "0221 333444"),
+        };
+
         public static ObservableCollection<PC> PCs { get; } = new()
         {
             new PC(Cases[0], CPUs[0], Mainboards[0], Rams[2], SSDs[0], Netzteile[0], 49.90m),
@@ -94,5 +102,6 @@ namespace PCVerwaltung
         public ObservableCollection<PC> PCs => App.PCs;
         public ObservableCollection<SSD> SSDs => App.SSDs;
         public ObservableCollection<Netzteil> Netzteile => App.Netzteile;
+        public ObservableCollection<Kunde> Kunden => App.Kunden;
     }
 }

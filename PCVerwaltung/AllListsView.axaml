@@ -99,6 +99,23 @@
                 </DataGrid>
             </TabItem>
 
+            <!-- Kunden -->
+            <TabItem Header="Kunden">
+                <DataGrid ItemsSource="{Binding Kunden}"
+                          AutoGenerateColumns="False" IsReadOnly="True"
+                          HeadersVisibility="Column" Margin="4">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn x:DataType="klassen:Kunde" Header="Vorname" Binding="{Binding Vorname}" Width="*" />
+                        <DataGridTextColumn x:DataType="klassen:Kunde" Header="Nachname" Binding="{Binding Nachname}" Width="*" />
+                        <DataGridTextColumn x:DataType="klassen:Kunde" Header="Straße" Binding="{Binding Strasse}" Width="2*" />
+                        <DataGridTextColumn x:DataType="klassen:Kunde" Header="PLZ" Binding="{Binding Plz}" Width="*" />
+                        <DataGridTextColumn x:DataType="klassen:Kunde" Header="Ort" Binding="{Binding Ort}" Width="*" />
+                        <DataGridTextColumn x:DataType="klassen:Kunde" Header="E-Mail" Binding="{Binding Email}" Width="2*" />
+                        <DataGridTextColumn x:DataType="klassen:Kunde" Header="Telefon" Binding="{Binding Telefon}" Width="*" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </TabItem>
+
             <!-- PCs (zusammengesetzte Objekte) -->
             <TabItem Header="PCs">
                 <DataGrid ItemsSource="{Binding PCs}"
