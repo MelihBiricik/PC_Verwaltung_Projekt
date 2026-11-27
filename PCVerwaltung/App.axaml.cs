@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using Avalonia.Threading;
 using PCVerwaltung.Classes;
 using PCVerwaltung.Persistenz;
 
@@ -86,6 +87,15 @@ namespace PCVerwaltung
         /// <summary>DataContext für die Views (Bindings brauchen Instanz-Properties).</summary>
         public static AppData Data { get; } = new();
 
+        private static void FehlerAnzeigen(string meldung)
+        {
+            Dispatcher.UIThread.Post(async () =>
+            {
+                if (Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime { MainWindow: { } fenster })
+                    await Dialogs.ShowMessage(fenster, "Speicherfehler", meldung);
+            });
+        }
+
         private static async Task MeldungenAnzeigen(MainView fenster)
         {
             if (Datenspeicher.Meldungen.Count == 0)
@@ -105,6 +115,7 @@ namespace PCVerwaltung
             {
                 Datenspeicher.AllesLaden();
                 Datenspeicher.AenderungenVerbinden();
+                Datenspeicher.FehlerAufgetreten += FehlerAnzeigen;
 
                 var fenster = new MainView();
                 fenster.Opened += async (_, _) => await MeldungenAnzeigen(fenster);

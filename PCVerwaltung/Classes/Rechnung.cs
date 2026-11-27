@@ -96,7 +96,6 @@ namespace PCVerwaltung.Classes
             {
                 throw new ArgumentException("PC ist Pflicht.");
             }
-
         }
 
         private static void NummerPruefen(string rechnungsnummer)

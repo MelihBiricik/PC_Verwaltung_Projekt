@@ -1,56 +1,62 @@
 using System;
 using PCVerwaltung.Classes;
 
-namespace PCVerwaltung.Persistenz;
-
-public sealed record GehaeuseDatensatz(Guid Id, string Hersteller, string Modell, decimal Preis, Formfaktor Formfaktor)
+namespace PCVerwaltung.Persistenz
 {
-    public static GehaeuseDatensatz AusModell(Case m) => new(m.Id, m.Hersteller, m.Modell, m.Preis, m.Formfaktor);
-    public Case ZuModell() => new(Hersteller, Modell, Preis, Formfaktor, (Id == Guid.Empty ? Guid.NewGuid() : Id));
-}
+    public sealed record GehaeuseDatensatz(Guid Id, string Hersteller, string Modell, decimal Preis, Formfaktor Formfaktor)
+    {
+        public static GehaeuseDatensatz AusModell(Case m) => new(m.Id, m.Hersteller, m.Modell, m.Preis, m.Formfaktor);
+        public Case ZuModell() => new(Hersteller, Modell, Preis, Formfaktor, IdHilfe.IdOderNeu(Id));
+    }
 
-public sealed record CpuDatensatz(Guid Id, string Hersteller, string Modell, decimal Preis, double Taktfrequenz, SockelTyp Sockel)
-{
-    public static CpuDatensatz AusModell(CPU m) => new(m.Id, m.Hersteller, m.Modell, m.Preis, m.Taktfrequenz, m.Sockel);
-    public CPU ZuModell() => new(Hersteller, Modell, Preis, Taktfrequenz, Sockel, (Id == Guid.Empty ? Guid.NewGuid() : Id));
-}
+    public sealed record CpuDatensatz(Guid Id, string Hersteller, string Modell, decimal Preis, double Taktfrequenz, SockelTyp Sockel)
+    {
+        public static CpuDatensatz AusModell(CPU m) => new(m.Id, m.Hersteller, m.Modell, m.Preis, m.Taktfrequenz, m.Sockel);
+        public CPU ZuModell() => new(Hersteller, Modell, Preis, Taktfrequenz, Sockel, IdHilfe.IdOderNeu(Id));
+    }
 
-public sealed record MainboardDatensatz(Guid Id, string Hersteller, string Modell, decimal Preis, Formfaktor Formfaktor, SockelTyp Sockel, RamTyp RamTyp)
-{
-    public static MainboardDatensatz AusModell(Mainboard m) => new(m.Id, m.Hersteller, m.Modell, m.Preis, m.Formfaktor, m.Sockel, m.RamTyp);
-    public Mainboard ZuModell() => new(Hersteller, Modell, Preis, Formfaktor, Sockel, RamTyp, (Id == Guid.Empty ? Guid.NewGuid() : Id));
-}
+    public sealed record MainboardDatensatz(Guid Id, string Hersteller, string Modell, decimal Preis, Formfaktor Formfaktor, SockelTyp Sockel, RamTyp RamTyp)
+    {
+        public static MainboardDatensatz AusModell(Mainboard m) => new(m.Id, m.Hersteller, m.Modell, m.Preis, m.Formfaktor, m.Sockel, m.RamTyp);
+        public Mainboard ZuModell() => new(Hersteller, Modell, Preis, Formfaktor, Sockel, RamTyp, IdHilfe.IdOderNeu(Id));
+    }
 
-public sealed record RamDatensatz(Guid Id, string Hersteller, string Modell, decimal Preis, int KapazitaetGb, RamTyp Typ, int TaktMhz)
-{
-    public static RamDatensatz AusModell(Ram m) => new(m.Id, m.Hersteller, m.Modell, m.Preis, m.KapazitaetGb, m.Typ, m.TaktMhz);
-    public Ram ZuModell() => new(Hersteller, Modell, Preis, KapazitaetGb, Typ, TaktMhz, (Id == Guid.Empty ? Guid.NewGuid() : Id));
-}
+    public sealed record RamDatensatz(Guid Id, string Hersteller, string Modell, decimal Preis, int KapazitaetGb, RamTyp Typ, int TaktMhz)
+    {
+        public static RamDatensatz AusModell(Ram m) => new(m.Id, m.Hersteller, m.Modell, m.Preis, m.KapazitaetGb, m.Typ, m.TaktMhz);
+        public Ram ZuModell() => new(Hersteller, Modell, Preis, KapazitaetGb, Typ, TaktMhz, IdHilfe.IdOderNeu(Id));
+    }
 
-public sealed record SsdDatensatz(Guid Id, string Hersteller, string Modell, decimal Preis, int KapazitaetGb, SsdSchnittstelle Schnittstelle)
-{
-    public static SsdDatensatz AusModell(SSD m) => new(m.Id, m.Hersteller, m.Modell, m.Preis, m.KapazitaetGb, m.Schnittstelle);
-    public SSD ZuModell() => new(Hersteller, Modell, Preis, KapazitaetGb, Schnittstelle, (Id == Guid.Empty ? Guid.NewGuid() : Id));
-}
+    public sealed record SsdDatensatz(Guid Id, string Hersteller, string Modell, decimal Preis, int KapazitaetGb, SsdSchnittstelle Schnittstelle)
+    {
+        public static SsdDatensatz AusModell(SSD m) => new(m.Id, m.Hersteller, m.Modell, m.Preis, m.KapazitaetGb, m.Schnittstelle);
+        public SSD ZuModell() => new(Hersteller, Modell, Preis, KapazitaetGb, Schnittstelle, IdHilfe.IdOderNeu(Id));
+    }
 
-public sealed record NetzteilDatensatz(Guid Id, string Hersteller, string Modell, decimal Preis, int LeistungWatt, Effizienz Zertifizierung)
-{
-    public static NetzteilDatensatz AusModell(Netzteil m) => new(m.Id, m.Hersteller, m.Modell, m.Preis, m.LeistungWatt, m.Zertifizierung);
-    public Netzteil ZuModell() => new(Hersteller, Modell, Preis, LeistungWatt, Zertifizierung, (Id == Guid.Empty ? Guid.NewGuid() : Id));
-}
+    public sealed record NetzteilDatensatz(Guid Id, string Hersteller, string Modell, decimal Preis, int LeistungWatt, Effizienz Zertifizierung)
+    {
+        public static NetzteilDatensatz AusModell(Netzteil m) => new(m.Id, m.Hersteller, m.Modell, m.Preis, m.LeistungWatt, m.Zertifizierung);
+        public Netzteil ZuModell() => new(Hersteller, Modell, Preis, LeistungWatt, Zertifizierung, IdHilfe.IdOderNeu(Id));
+    }
 
-public sealed record KundeDatensatz(Guid Id, string Vorname, string Nachname, string Strasse, string Plz, string Ort, string Email, string Telefon)
-{
-    public static KundeDatensatz AusModell(Kunde m) => new(m.Id, m.Vorname, m.Nachname, m.Strasse, m.Plz, m.Ort, m.Email, m.Telefon);
-    public Kunde ZuModell() => new(Nachname, Plz, Ort, Vorname, Strasse, Email, Telefon, Id == Guid.Empty ? Guid.NewGuid() : Id);
-}
+    public sealed record KundeDatensatz(Guid Id, string Vorname, string Nachname, string Strasse, string Plz, string Ort, string Email, string Telefon)
+    {
+        public static KundeDatensatz AusModell(Kunde m) => new(m.Id, m.Vorname, m.Nachname, m.Strasse, m.Plz, m.Ort, m.Email, m.Telefon);
+        public Kunde ZuModell() => new(Nachname, Plz, Ort, Vorname, Strasse, Email, Telefon, IdHilfe.IdOderNeu(Id));
+    }
 
-public sealed record PcDatensatz(Guid Id, Guid CaseId, Guid CpuId, Guid MainboardId, Guid RamId, Guid SsdId, Guid NetzteilId, decimal Montagepauschale)
-{
-    public static PcDatensatz AusModell(PC p) => new(p.Id, p.Case.Id, p.Cpu.Id, p.Mainboard.Id, p.Ram.Id, p.Ssd.Id, p.Netzteil.Id, p.Montagepauschale);
-}
+    public sealed record PcDatensatz(Guid Id, Guid CaseId, Guid CpuId, Guid MainboardId, Guid RamId, Guid SsdId, Guid NetzteilId, decimal Montagepauschale)
+    {
+        public static PcDatensatz AusModell(PC p) => new(p.Id, p.Case.Id, p.Cpu.Id, p.Mainboard.Id, p.Ram.Id, p.Ssd.Id, p.Netzteil.Id, p.Montagepauschale);
+    }
 
-public sealed record RechnungDatensatz(string Rechnungsnummer, DateTime Datum, Guid KundeId, Guid PcId, Finanzierung Finanzierung)
-{
-    public static RechnungDatensatz AusModell(Rechnung r) => new(r.Rechnungsnummer, r.Datum, r.Kunde.Id, r.PC.Id, r.Finanzierung);
+    public sealed record RechnungDatensatz(string Rechnungsnummer, DateTime Datum, Guid KundeId, Guid PcId, Finanzierung Finanzierung)
+    {
+        public static RechnungDatensatz AusModell(Rechnung r) => new(r.Rechnungsnummer, r.Datum, r.Kunde.Id, r.PC.Id, r.Finanzierung);
+    }
+
+    internal static class IdHilfe
+    {
+        internal static Guid IdOderNeu(Guid id) => id == Guid.Empty ? Guid.NewGuid() : id;
+    }
 }

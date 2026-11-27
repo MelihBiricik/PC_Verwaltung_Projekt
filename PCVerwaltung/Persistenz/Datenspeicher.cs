@@ -17,6 +17,9 @@ namespace PCVerwaltung.Persistenz
         /// <summary>Hinweise, die die UI nach dem Öffnen des Fensters anzeigen kann.</summary>
         public static List<string> Meldungen { get; } = new();
 
+        /// <summary>Wird ausgelöst, wenn das automatische Speichern nach dem Start fehlschlägt.</summary>
+        public static event Action<string>? FehlerAufgetreten;
+
         /// <summary>Lädt alle Collections; fehlende Dateien werden mit den Beispieldaten angelegt.</summary>
         public static void AllesLaden()
         {
@@ -133,7 +136,9 @@ namespace PCVerwaltung.Persistenz
                 }
                 catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
                 {
-                    Meldungen.Add($"{dateiname} konnte nicht gespeichert werden: {ex.Message}");
+                    var meldung = $"{dateiname} konnte nicht gespeichert werden: {ex.Message}";
+                    Meldungen.Add(meldung);
+                    FehlerAufgetreten?.Invoke(meldung);
                 }
             };
         }
