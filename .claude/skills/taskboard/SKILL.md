@@ -24,7 +24,7 @@ python3 .claude/scripts/taskboard.py <command>
 | `pr <n> "<subject>" [--body B]` | `git add -A` (never `settings.local.json`, `bin/`, `obj/`), commit with Co-Authored-By, push, open PR with `Closes #n` |
 | `merge <n>` | Squash-merge that PR, delete the branch, back to `main`, card → Done |
 
-Repo `MelihBiricik/PC_Verwaltung_Praesentation`, project ID and field/option IDs live in the script. If an ID stops working: `gh project field-list 8 --owner MelihBiricik --format json` and update `FIELDS` in the script.
+Repo `MelihBiricik/PC_Verwaltung_Projekt`, project ID and field/option IDs live in the script. If an ID stops working: `gh project field-list 8 --owner MelihBiricik --format json` and update `FIELDS` in the script.
 
 ## Writing good tasks
 One task = one deliverable that free-coder can finish in one go (e.g. "SSD-Klasse + SsdView anlegen"). Body template:

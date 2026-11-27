@@ -22,7 +22,7 @@ import subprocess
 import sys
 import time
 
-REPO = "MelihBiricik/PC_Verwaltung_Praesentation"
+REPO = "MelihBiricik/PC_Verwaltung_Projekt"
 OWNER = "MelihBiricik"
 PROJECT_NUM = "8"
 PROJECT_ID = "PVT_kwHOCwjgiM4BsTKp"
