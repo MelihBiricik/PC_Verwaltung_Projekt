@@ -28,6 +28,7 @@ namespace PCVerwaltung.Persistenz
             LadenOderSpeichern<Netzteil, NetzteilDatensatz>(App.Netzteile, "netzteile.json", d => d.ZuModell(), NetzteilDatensatz.AusModell);
             LadenOderSpeichern<Kunde, KundeDatensatz>(App.Kunden, "kunden.json", d => d.ZuModell(), KundeDatensatz.AusModell);
             PcsLaden();
+            RechnungenLaden();
         }
 
         /// <summary>Speichert jede Collection bei jeder Änderung sofort in ihre Datei.</summary>
@@ -41,6 +42,7 @@ namespace PCVerwaltung.Persistenz
             VerbindeSpeichern(App.Netzteile, "netzteile.json", NetzteilDatensatz.AusModell);
             VerbindeSpeichern(App.Kunden, "kunden.json", KundeDatensatz.AusModell);
             VerbindeSpeichern(App.PCs, "pcs.json", PcDatensatz.AusModell);
+            VerbindeSpeichern(App.Rechnungen, "rechnungen.json", RechnungDatensatz.AusModell);
         }
 
         private static void LadenOderSpeichern<TModell, TDatensatz>(

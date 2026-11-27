@@ -49,3 +49,8 @@ public sealed record PcDatensatz(Guid Id, Guid CaseId, Guid CpuId, Guid Mainboar
 {
     public static PcDatensatz AusModell(PC p) => new(p.Id, p.Case.Id, p.Cpu.Id, p.Mainboard.Id, p.Ram.Id, p.Ssd.Id, p.Netzteil.Id, p.Montagepauschale);
 }
+
+public sealed record RechnungDatensatz(string Rechnungsnummer, DateTime Datum, Guid KundeId, Guid PcId, Finanzierung Finanzierung)
+{
+    public static RechnungDatensatz AusModell(Rechnung r) => new(r.Rechnungsnummer, r.Datum, r.Kunde.Id, r.PC.Id, r.Finanzierung);
+}
