@@ -1,5 +1,4 @@
 using System;
-using System.Linq;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -25,7 +24,7 @@ namespace PCVerwaltung.ViewModels
 
         [ObservableProperty]
         [NotifyDataErrorInfo]
-        [CustomValidation(typeof(KundeViewModel), nameof(PlzPruefen))]
+        [CustomValidation(typeof(Eingabepruefung), nameof(Eingabepruefung.PlzPruefen))]
         private string plz = "";
 
         [ObservableProperty]
@@ -115,16 +114,6 @@ namespace PCVerwaltung.ViewModels
             ClearErrors();
             bearbeiteterEintrag = null;
             OnPropertyChanged(nameof(SpeichernText));
-        }
-
-        public static ValidationResult? PlzPruefen(string? wert, ValidationContext ctx)
-        {
-            if (wert == null || wert.Length != 5 || !wert.All(c => c >= '0' && c <= '9'))
-            {
-                return new ValidationResult("Bitte eine 5-stellige PLZ angeben.");
-            }
-
-            return ValidationResult.Success;
         }
     }
 }

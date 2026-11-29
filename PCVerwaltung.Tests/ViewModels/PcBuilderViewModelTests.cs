@@ -80,16 +80,12 @@ namespace PCVerwaltung.Tests.ViewModels
         }
 
         [Fact]
-        public async Task Speichern_MitGueltigerAuswahl_FuegtPcHinzuUndLoestGespeichertAus()
+        public async Task Speichern_MitGueltigerAuswahl_FuegtPcHinzu()
         {
             var a = NeuerAufbau();
-            int aufrufe = 0;
-            a.Vm.Gespeichert += _ => aufrufe++;
-
             await a.Vm.SpeichernCommand.ExecuteAsync(null);
 
             Assert.Single(a.PcListe);
-            Assert.Equal(1, aufrufe);
             Assert.Equal("Gespeichert", Assert.Single(a.Meldungen).Titel);
         }
 

@@ -40,7 +40,7 @@ namespace PCVerwaltung.ViewModels
 
         public SsdViewModel()
         {
-            schnittstelle = Schnittstellenliste[0];
+            Schnittstelle = Schnittstellenliste[0];
         }
 
         public string SpeichernText => bearbeiteterEintrag == null ? "Speichern" : "Änderungen speichern";

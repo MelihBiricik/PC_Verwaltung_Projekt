@@ -1,6 +1,7 @@
 using System;
 using System.ComponentModel.DataAnnotations;
 using System.Globalization;
+using System.Linq;
 
 namespace PCVerwaltung.ViewModels
 {
@@ -13,9 +14,9 @@ namespace PCVerwaltung.ViewModels
         /// Überprüft, ob der angegebene Wert ein gültiger Preis ist.
         /// </summary>
         /// <param name="wert">Der zu prüfende Preis als Zeichenfolge.</param>
-        /// <param name="ctx">Der Validierungskontext.</param>
+        /// <param name="kontext">Der Validierungskontext.</param>
         /// <returns>Ein ValidationResult, das angibt, ob die Prüfung erfolgreich war.</returns>
-        public static ValidationResult? PreisPruefen(string? wert, ValidationContext ctx)
+        public static ValidationResult? PreisPruefen(string? wert, ValidationContext kontext)
         {
             if (!decimal.TryParse(wert, NumberStyles.Number, CultureInfo.CurrentCulture, out _))
             {
@@ -28,13 +29,28 @@ namespace PCVerwaltung.ViewModels
         /// Überprüft, ob der angegebene Wert eine Ganzzahl größer als Null ist.
         /// </summary>
         /// <param name="wert">Der zu prüfende Wert als Zeichenfolge.</param>
-        /// <param name="ctx">Der Validierungskontext.</param>
+        /// <param name="kontext">Der Validierungskontext.</param>
         /// <returns>Ein ValidationResult, das angibt, ob die Prüfung erfolgreich war.</returns>
-        public static ValidationResult? GanzzahlGroesserNullPruefen(string? wert, ValidationContext ctx)
+        public static ValidationResult? GanzzahlGroesserNullPruefen(string? wert, ValidationContext kontext)
         {
             if (!int.TryParse(wert, out int zahl) || zahl <= 0)
             {
-                return new ValidationResult($"Bitte {ctx.DisplayName} angeben.");
+                return new ValidationResult($"Bitte {kontext.DisplayName} angeben.");
+            }
+            return ValidationResult.Success;
+        }
+
+        /// <summary>
+        /// Überprüft, ob die Postleitzahl aus genau 5 Ziffern besteht.
+        /// </summary>
+        /// <param name="wert">Die zu prüfende PLZ.</param>
+        /// <param name="kontext">Der Validierungskontext.</param>
+        /// <returns>Ein ValidationResult, das angibt, ob die Prüfung erfolgreich war.</returns>
+        public static ValidationResult? PlzPruefen(string? wert, ValidationContext kontext)
+        {
+            if (wert == null || wert.Length != 5 || !wert.All(char.IsAsciiDigit))
+            {
+                return new ValidationResult("PLZ muss genau 5 Ziffern enthalten.");
             }
             return ValidationResult.Success;
         }

@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 namespace PCVerwaltung.ViewModels;
 
 /// <summary>
-/// Enum definiert die verfügbaren Ansichten in der PC-Verwaltung.
+/// Definiert die verfügbaren Ansichten in der PC-Verwaltung.
 /// </summary>
 public enum Ansicht
 {
@@ -34,7 +34,7 @@ public partial class MainViewModel : ObservableObject
     /// <summary>
     /// Initialisiert eine neue Instanz der MainViewModel-Klasse.
     /// </summary>
-    /// <param name="ansichtErstellen">Eine Funktion zum Erstellen der Ansichtsmodelle.</param>
+    /// <param name="ansichtErstellen">Eine Funktion, die zu einer Ansicht das passende Steuerelement erstellt.</param>
     public MainViewModel(Func<Ansicht, object> ansichtErstellen)
     {
         _ansichtErstellen = ansichtErstellen;
