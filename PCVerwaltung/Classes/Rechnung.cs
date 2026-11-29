@@ -215,20 +215,20 @@ namespace PCVerwaltung.Classes
         {
             var positionenListe = new List<Rechnungsposition>
             {
-                TeilPosition("Gehäuse", pc.Case.Hersteller, pc.Case.Modell, pc.Case.Preis * vorzeichen),
-                TeilPosition("CPU", pc.Cpu.Hersteller, pc.Cpu.Modell, pc.Cpu.Preis * vorzeichen),
-                TeilPosition("Mainboard", pc.Mainboard.Hersteller, pc.Mainboard.Modell, pc.Mainboard.Preis * vorzeichen),
-                TeilPosition("RAM", pc.Ram.Hersteller, pc.Ram.Modell, pc.Ram.Preis * vorzeichen),
-                TeilPosition("SSD", pc.Ssd.Hersteller, pc.Ssd.Modell, pc.Ssd.Preis * vorzeichen),
-                TeilPosition("Netzteil", pc.Netzteil.Hersteller, pc.Netzteil.Modell, pc.Netzteil.Preis * vorzeichen),
+                TeilPosition("Gehäuse", pc.Case.Hersteller, pc.Case.Modell, pc.Case.Preis * vorzeichen, vorzeichen),
+                TeilPosition("CPU", pc.Cpu.Hersteller, pc.Cpu.Modell, pc.Cpu.Preis * vorzeichen, vorzeichen),
+                TeilPosition("Mainboard", pc.Mainboard.Hersteller, pc.Mainboard.Modell, pc.Mainboard.Preis * vorzeichen, vorzeichen),
+                TeilPosition("RAM", pc.Ram.Hersteller, pc.Ram.Modell, pc.Ram.Preis * vorzeichen, vorzeichen),
+                TeilPosition("SSD", pc.Ssd.Hersteller, pc.Ssd.Modell, pc.Ssd.Preis * vorzeichen, vorzeichen),
+                TeilPosition("Netzteil", pc.Netzteil.Hersteller, pc.Netzteil.Modell, pc.Netzteil.Preis * vorzeichen, vorzeichen),
                 new Rechnungsposition("Montagepauschale", pc.Montagepauschale * vorzeichen, vorzeichen < 0)
             };
             return positionenListe;
         }
 
-        private static Rechnungsposition TeilPosition(string art, string hersteller, string modell, decimal preis)
+        private static Rechnungsposition TeilPosition(string art, string hersteller, string modell, decimal preis, int vorzeichen)
         {
-            return new Rechnungsposition($"{art}: {hersteller} {modell}", preis, preis < 0);
+            return new Rechnungsposition($"{art}: {hersteller} {modell}", preis, vorzeichen < 0);
         }
 
         /// <summary>
@@ -240,6 +240,18 @@ namespace PCVerwaltung.Classes
         /// Gibt den Rabattbetrag zurück.
         /// </summary>
         public decimal Rabattbetrag => Math.Round(Zwischensumme * RabattProzent / 100m, 2);
+
+        /// <summary>
+        /// Gibt den Rabatt-Text mit explizitem Vorzeichen zurück (bei Storno +, sonst -).
+        /// </summary>
+        public string RabattText
+        {
+            get
+            {
+                string zeichen = IstStorno ? "+" : "-";
+                return $"Rabatt {RabattProzent:0.##} %: {zeichen}{Math.Abs(Rabattbetrag):0.00} €";
+            }
+        }
 
         /// <summary>
         /// Gibt die Bruttosumme zurück.

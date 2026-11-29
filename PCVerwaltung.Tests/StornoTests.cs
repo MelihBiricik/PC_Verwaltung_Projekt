@@ -38,6 +38,20 @@ public class StornoTests
     }
 
     [Fact]
+    public void Rechnungsposition_OhneErlaubnis_NegativerPreis_WirftArgumentException()
+    {
+        Assert.Throws<System.ArgumentException>(() => new Rechnungsposition("CPU: AMD 5600X", -200m, false));
+    }
+
+    [Fact]
+    public void RabattText_ZeigtVorzeichenExplizit()
+    {
+        var orig = NeueRechnung();
+        var s = Rechnung.StornoErstellen(orig);
+        Assert.StartsWith("Rabatt 10 %: -", orig.RabattText);
+        Assert.StartsWith("Rabatt 10 %: +", s.RabattText);
+    }
+    [Fact]
     public void Summe_OriginalPlusStorno_IstNull()
     {
         var orig = NeueRechnung();
