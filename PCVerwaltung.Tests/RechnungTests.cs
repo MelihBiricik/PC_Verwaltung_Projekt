@@ -99,6 +99,24 @@ public class RechnungTests
     }
 
     [Fact]
+    public void Akzeptanzbeispiel_ZweiPcZu1000EuroMit10ProzentRabatt()
+    {
+        var gehaeuse = new Case("NZXT", "H5", 100m, Formfaktor.ATX);
+        var cpu = new CPU("AMD", "5600X", 200m, 3.7, SockelTyp.AM4);
+        var mainboard = new Mainboard("MSI", "B550", 50m, Formfaktor.ATX, SockelTyp.AM4, RamTyp.DDR4, 4);
+        var ram = new Ram("Corsair", "Vengeance", 80m, 16, RamTyp.DDR4, 3200, 2);
+        var ssd = new SSD("Samsung", "980", 70m, 1000, SsdSchnittstelle.NVMe);
+        var netzteil = new Netzteil("be quiet!", "Pure Power", 90m, 650, Effizienz.Gold);
+        var pc = new PC(gehaeuse, cpu, mainboard, ram, ssd, netzteil, 410m);
+        var rechnung = new Rechnung(new Kunde("Muster", "12345", "Berlin"), pc, Finanzierung.Rechnung, 2, 10m);
+        Assert.Equal(2000m, rechnung.Zwischensumme);
+        Assert.Equal(200m, rechnung.Rabattbetrag);
+        Assert.Equal(1800.00m, rechnung.Bruttosumme);
+        Assert.Equal(287.39m, rechnung.Mehrwertsteuer);
+        Assert.Equal(1512.61m, rechnung.Nettosumme);
+    }
+
+    [Fact]
     public void Rabattbetrag_WirdAufZweiStellenGerundet()
     {
         var rechnung = NeueRechnung(1, 12.345m);
