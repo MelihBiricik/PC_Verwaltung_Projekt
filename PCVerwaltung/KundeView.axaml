@@ -1,43 +1,45 @@
 <UserControl x:Class="PCVerwaltung.KundeView"
              xmlns="https://github.com/avaloniaui"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:PCVerwaltung.ViewModels"
+             x:DataType="vm:KundeViewModel">
 
     <Grid Margin="12" MaxWidth="520" HorizontalAlignment="Left"
           RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,*" ColumnDefinitions="160,*">
 
         <!-- Vorname -->
         <TextBlock Text="Vorname:" VerticalAlignment="Center" Margin="0,6"/>
-        <TextBox x:Name="txtVorname" Grid.Column="1" Margin="0,4" MinWidth="300"/>
+        <TextBox Grid.Column="1" Margin="0,4" MinWidth="300" Text="{Binding Vorname}"/>
 
         <!-- Nachname -->
         <TextBlock Grid.Row="1" Text="Nachname:" VerticalAlignment="Center" Margin="0,6"/>
-        <TextBox x:Name="txtNachname" Grid.Row="1" Grid.Column="1" Margin="0,4" MinWidth="300"/>
+        <TextBox Grid.Row="1" Grid.Column="1" Margin="0,4" MinWidth="300" Text="{Binding Nachname}"/>
 
         <!-- Straße -->
         <TextBlock Grid.Row="2" Text="Straße:" VerticalAlignment="Center" Margin="0,6"/>
-        <TextBox x:Name="txtStrasse" Grid.Row="2" Grid.Column="1" Margin="0,4" MinWidth="300"/>
+        <TextBox Grid.Row="2" Grid.Column="1" Margin="0,4" MinWidth="300" Text="{Binding Strasse}"/>
 
         <!-- PLZ -->
         <TextBlock Grid.Row="3" Text="PLZ:" VerticalAlignment="Center" Margin="0,6"/>
-        <TextBox x:Name="txtPlz" Grid.Row="3" Grid.Column="1" Margin="0,4" MinWidth="300"/>
+        <TextBox Grid.Row="3" Grid.Column="1" Margin="0,4" MinWidth="300" Text="{Binding Plz}"/>
 
         <!-- Ort -->
         <TextBlock Grid.Row="4" Text="Ort:" VerticalAlignment="Center" Margin="0,6"/>
-        <TextBox x:Name="txtOrt" Grid.Row="4" Grid.Column="1" Margin="0,4" MinWidth="300"/>
+        <TextBox Grid.Row="4" Grid.Column="1" Margin="0,4" MinWidth="300" Text="{Binding Ort}"/>
 
         <!-- E-Mail -->
         <TextBlock Grid.Row="5" Text="E-Mail:" VerticalAlignment="Center" Margin="0,6"/>
-        <TextBox x:Name="txtEmail" Grid.Row="5" Grid.Column="1" Margin="0,4" MinWidth="300"/>
+        <TextBox Grid.Row="5" Grid.Column="1" Margin="0,4" MinWidth="300" Text="{Binding Email}"/>
 
         <!-- Telefon -->
         <TextBlock Grid.Row="6" Text="Telefon:" VerticalAlignment="Center" Margin="0,6"/>
-        <TextBox x:Name="txtTelefon" Grid.Row="6" Grid.Column="1" Margin="0,4" MinWidth="300"/>
+        <TextBox Grid.Row="6" Grid.Column="1" Margin="0,4" MinWidth="300" Text="{Binding Telefon}"/>
 
         <!-- Buttons -->
         <StackPanel Grid.Row="7" Grid.ColumnSpan="2" Orientation="Horizontal"
                     HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,12,0,0" Spacing="8">
-            <Button x:Name="btnSpeichern" Content="Speichern" MinWidth="110" Click="BeimSpeichernKlick"/>
-            <Button Content="Abbrechen" MinWidth="100" Click="BeimAbbrechenKlick"/>
+            <Button Content="{Binding SpeichernText}" MinWidth="110" Command="{Binding SpeichernCommand}"/>
+            <Button Content="Abbrechen" MinWidth="100" Command="{Binding AbbrechenCommand}"/>
         </StackPanel>
     </Grid>
 </UserControl>
