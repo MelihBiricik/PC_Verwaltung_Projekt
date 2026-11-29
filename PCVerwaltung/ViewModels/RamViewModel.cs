@@ -99,13 +99,13 @@ namespace PCVerwaltung.ViewModels
             try
             {
                 var ram = new Ram(Hersteller.Trim(), Modell.Trim(), preis, kapazitaetGb, Typ, taktMhz, anzahlModule, bearbeiteterEintrag?.Id);
-                await MeldungZeigenAsync("Ram", $"Gespeichert:\nHersteller: {ram.Hersteller}\nModell: {ram.Modell}\nPreis: {ram.Preis:0.00} €\nKapazität: {ram.KapazitaetGb} GB\nTyp: {ram.Typ}\nTakt: {ram.TaktMhz} MHz\nModule: {ram.AnzahlModule}");
+                await MeldungZeigenAsync("RAM", $"Gespeichert:\nHersteller: {ram.Hersteller}\nModell: {ram.Modell}\nPreis: {ram.Preis:0.00} €\nKapazität: {ram.KapazitaetGb} GB\nTyp: {ram.Typ}\nTakt: {ram.TaktMhz} MHz\nModule: {ram.AnzahlModule}");
                 Gespeichert?.Invoke(ram);
                 FelderZuruecksetzen();
             }
             catch (ArgumentException ex)
             {
-                await MeldungZeigenAsync("Ram", ex.Message);
+                await MeldungZeigenAsync("RAM", ex.Message);
             }
         }
 
