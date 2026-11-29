@@ -70,9 +70,13 @@ namespace PCVerwaltung
         private void InhaltBauen(ColumnDescriptor spalte)
         {
             spalte.Spacing(8);
-            spalte.Item().Text("Rechnung").Bold().FontSize(20);
+            spalte.Item().Text(_rechnung.IstStorno ? "Stornorechnung" : "Rechnung").Bold().FontSize(20);
             spalte.Item().Text($"Rechnungsnummer: {_rechnung.Rechnungsnummer}");
             spalte.Item().Text($"Datum: {_rechnung.Datum:dd.MM.yyyy}");
+            if (_rechnung.IstStorno)
+            {
+                spalte.Item().Text(StornoBezugErmitteln());
+            }
             spalte.Item().PaddingVertical(8).Text(AdresseErmitteln());
             if (_rechnung.Anzahl > 1)
             {
@@ -82,7 +86,7 @@ namespace PCVerwaltung
             if (_rechnung.RabattProzent > 0)
             {
                 spalte.Item().Text($"Zwischensumme: {_rechnung.Zwischensumme:0.00} €");
-                spalte.Item().Text($"Rabatt {_rechnung.RabattProzent:0.##} %: -{_rechnung.Rabattbetrag:0.00} €");
+                spalte.Item().Text($"Rabatt {_rechnung.RabattProzent:0.##} %: {-_rechnung.Rabattbetrag:0.00} €");
             }
             spalte.Item().Text($"Netto: {_rechnung.Nettosumme:0.00} €");
             spalte.Item().Text($"MwSt 19 %: {_rechnung.Mehrwertsteuer:0.00} €");
@@ -92,6 +96,14 @@ namespace PCVerwaltung
             {
                 spalte.Item().Text($"Zahlbar bis {_rechnung.Faellig:dd.MM.yyyy}");
             }
+        }
+
+        private string StornoBezugErmitteln()
+        {
+            var original = App.Rechnungen.FirstOrDefault(r => r.Rechnungsnummer == _rechnung.StornoVon);
+            return original == null
+                ? $"zu Rechnung {_rechnung.StornoVon}"
+                : $"zu Rechnung {original.Rechnungsnummer} vom {original.Datum:dd.MM.yyyy}";
         }
 
         private string AdresseErmitteln()

@@ -40,7 +40,7 @@ public static partial class Datenspeicher
         {
             throw new ArgumentException("Kunde oder PC nicht gefunden.");
         }
-        return new Rechnung(kunde, pc, d.Finanzierung, d.Rechnungsnummer, d.Datum, d.Anzahl < 1 ? 1 : d.Anzahl, d.RabattProzent, d.Faellig);
+        return new Rechnung(kunde, pc, d.Finanzierung, d.Rechnungsnummer, d.Datum, d.Anzahl < 1 ? 1 : d.Anzahl, d.RabattProzent, d.Faellig, d.StornoVon);
     }
 
     private static void RechnungszaehlerFortsetzen()

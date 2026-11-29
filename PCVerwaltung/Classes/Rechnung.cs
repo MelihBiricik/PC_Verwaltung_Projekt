@@ -60,6 +60,21 @@ namespace PCVerwaltung.Classes
         public DateTime? Faellig { get; }
 
         /// <summary>
+        /// Die Nummer der stornierten Originalrechnung (null bei normalen Rechnungen).
+        /// </summary>
+        public string? StornoVon { get; }
+
+        /// <summary>
+        /// Gibt an, ob diese Rechnung eine Stornorechnung ist.
+        /// </summary>
+        public bool IstStorno => StornoVon != null;
+
+        /// <summary>
+        /// Vorzeichen-Faktor für alle Beträge (-1 bei Stornorechnungen).
+        /// </summary>
+        private int Vorzeichen => IstStorno ? -1 : 1;
+
+        /// <summary>
         /// Erstellt eine neue Rechnung.
         /// </summary>
         /// <param name="kunde">Der Kunde (Pflichtfeld).</param>
@@ -83,7 +98,7 @@ namespace PCVerwaltung.Classes
             int laufendeNummer = Interlocked.Increment(ref _zaehler);
             Rechnungsnummer = $"RE-{Datum.Year}-{laufendeNummer:D4}";
 
-            Positionen = PositionenBauen(pc).AsReadOnly();
+            Positionen = PositionenBauen(pc, Vorzeichen).AsReadOnly();
         }
 
         /// <summary>
@@ -97,7 +112,8 @@ namespace PCVerwaltung.Classes
         /// <param name="anzahl">Die Anzahl der PCs (mindestens 1).</param>
         /// <param name="rabattProzent">Der Rabatt in Prozent (0 bis 100).</param>
         /// <param name="faellig">Das Fälligkeitsdatum oder null.</param>
-        public Rechnung(Kunde kunde, PC pc, Finanzierung finanzierung, string rechnungsnummer, DateTime datum, int anzahl = 1, decimal rabattProzent = 0, DateTime? faellig = null)
+        /// <param name="stornoVon">Die Nummer der stornierten Rechnung oder null.</param>
+        public Rechnung(Kunde kunde, PC pc, Finanzierung finanzierung, string rechnungsnummer, DateTime datum, int anzahl = 1, decimal rabattProzent = 0, DateTime? faellig = null, string? stornoVon = null)
         {
             PflichtfelderPruefen(kunde, pc);
             AnzahlUndRabattPruefen(anzahl, rabattProzent);
@@ -110,8 +126,55 @@ namespace PCVerwaltung.Classes
             Finanzierung = finanzierung;
             Rechnungsnummer = rechnungsnummer;
             Datum = datum;
+            StornoVon = string.IsNullOrWhiteSpace(stornoVon) ? null : stornoVon;
 
-            Positionen = PositionenBauen(pc).AsReadOnly();
+            Positionen = PositionenBauen(pc, Vorzeichen).AsReadOnly();
+        }
+
+        /// <summary>
+        /// Erstellt zu einer Rechnung die Stornorechnung (negative Beträge, neue Nummer, Datum heute).
+        /// </summary>
+        /// <param name="original">Die zu stornierende Rechnung.</param>
+        public static Rechnung StornoErstellen(Rechnung original)
+        {
+            if (original == null)
+            {
+                throw new ArgumentException("Originalrechnung ist Pflicht.");
+            }
+
+            if (original.IstStorno)
+            {
+                throw new ArgumentException("Eine Stornorechnung kann nicht storniert werden.");
+            }
+
+            DateTime heute = DateTime.Today;
+            int laufendeNummer = Interlocked.Increment(ref _zaehler);
+            string nummer = $"RE-{heute.Year}-{laufendeNummer:D4}";
+            return new Rechnung(original.Kunde, original.PC, original.Finanzierung, nummer, heute,
+                original.Anzahl, original.RabattProzent, null, original.Rechnungsnummer);
+        }
+
+        /// <summary>
+        /// Sucht die Stornorechnung zu einer Rechnung (null, wenn nicht storniert).
+        /// </summary>
+        public static Rechnung? StornoSuchen(Rechnung original, IEnumerable<Rechnung> alle)
+        {
+            foreach (var rechnung in alle)
+            {
+                if (rechnung.StornoVon == original.Rechnungsnummer)
+                {
+                    return rechnung;
+                }
+            }
+            return null;
+        }
+
+        /// <summary>
+        /// Prüft, ob die Rechnung storniert werden darf (kein Storno und noch nicht storniert).
+        /// </summary>
+        public static bool KannStorniertWerden(Rechnung rechnung, IEnumerable<Rechnung> alle)
+        {
+            return !rechnung.IstStorno && StornoSuchen(rechnung, alle) == null;
         }
 
         private static void PflichtfelderPruefen(Kunde kunde, PC pc)
@@ -148,30 +211,30 @@ namespace PCVerwaltung.Classes
             }
         }
 
-        private static List<Rechnungsposition> PositionenBauen(PC pc)
+        private static List<Rechnungsposition> PositionenBauen(PC pc, int vorzeichen)
         {
             var positionenListe = new List<Rechnungsposition>
             {
-                TeilPosition("Gehäuse", pc.Case.Hersteller, pc.Case.Modell, pc.Case.Preis),
-                TeilPosition("CPU", pc.Cpu.Hersteller, pc.Cpu.Modell, pc.Cpu.Preis),
-                TeilPosition("Mainboard", pc.Mainboard.Hersteller, pc.Mainboard.Modell, pc.Mainboard.Preis),
-                TeilPosition("RAM", pc.Ram.Hersteller, pc.Ram.Modell, pc.Ram.Preis),
-                TeilPosition("SSD", pc.Ssd.Hersteller, pc.Ssd.Modell, pc.Ssd.Preis),
-                TeilPosition("Netzteil", pc.Netzteil.Hersteller, pc.Netzteil.Modell, pc.Netzteil.Preis),
-                new Rechnungsposition("Montagepauschale", pc.Montagepauschale)
+                TeilPosition("Gehäuse", pc.Case.Hersteller, pc.Case.Modell, pc.Case.Preis * vorzeichen),
+                TeilPosition("CPU", pc.Cpu.Hersteller, pc.Cpu.Modell, pc.Cpu.Preis * vorzeichen),
+                TeilPosition("Mainboard", pc.Mainboard.Hersteller, pc.Mainboard.Modell, pc.Mainboard.Preis * vorzeichen),
+                TeilPosition("RAM", pc.Ram.Hersteller, pc.Ram.Modell, pc.Ram.Preis * vorzeichen),
+                TeilPosition("SSD", pc.Ssd.Hersteller, pc.Ssd.Modell, pc.Ssd.Preis * vorzeichen),
+                TeilPosition("Netzteil", pc.Netzteil.Hersteller, pc.Netzteil.Modell, pc.Netzteil.Preis * vorzeichen),
+                new Rechnungsposition("Montagepauschale", pc.Montagepauschale * vorzeichen, vorzeichen < 0)
             };
             return positionenListe;
         }
 
         private static Rechnungsposition TeilPosition(string art, string hersteller, string modell, decimal preis)
         {
-            return new Rechnungsposition($"{art}: {hersteller} {modell}", preis);
+            return new Rechnungsposition($"{art}: {hersteller} {modell}", preis, preis < 0);
         }
 
         /// <summary>
         /// Gibt die Zwischensumme (Gesamtpreis mal Anzahl) zurück.
         /// </summary>
-        public decimal Zwischensumme => PC.Gesamtpreis * Anzahl;
+        public decimal Zwischensumme => PC.Gesamtpreis * Anzahl * Vorzeichen;
 
         /// <summary>
         /// Gibt den Rabattbetrag zurück.
