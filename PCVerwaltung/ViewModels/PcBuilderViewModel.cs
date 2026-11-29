@@ -124,7 +124,7 @@ namespace PCVerwaltung.ViewModels
                 pauschale = 0;
                 return true;
             }
-            return decimal.TryParse(MontagepauschaleText, NumberStyles.Number, CultureInfo.CurrentCulture, out pauschale);
+            return decimal.TryParse(MontagepauschaleText, NumberStyles.Any, CultureInfo.CurrentCulture, out pauschale);
         }
 
         // Events
