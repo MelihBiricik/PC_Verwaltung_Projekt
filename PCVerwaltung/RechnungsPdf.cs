@@ -94,7 +94,15 @@ namespace PCVerwaltung
             spalte.Item().Text($"Zahlungsart: {_rechnung.Finanzierung}");
             if (_rechnung.IstFinanzierung)
             {
-                spalte.Item().Text($"{_rechnung.LaufzeitMonate} Monatsraten à {_rechnung.MonatlicheRate:0.00} € bei {_rechnung.Jahreszins:0.##} % Jahreszins, Endpreis {_rechnung.Endpreis:0.00} €");
+                spalte.Item().Text($"Zinssatz: {_rechnung.Jahreszins:0.##} % p. a.");
+                spalte.Item().Text($"Laufzeit: {_rechnung.LaufzeitMonate} Monate");
+                spalte.Item().Text($"Monatliche Rate: {_rechnung.MonatlicheRate:0.00} €");
+                spalte.Item().Text($"Zinsanteil: {_rechnung.Zinsanteil:0.00} €");
+                spalte.Item().Text($"Endpreis: {_rechnung.Endpreis:0.00} €").Bold();
+            }
+            else if (_rechnung.RabattProzent > 0)
+            {
+                spalte.Item().Text($"Barkauf mit Rabatt {_rechnung.RabattProzent:0.##} %, Preis für den Kunden: {_rechnung.Bruttosumme:0.00} €");
             }
             if (_rechnung.Faellig.HasValue)
             {

@@ -30,6 +30,7 @@ namespace PCVerwaltung.ViewModels
             _zahlungszielTage = zahlungszielTage;
             _firma = firma ?? (() => App.Firma);
             Rechnungen = new ObservableCollection<Rechnung>();
+            LaufzeitMonate = _firma().LaufzeitMonate;
             ListeAktualisieren();
         }
 
@@ -168,6 +169,101 @@ namespace PCVerwaltung.ViewModels
                 return $"Zahlungsart: {r.Finanzierung}";
             }
             return $"Zahlungsart: {r.Finanzierung} ({r.LaufzeitMonate} Monate à {r.MonatlicheRate:0.00} €, Zins {r.Jahreszins:0.##} %, Endpreis {r.Endpreis:0.00} €)";
+        }
+
+        // Eigenschaften für Zahlungsart-Logik
+        public bool IstBarkauf
+        {
+            get => AusgewaehlteZahlungsart == Finanzierung.Barkauf;
+            set
+            {
+                if (value)
+                    AusgewaehlteZahlungsart = Finanzierung.Barkauf;
+            }
+        }
+
+        public bool IstFinanzierungGewaehlt
+        {
+            get => AusgewaehlteZahlungsart == Finanzierung.Finanzierung;
+            set
+            {
+                if (value)
+                    AusgewaehlteZahlungsart = Finanzierung.Finanzierung;
+            }
+        }
+
+        // Flags für Finanzierungseinschränkungen
+        public bool FinanzierungGesperrt => AusgewaehlterKunde?.Ranking == Ranking.LOW;
+        public bool FinanzierungHinweisSichtbar => FinanzierungGesperrt;
+        public string FinanzierungHinweis => "Kunden mit Ranking LOW dürfen nur bar zahlen.";
+        
+        public bool VorschauBarkaufSichtbar => IstBarkauf;
+        public bool VorschauFinanzierungSichtbar => IstFinanzierungGewaehlt;
+
+        // Berechnungslogik für Vorschau
+        private decimal VorschauBetrag => (AusgewaehlterPc?.Gesamtpreis ?? 0m) * (int)(Anzahl ?? 1);
+        private decimal VorschauRabattProzent => AusgewaehlterKunde == null ? 0m : _firma().RabattFuer(AusgewaehlterKunde.Ranking);
+        private decimal VorschauRabattBetrag => Math.Round(VorschauBetrag * VorschauRabattProzent / 100m, 2);
+        private int VorschauLaufzeit => (int)(LaufzeitMonate ?? _firma().LaufzeitMonate);
+
+        // Text-Properties für Vorschau
+        public string VorschauBarkaufpreisText => $"Barkaufpreis: {VorschauBetrag:0.00} €";
+        public string VorschauRabattText => $"Rabatt {VorschauRabattProzent:0.##} %: -{VorschauRabattBetrag:0.00} €";
+        public string VorschauKundenpreisText => $"Preis für den Kunden: {VorschauBetrag - VorschauRabattBetrag:0.00} €";
+        public string VorschauZinssatzText => $"Zinssatz: {_firma().Jahreszins:0.##} % p. a.";
+        public string VorschauRateText => (VorschauLaufzeit >= 1 && VorschauLaufzeit <= 120)
+                                          ? $"Monatliche Rate: {Ratenrechner.MonatlicheRate(VorschauBetrag, _firma().Jahreszins, VorschauLaufzeit):0.00} €"
+                                          : "Monatliche Rate: –";
+        public string VorschauEndpreisText => (VorschauLaufzeit >= 1 && VorschauLaufzeit <= 120)
+                                              ? $"Endpreis: {Ratenrechner.Endpreis(VorschauBetrag, _firma().Jahreszins, VorschauLaufzeit):0.00} €"
+                                              : "Endpreis: –";
+
+        // Methode zur Aktualisierung der Vorschau
+        private void VorschauAktualisieren()
+        {
+            OnPropertyChanged(nameof(IstBarkauf));
+            OnPropertyChanged(nameof(IstFinanzierungGewaehlt));
+            OnPropertyChanged(nameof(FinanzierungGesperrt));
+            OnPropertyChanged(nameof(FinanzierungHinweisSichtbar));
+            OnPropertyChanged(nameof(VorschauBarkaufSichtbar));
+            OnPropertyChanged(nameof(VorschauFinanzierungSichtbar));
+            OnPropertyChanged(nameof(VorschauBarkaufpreisText));
+            OnPropertyChanged(nameof(VorschauRabattText));
+            OnPropertyChanged(nameof(VorschauKundenpreisText));
+            OnPropertyChanged(nameof(VorschauZinssatzText));
+            OnPropertyChanged(nameof(VorschauRateText));
+            OnPropertyChanged(nameof(VorschauEndpreisText));
+        }
+
+        // Partial Methods für Observable Properties
+        partial void OnAusgewaehlterKundeChanged(Kunde? value)
+        {
+            VorschauAktualisieren();
+            // Wenn der Kunde das Ranking LOW hat und Finanzierung gewählt ist, auf Barkauf umschalten
+            if (value?.Ranking == Ranking.LOW && AusgewaehlteZahlungsart == Finanzierung.Finanzierung)
+            {
+                AusgewaehlteZahlungsart = Finanzierung.Barkauf;
+            }
+        }
+
+        partial void OnAusgewaehlterPcChanged(PC? value)
+        {
+            VorschauAktualisieren();
+        }
+
+        partial void OnAusgewaehlteZahlungsartChanged(Finanzierung value)
+        {
+            VorschauAktualisieren();
+        }
+
+        partial void OnAnzahlChanged(decimal? value)
+        {
+            VorschauAktualisieren();
+        }
+
+        partial void OnLaufzeitMonateChanged(decimal? value)
+        {
+            VorschauAktualisieren();
         }
 
         // Commands
