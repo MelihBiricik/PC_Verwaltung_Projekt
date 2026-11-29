@@ -15,10 +15,10 @@ namespace PCVerwaltung.Tests.ViewModels
         }
 
         [Fact]
-        public void StartIstAnsichtAlleListen()
+        public void StartIstAnsichtStart()
         {
             // Act & Assert
-            Assert.Equal(Ansicht.AlleListen, _sut.AktuelleAnsicht);
+            Assert.Equal(Ansicht.Start, _sut.AktuelleAnsicht);
         }
 
         [Fact]
@@ -60,6 +60,19 @@ namespace PCVerwaltung.Tests.ViewModels
 
             // Assert
             Assert.Equal(Ansicht.AlleListen, _sut.AktuelleAnsicht);
+        }
+
+        [Fact]
+        public void OeffnenCommandMitStartKehrtZurStartseiteZurueck()
+        {
+            // Arrange
+            _sut.OeffnenCommand.Execute(Ansicht.AlleListen);
+
+            // Act
+            _sut.OeffnenCommand.Execute(Ansicht.Start);
+
+            // Assert
+            Assert.Equal(Ansicht.Start, _sut.AktuelleAnsicht);
         }
 
         [Fact]

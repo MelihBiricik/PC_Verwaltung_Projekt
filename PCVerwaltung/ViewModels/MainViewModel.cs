@@ -11,6 +11,7 @@ namespace PCVerwaltung.ViewModels
     /// </summary>
     public enum Ansicht
     {
+        Start,
         AlleListen,
         Gehaeuse,
         Cpu,
@@ -40,7 +41,7 @@ namespace PCVerwaltung.ViewModels
         public MainViewModel(Func<Ansicht, object> ansichtErstellen)
         {
             _ansichtErstellen = ansichtErstellen;
-            AktuelleAnsicht = _ansichtErstellen(Ansicht.AlleListen);
+            AktuelleAnsicht = _ansichtErstellen(Ansicht.Start);
         }
 
         /// <summary>

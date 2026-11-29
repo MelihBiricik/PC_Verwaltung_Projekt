@@ -1,0 +1,45 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:PCVerwaltung.ViewModels"
+             x:Class="PCVerwaltung.StartView"
+             x:DataType="vm:MainViewModel">
+    
+    <!-- DataContext wird von der übergeordneten View/ViewModel geerbt -->
+    
+    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="400" Spacing="12">
+        
+        <!-- Titel -->
+        <TextBlock Text="PC-Verwaltung" FontSize="28" HorizontalAlignment="Center" />
+        
+        <!-- Buttons -->
+        <Button Height="56" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" FontSize="18"
+                Command="{Binding OeffnenCommand}" CommandParameter="{x:Static vm:Ansicht.KundeEinpflegen}">
+            Kunden pflegen
+        </Button>
+        
+        <Button Height="56" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" FontSize="18"
+                Command="{Binding OeffnenCommand}" CommandParameter="{x:Static vm:Ansicht.Rechnung}">
+            Rechnungen pflegen
+        </Button>
+        
+        <Button Height="56" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" FontSize="18"
+                Command="{Binding OeffnenCommand}" CommandParameter="{x:Static vm:Ansicht.AlleListen}">
+            Hardware pflegen
+        </Button>
+        
+        <Button Height="56" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" FontSize="18"
+                Command="{Binding OeffnenCommand}" CommandParameter="{x:Static vm:Ansicht.PcZusammenstellen}">
+            PC zusammenstellen
+        </Button>
+        
+        <Button Height="56" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" FontSize="18"
+                Command="{Binding OeffnenCommand}" CommandParameter="{x:Static vm:Ansicht.IpAdressen}">
+            Tool für IP-Adresse
+        </Button>
+        
+        <!-- Beenden Button -->
+        <Button x:Name="BeendenButton" Height="56" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" FontSize="18"
+                Content="Beenden" Click="BeimBeendenKlicken" />
+        
+    </StackPanel>
+</UserControl>
