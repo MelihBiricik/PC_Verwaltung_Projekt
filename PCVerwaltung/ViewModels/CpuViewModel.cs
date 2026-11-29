@@ -24,7 +24,7 @@ namespace PCVerwaltung.ViewModels
 
         [ObservableProperty]
         [NotifyDataErrorInfo]
-        [CustomValidation(typeof(CpuViewModel), nameof(PreisPruefen))]
+        [CustomValidation(typeof(Eingabepruefung), nameof(Eingabepruefung.PreisPruefen))]
         private string preisText = "";
 
         [ObservableProperty]
@@ -76,7 +76,7 @@ namespace PCVerwaltung.ViewModels
                 return;
             }
 
-            decimal preis = decimal.Parse(PreisText, NumberStyles.Number, CultureInfo.CurrentCulture);
+            decimal preis = Eingabepruefung.PreisParsen(PreisText);
 
             try
             {
@@ -109,16 +109,7 @@ namespace PCVerwaltung.ViewModels
             OnPropertyChanged(nameof(SpeichernText));
         }
 
-        public static ValidationResult? PreisPruefen(string? wert, ValidationContext ctx)
-        {
-            if (!decimal.TryParse(wert, NumberStyles.Number, CultureInfo.CurrentCulture, out _))
-            {
-                return new ValidationResult("Bitte einen gültigen Preis angeben.");
-            }
-            return ValidationResult.Success;
-        }
-
-        public static ValidationResult? TaktfrequenzPruefen(decimal? wert, ValidationContext ctx)
+        public static ValidationResult? TaktfrequenzPruefen(decimal? wert, ValidationContext kontext)
         {
             if (wert == null || wert <= 0)
             {

@@ -16,8 +16,8 @@
                 <TextBlock Text="Rabatt %" VerticalAlignment="Center"/>
                 <NumericUpDown Value="{Binding Rabatt}" Minimum="0" Maximum="100" Increment="1" FormatString="0.##" Width="120"/>
                 <Button Content="Rechnung erstellen" Command="{Binding ErstellenCommand}"/>
-                <Button x:Name="BtnPdf" Content="Als PDF speichern" IsEnabled="{Binding KannPdfSpeichern}" Click="BeimPdfSpeichernKlick"/>
-                <Button Content="Stornieren" Command="{Binding StornierenCommand}" IsEnabled="{Binding KannStornieren}"/>
+                <Button Content="Als PDF speichern" IsEnabled="{Binding KannPdfSpeichern}" Click="BeimPdfSpeichernKlick"/>
+                <Button Content="Stornieren" Command="{Binding StornierenCommand}"/>
             </StackPanel>
             <ListBox ItemsSource="{Binding Rechnungen}" SelectedItem="{Binding AusgewaehlteRechnung}" Height="150"/>
             <Border IsVisible="{Binding RechnungSichtbar}" Padding="12">

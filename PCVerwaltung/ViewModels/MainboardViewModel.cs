@@ -94,9 +94,9 @@ namespace PCVerwaltung.ViewModels
 
             try
             {
-                var mb = new Mainboard(Hersteller.Trim(), Modell.Trim(), preis, Formfaktor, Sockel, RamTyp, ramSteckplaetze, bearbeiteterEintrag?.Id);
-                await MeldungZeigenAsync("Mainboard", $"Gespeichert:\nHersteller: {mb.Hersteller}\nModell: {mb.Modell}\nFormfaktor: {mb.Formfaktor}\nSockel: {mb.Sockel}\nRAM-Typ: {mb.RamTyp}\nRAM-Steckplätze: {mb.RamSteckplaetze}\nPreis: {mb.Preis:0.00} €");
-                Gespeichert?.Invoke(mb);
+                var mainboard = new Mainboard(Hersteller.Trim(), Modell.Trim(), preis, Formfaktor, Sockel, RamTyp, ramSteckplaetze, bearbeiteterEintrag?.Id);
+                await MeldungZeigenAsync("Mainboard", $"Gespeichert:\nHersteller: {mainboard.Hersteller}\nModell: {mainboard.Modell}\nFormfaktor: {mainboard.Formfaktor}\nSockel: {mainboard.Sockel}\nRAM-Typ: {mainboard.RamTyp}\nRAM-Steckplätze: {mainboard.RamSteckplaetze}\nPreis: {mainboard.Preis:0.00} €");
+                Gespeichert?.Invoke(mainboard);
                 FelderZuruecksetzen();
             }
             catch (ArgumentException ex)

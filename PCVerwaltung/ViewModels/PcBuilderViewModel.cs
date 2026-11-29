@@ -13,13 +13,6 @@ namespace PCVerwaltung.ViewModels
     /// </summary>
     public partial class PcBuilderViewModel : ObservableObject
     {
-        private readonly ObservableCollection<Case> _gehaeuseListe;
-        private readonly ObservableCollection<CPU> _cpuListe;
-        private readonly ObservableCollection<Mainboard> _mainboardListe;
-        private readonly ObservableCollection<Ram> _ramListe;
-        private readonly ObservableCollection<SSD> _ssdListe;
-        private readonly ObservableCollection<Netzteil> _netzteilListe;
-
         /// <summary>
         /// Initialisiert eine neue Instanz der PcBuilderViewModel-Klasse.
         /// </summary>
@@ -33,30 +26,30 @@ namespace PCVerwaltung.ViewModels
             ObservableCollection<PC> pcListe)
         {
             PcListe = pcListe;
-            _gehaeuseListe = gehaeuseListe;
-            _cpuListe = cpuListe;
-            _mainboardListe = mainboardListe;
-            _ramListe = ramListe;
-            _ssdListe = ssdListe;
-            _netzteilListe = netzteilListe;
+            GehaeuseListe = gehaeuseListe;
+            CpuListe = cpuListe;
+            MainboardListe = mainboardListe;
+            RamListe = ramListe;
+            SsdListe = ssdListe;
+            NetzteilListe = netzteilListe;
 
             // Vorauswahl des ersten Elements jeder Liste, falls vorhanden
-            if (_gehaeuseListe.Count > 0) AusgewaehltesGehaeuse = _gehaeuseListe[0];
-            if (_cpuListe.Count > 0) AusgewaehlteCpu = _cpuListe[0];
-            if (_mainboardListe.Count > 0) AusgewaehltesMainboard = _mainboardListe[0];
-            if (_ramListe.Count > 0) AusgewaehlterRam = _ramListe[0];
-            if (_ssdListe.Count > 0) AusgewaehlteSsd = _ssdListe[0];
-            if (_netzteilListe.Count > 0) AusgewaehltesNetzteil = _netzteilListe[0];
+            if (GehaeuseListe.Count > 0) AusgewaehltesGehaeuse = GehaeuseListe[0];
+            if (CpuListe.Count > 0) AusgewaehlteCpu = CpuListe[0];
+            if (MainboardListe.Count > 0) AusgewaehltesMainboard = MainboardListe[0];
+            if (RamListe.Count > 0) AusgewaehlterRam = RamListe[0];
+            if (SsdListe.Count > 0) AusgewaehlteSsd = SsdListe[0];
+            if (NetzteilListe.Count > 0) AusgewaehltesNetzteil = NetzteilListe[0];
         }
 
         // Öffentliche Eigenschaften für die Listen
         public ObservableCollection<PC> PcListe { get; }
-        public ObservableCollection<Case> GehaeuseListe => _gehaeuseListe;
-        public ObservableCollection<CPU> CpuListe => _cpuListe;
-        public ObservableCollection<Mainboard> MainboardListe => _mainboardListe;
-        public ObservableCollection<Ram> RamListe => _ramListe;
-        public ObservableCollection<SSD> SsdListe => _ssdListe;
-        public ObservableCollection<Netzteil> NetzteilListe => _netzteilListe;
+        public ObservableCollection<Case> GehaeuseListe { get; }
+        public ObservableCollection<CPU> CpuListe { get; }
+        public ObservableCollection<Mainboard> MainboardListe { get; }
+        public ObservableCollection<Ram> RamListe { get; }
+        public ObservableCollection<SSD> SsdListe { get; }
+        public ObservableCollection<Netzteil> NetzteilListe { get; }
 
         // Observable Properties
         [ObservableProperty]
@@ -115,7 +108,7 @@ namespace PCVerwaltung.ViewModels
         }
 
         /// <summary>
-        /// Versucht, den Text in eine Dezimalzahl zu parsen.
+        /// Montagepauschale parsen, leer = 0.
         /// </summary>
         private bool PauschaleParsen(out decimal pauschale)
         {
@@ -128,7 +121,6 @@ namespace PCVerwaltung.ViewModels
         }
 
         // Events
-        public event Action<PC>? Gespeichert;
         public event Func<string, string, Task>? MeldungAnzeigen;
 
         /// <summary>
@@ -177,7 +169,6 @@ namespace PCVerwaltung.ViewModels
                     pauschale);
 
                 PcListe.Add(pc);
-                Gespeichert?.Invoke(pc);
                 await MeldungZeigenAsync("Gespeichert", "PC wurde erfolgreich hinzugefügt.");
             }
             catch (ArgumentException ex)

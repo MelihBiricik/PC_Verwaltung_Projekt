@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
+using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using PCVerwaltung.Classes;
@@ -10,6 +11,10 @@ namespace PCVerwaltung.ViewModels
 {
     public partial class RechnungViewModel : ObservableObject
     {
+        // Felder
+        private readonly Func<int> _zahlungszielTage;
+        private readonly ObservableCollection<Rechnung> _quelle;
+
         // Konstruktor
         public RechnungViewModel(
             ObservableCollection<Rechnung> rechnungen,
@@ -20,7 +25,7 @@ namespace PCVerwaltung.ViewModels
             _quelle = rechnungen;
             Kunden = kunden;
             PCs = pcs;
-            ZahlungszielTage = zahlungszielTage;
+            _zahlungszielTage = zahlungszielTage;
             Rechnungen = new ObservableCollection<Rechnung>();
             ListeAktualisieren();
         }
@@ -28,10 +33,8 @@ namespace PCVerwaltung.ViewModels
         // Eigenschaften
         public ObservableCollection<Kunde> Kunden { get; }
         public ObservableCollection<PC> PCs { get; }
-        public ObservableCollection<Rechnung> Rechnungen { get; private set; }
+        public ObservableCollection<Rechnung> Rechnungen { get; }
         public IEnumerable<Finanzierung> Zahlungsarten => Enum.GetValues<Finanzierung>();
-        private readonly Func<int> ZahlungszielTage;
-        private readonly ObservableCollection<Rechnung> _quelle;
 
         // Events
         public event Func<string, string, Task>? MeldungAnzeigen;
@@ -72,6 +75,7 @@ namespace PCVerwaltung.ViewModels
         private decimal? _rabatt = 0;
 
         [ObservableProperty]
+        [NotifyCanExecuteChangedFor(nameof(StornierenCommand))]
         private Rechnung? _ausgewaehlteRechnung;
 
         // Private Methode zum Aktualisieren der Liste
@@ -169,7 +173,7 @@ namespace PCVerwaltung.ViewModels
                 decimal rabatt = Rabatt ?? 0;
                 DateTime? faellig = AusgewaehlteZahlungsart == Finanzierung.Bar 
                     ? null 
-                    : DateTime.Today.AddDays(ZahlungszielTage());
+                    : DateTime.Today.AddDays(_zahlungszielTage());
 
                 var r = new Rechnung(
                     AusgewaehlterKunde, 
@@ -189,7 +193,7 @@ namespace PCVerwaltung.ViewModels
             }
         }
 
-        [RelayCommand]
+        [RelayCommand(CanExecute = nameof(KannStornieren))]
         private async Task Stornieren()
         {
             if (AusgewaehlteRechnung == null || !KannStornieren) return;
