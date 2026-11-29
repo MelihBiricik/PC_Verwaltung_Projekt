@@ -175,7 +175,7 @@ public partial class AlleListenViewModel : ObservableObject
 
     #endregion
 
-    #region Delete Commands
+    #region Loeschen-Befehle
 
     [RelayCommand]
     private async Task LoeschenGehaeuse() => await EintragLoeschenAsync(App.Cases, AusgewaehltesGehaeuse);
@@ -203,7 +203,7 @@ public partial class AlleListenViewModel : ObservableObject
 
     #endregion
 
-    #region Edit Commands
+    #region Bearbeiten-Befehle
 
     [RelayCommand]
     private async Task BearbeitenGehaeuse() => await EintragBearbeitenAsync(App.Cases, AusgewaehltesGehaeuse);
@@ -228,7 +228,7 @@ public partial class AlleListenViewModel : ObservableObject
 
     #endregion
 
-    #region Cleanup
+    #region Aufraeumen
 
     /// <summary>Beendet die Listen und verhindert Memory Leaks.</summary>
     public void Trennen()
