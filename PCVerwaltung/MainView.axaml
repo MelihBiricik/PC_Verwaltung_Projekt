@@ -7,6 +7,7 @@
     <DockPanel>
         <!-- Menü oben -->
         <Menu DockPanel.Dock="Top">
+            <MenuItem Header="_Start" Command="{Binding OeffnenCommand}" CommandParameter="{x:Static vm:Ansicht.Start}"/>
             <MenuItem Header="_Hardware einpflegen">
                 <MenuItem Header="Gehäuse" Command="{Binding OeffnenCommand}" CommandParameter="{x:Static vm:Ansicht.Gehaeuse}"/>
                 <MenuItem Header="Mainboard" Command="{Binding OeffnenCommand}" CommandParameter="{x:Static vm:Ansicht.Mainboard}"/>

@@ -63,13 +63,16 @@ namespace PCVerwaltung.Tests.ViewModels
         }
 
         [Fact]
-        public void OeffnenCommandMitAlleListenZeigtAlleListen()
+        public void OeffnenCommandMitStartKehrtZurStartseiteZurueck()
         {
-            // Act
+            // Arrange
             _sut.OeffnenCommand.Execute(Ansicht.AlleListen);
 
+            // Act
+            _sut.OeffnenCommand.Execute(Ansicht.Start);
+
             // Assert
-            Assert.Equal(Ansicht.AlleListen, _sut.AktuelleAnsicht);
+            Assert.Equal(Ansicht.Start, _sut.AktuelleAnsicht);
         }
 
         [Fact]
