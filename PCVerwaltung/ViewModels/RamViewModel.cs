@@ -1,0 +1,132 @@
+using System;
+using System.Threading.Tasks;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using System.ComponentModel.DataAnnotations;
+using System.Globalization;
+using PCVerwaltung.Classes;
+
+namespace PCVerwaltung.ViewModels
+{
+    public partial class RamViewModel : ObservableValidator
+    {
+        private Ram? bearbeiteterEintrag;
+
+        [ObservableProperty]
+        [NotifyDataErrorInfo]
+        [Required(ErrorMessage = "Bitte Hersteller angeben.")]
+        private string hersteller = "";
+
+        [ObservableProperty]
+        [NotifyDataErrorInfo]
+        [Required(ErrorMessage = "Bitte Modell angeben.")]
+        private string modell = "";
+
+        [ObservableProperty]
+        [NotifyDataErrorInfo]
+        [CustomValidation(typeof(Eingabepruefung), nameof(Eingabepruefung.PreisPruefen))]
+        private string preisText = "";
+
+        [ObservableProperty]
+        [NotifyDataErrorInfo]
+        [Display(Name = "Kapazität (GB)")]
+        [CustomValidation(typeof(Eingabepruefung), nameof(Eingabepruefung.GanzzahlGroesserNullPruefen))]
+        private string kapazitaetGbText = "";
+
+        [ObservableProperty]
+        [NotifyDataErrorInfo]
+        [Display(Name = "Takt (MHz)")]
+        [CustomValidation(typeof(Eingabepruefung), nameof(Eingabepruefung.GanzzahlGroesserNullPruefen))]
+        private string taktMhzText = "";
+
+        [ObservableProperty]
+        [NotifyDataErrorInfo]
+        [Display(Name = "Anzahl Module")]
+        [CustomValidation(typeof(Eingabepruefung), nameof(Eingabepruefung.GanzzahlGroesserNullPruefen))]
+        private string anzahlModuleText = "";
+
+        [ObservableProperty]
+        private RamTyp typ;
+
+        public RamTyp[] Typliste { get; } = Enum.GetValues<RamTyp>();
+
+        public RamViewModel()
+        {
+            Typ = Typliste[0];
+        }
+
+        public string SpeichernText => bearbeiteterEintrag == null ? "Speichern" : "Änderungen speichern";
+
+        public event Action<Ram>? Gespeichert;
+        public event Func<string, string, Task>? MeldungAnzeigen;
+
+        private async Task MeldungZeigenAsync(string titel, string text)
+        {
+            if (MeldungAnzeigen != null)
+            {
+                await MeldungAnzeigen(titel, text);
+            }
+        }
+
+        public void ZumBearbeitenLaden(Ram eintrag)
+        {
+            ClearErrors();
+            bearbeiteterEintrag = eintrag;
+            Hersteller = eintrag.Hersteller;
+            Modell = eintrag.Modell;
+            PreisText = eintrag.Preis.ToString(CultureInfo.CurrentCulture);
+            KapazitaetGbText = eintrag.KapazitaetGb.ToString();
+            TaktMhzText = eintrag.TaktMhz.ToString();
+            AnzahlModuleText = eintrag.AnzahlModule.ToString();
+            Typ = eintrag.Typ;
+            OnPropertyChanged(nameof(SpeichernText));
+        }
+
+        [RelayCommand]
+        private async Task Speichern()
+        {
+            ValidateAllProperties();
+            if (HasErrors)
+            {
+                return;
+            }
+
+            decimal preis = Eingabepruefung.PreisParsen(PreisText);
+            int kapazitaetGb = Eingabepruefung.GanzzahlParsen(KapazitaetGbText);
+            int taktMhz = Eingabepruefung.GanzzahlParsen(TaktMhzText);
+            int anzahlModule = Eingabepruefung.GanzzahlParsen(AnzahlModuleText);
+
+            try
+            {
+                var ram = new Ram(Hersteller.Trim(), Modell.Trim(), preis, kapazitaetGb, Typ, taktMhz, anzahlModule, bearbeiteterEintrag?.Id);
+                await MeldungZeigenAsync("Ram", $"Gespeichert:\nHersteller: {ram.Hersteller}\nModell: {ram.Modell}\nPreis: {ram.Preis:0.00} €\nKapazität: {ram.KapazitaetGb} GB\nTyp: {ram.Typ}\nTakt: {ram.TaktMhz} MHz\nModule: {ram.AnzahlModule}");
+                Gespeichert?.Invoke(ram);
+                FelderZuruecksetzen();
+            }
+            catch (ArgumentException ex)
+            {
+                await MeldungZeigenAsync("Ram", ex.Message);
+            }
+        }
+
+        [RelayCommand]
+        private void Abbrechen()
+        {
+            FelderZuruecksetzen();
+        }
+
+        private void FelderZuruecksetzen()
+        {
+            Hersteller = "";
+            Modell = "";
+            PreisText = "";
+            KapazitaetGbText = "";
+            TaktMhzText = "";
+            AnzahlModuleText = "";
+            Typ = Typliste[0];
+            ClearErrors();
+            bearbeiteterEintrag = null;
+            OnPropertyChanged(nameof(SpeichernText));
+        }
+    }
+}
