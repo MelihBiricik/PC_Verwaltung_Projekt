@@ -10,6 +10,8 @@ namespace PCVerwaltung.ViewModels
 {
     public partial class CpuViewModel : ObservableValidator
     {
+        private CPU? bearbeiteterEintrag;
+
         [ObservableProperty]
         [NotifyDataErrorInfo]
         [Required(ErrorMessage = "Bitte Hersteller angeben.")]
@@ -22,7 +24,6 @@ namespace PCVerwaltung.ViewModels
 
         [ObservableProperty]
         [NotifyDataErrorInfo]
-        [Required(ErrorMessage = "Bitte einen gültigen Preis angeben.")]
         [CustomValidation(typeof(CpuViewModel), nameof(PreisPruefen))]
         private string preisText = "";
 
@@ -41,8 +42,6 @@ namespace PCVerwaltung.ViewModels
             Sockel = Sockelliste[0];
         }
 
-        private CPU? bearbeiteterEintrag;
-
         public string SpeichernText => bearbeiteterEintrag == null ? "Speichern" : "Änderungen speichern";
 
         public event Action<CPU>? Gespeichert;
@@ -58,6 +57,7 @@ namespace PCVerwaltung.ViewModels
 
         public void ZumBearbeitenLaden(CPU eintrag)
         {
+            ClearErrors();
             bearbeiteterEintrag = eintrag;
             Hersteller = eintrag.Hersteller;
             Modell = eintrag.Modell;
@@ -76,11 +76,7 @@ namespace PCVerwaltung.ViewModels
                 return;
             }
 
-            if (!decimal.TryParse(PreisText, NumberStyles.Number, CultureInfo.CurrentCulture, out decimal preis))
-            {
-                await MeldungZeigenAsync("CPU", "Bitte einen gültigen Preis angeben.");
-                return;
-            }
+            decimal preis = decimal.Parse(PreisText, NumberStyles.Number, CultureInfo.CurrentCulture);
 
             try
             {

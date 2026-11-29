@@ -85,6 +85,19 @@ namespace PCVerwaltung.Tests.ViewModels
             Assert.Equal("", vm.PreisText);
             Assert.Equal(0m, vm.Taktfrequenz);
             Assert.Equal("Speichern", vm.SpeichernText);
+            Assert.False(vm.HasErrors);
+        }
+
+        [Fact]
+        public async Task ZumBearbeitenLaden_NachFehlgeschlagenemSpeichern_LeertDieFehler()
+        {
+            var vm = NeuesViewModel();
+            await vm.SpeichernCommand.ExecuteAsync(null);
+            Assert.True(vm.HasErrors);
+
+            vm.ZumBearbeitenLaden(new CPU("Intel", "i5", 150m, 3.2, ErsterSockel));
+
+            Assert.False(vm.HasErrors);
         }
     }
 }
