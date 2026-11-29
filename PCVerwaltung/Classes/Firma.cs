@@ -58,6 +58,31 @@ namespace PCVerwaltung.Classes
         public int ZahlungszielTage { get; }
 
         /// <summary>
+        /// Rabatt für PRIME-Kunden in Prozent
+        /// </summary>
+        public decimal RabattPrime { get; }
+
+        /// <summary>
+        /// Rabatt für STANDARD-Kunden in Prozent.
+        /// </summary>
+        public decimal RabattStandard { get; }
+
+        /// <summary>
+        /// Rabatt für LOW-Kunden in Prozent.
+        /// </summary>
+        public decimal RabattLow { get; }
+
+        /// <summary>
+        /// Standard-Zinssatz der Finanzierung pro Jahr in Prozent
+        /// </summary>
+        public decimal Jahreszins { get; }
+
+        /// <summary>
+        /// Standard-Laufzeit der Finanzierung in Monaten
+        /// </summary>
+        public int LaufzeitMonate { get; }
+
+        /// <summary>
         /// Erstellt eine neue Firma.
         /// </summary>
         /// <param name="name">Der Name der Firma.</param>
@@ -70,7 +95,7 @@ namespace PCVerwaltung.Classes
         /// <param name="bank">Die Bank der Firma (optional, Standard: leer).</param>
         /// <param name="email">Die E-Mail-Adresse der Firma (optional, Standard: leer).</param>
         /// <param name="telefon">Die Telefonnummer der Firma (optional, Standard: leer).</param>
-        public Firma(string name, string strasse, string plz, string ort, int zahlungszielTage = 14, string steuernummer = "", string iban = "", string bank = "", string email = "", string telefon = "")
+        public Firma(string name, string strasse, string plz, string ort, int zahlungszielTage = 14, string steuernummer = "", string iban = "", string bank = "", string email = "", string telefon = "", decimal rabattPrime = 14, decimal rabattStandard = 5, decimal rabattLow = 0, decimal jahreszins = 5.9m, int laufzeitMonate = 24)
         {
             // Trim und Null-Handling
             this.Name = name?.Trim() ?? "";
@@ -83,6 +108,11 @@ namespace PCVerwaltung.Classes
             this.Email = email?.Trim() ?? "";
             this.Telefon = telefon?.Trim() ?? "";
             this.ZahlungszielTage = zahlungszielTage;
+            this.RabattPrime = rabattPrime;
+            this.RabattStandard = rabattStandard;
+            this.RabattLow = rabattLow;
+            this.Jahreszins = jahreszins;
+            this.LaufzeitMonate = laufzeitMonate;
 
             // Validierung
             if (string.IsNullOrWhiteSpace(this.Name))
@@ -110,6 +140,31 @@ namespace PCVerwaltung.Classes
                 throw new ArgumentException("Zahlungsziel muss zwischen 0 und 365 Tagen liegen.");
             }
 
+            if (this.RabattPrime < 0 || this.RabattPrime > 100)
+            {
+                throw new ArgumentException("Rabatt Prime muss zwischen 0 und 100 Prozent liegen.");
+            }
+
+            if (this.RabattStandard < 0 || this.RabattStandard > 100)
+            {
+                throw new ArgumentException("Rabatt Standard muss zwischen 0 und 100 Prozent liegen.");
+            }
+
+            if (this.RabattLow < 0 || this.RabattLow > 100)
+            {
+                throw new ArgumentException("Rabatt Low muss zwischen 0 und 100 Prozent liegen.");
+            }
+
+            if (this.Jahreszins < 0 || this.Jahreszins > 30)
+            {
+                throw new ArgumentException("Jahreszins muss zwischen 0 und 30 Prozent liegen.");
+            }
+
+            if (this.LaufzeitMonate < 1 || this.LaufzeitMonate > 120)
+            {
+                throw new ArgumentException("Laufzeit muss zwischen 1 und 120 Monaten liegen.");
+            }
+
             if (!string.IsNullOrWhiteSpace(this.Iban))
             {
                 // Iban ohne Leerzeichen speichern
@@ -125,6 +180,23 @@ namespace PCVerwaltung.Classes
                     throw new ArgumentException("IBAN muss mit zwei Buchstaben beginnen.");
                 }
             }
+        }
+
+        /// <summary>
+        /// Gibt den Rabatt für das angegebene Ranking zurück.
+        /// </summary>
+        /// <param name="ranking">Das Ranking für das der Rabatt berechnet werden soll.</param>
+        /// <returns>Der Rabatt als Decimal.</returns>
+        /// <exception cref="ArgumentOutOfRangeException">Wird geworfen, wenn das Ranking ungültig ist.</exception>
+        public decimal RabattFuer(Ranking ranking)
+        {
+            return ranking switch
+            {
+                Ranking.PRIME => RabattPrime,
+                Ranking.STANDARD => RabattStandard,
+                Ranking.LOW => RabattLow,
+                _ => throw new ArgumentOutOfRangeException(nameof(ranking), "Das Ranking ist ungültig.")
+            };
         }
 
         /// <summary>
