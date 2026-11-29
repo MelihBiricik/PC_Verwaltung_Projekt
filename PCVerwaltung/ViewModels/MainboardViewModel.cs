@@ -1,0 +1,128 @@
+using System;
+using System.Threading.Tasks;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using System.ComponentModel.DataAnnotations;
+using System.Globalization;
+using PCVerwaltung.Classes;
+
+namespace PCVerwaltung.ViewModels
+{
+    public partial class MainboardViewModel : ObservableValidator
+    {
+        private Mainboard? bearbeiteterEintrag;
+
+        [ObservableProperty]
+        [NotifyDataErrorInfo]
+        [Required(ErrorMessage = "Bitte Hersteller angeben.")]
+        private string hersteller = "";
+
+        [ObservableProperty]
+        [NotifyDataErrorInfo]
+        [Required(ErrorMessage = "Bitte Modell angeben.")]
+        private string modell = "";
+
+        [ObservableProperty]
+        [NotifyDataErrorInfo]
+        [CustomValidation(typeof(Eingabepruefung), nameof(Eingabepruefung.PreisPruefen))]
+        private string preisText = "";
+
+        [ObservableProperty]
+        [NotifyDataErrorInfo]
+        [Display(Name = "Anzahl RAM-Steckplätze")]
+        [CustomValidation(typeof(Eingabepruefung), nameof(Eingabepruefung.GanzzahlGroesserNullPruefen))]
+        private string ramSteckplaetzeText = "";
+
+        [ObservableProperty]
+        private Formfaktor formfaktor;
+
+        [ObservableProperty]
+        private SockelTyp sockel;
+
+        [ObservableProperty]
+        private RamTyp ramTyp;
+
+        public Formfaktor[] Formfaktorliste { get; } = Enum.GetValues<Formfaktor>();
+        public SockelTyp[] Sockelliste { get; } = Enum.GetValues<SockelTyp>();
+        public RamTyp[] RamTypliste { get; } = Enum.GetValues<RamTyp>();
+
+        public MainboardViewModel()
+        {
+            Formfaktor = Formfaktorliste[0];
+            Sockel = Sockelliste[0];
+            RamTyp = RamTypliste[0];
+        }
+
+        public string SpeichernText => bearbeiteterEintrag == null ? "Speichern" : "Änderungen speichern";
+
+        public event Action<Mainboard>? Gespeichert;
+        public event Func<string, string, Task>? MeldungAnzeigen;
+
+        private async Task MeldungZeigenAsync(string titel, string text)
+        {
+            if (MeldungAnzeigen != null)
+            {
+                await MeldungAnzeigen(titel, text);
+            }
+        }
+
+        public void ZumBearbeitenLaden(Mainboard eintrag)
+        {
+            ClearErrors();
+            bearbeiteterEintrag = eintrag;
+            Hersteller = eintrag.Hersteller;
+            Modell = eintrag.Modell;
+            PreisText = eintrag.Preis.ToString(CultureInfo.CurrentCulture);
+            RamSteckplaetzeText = eintrag.RamSteckplaetze.ToString();
+            Formfaktor = eintrag.Formfaktor;
+            Sockel = eintrag.Sockel;
+            RamTyp = eintrag.RamTyp;
+            OnPropertyChanged(nameof(SpeichernText));
+        }
+
+        [RelayCommand]
+        private async Task Speichern()
+        {
+            ValidateAllProperties();
+            if (HasErrors)
+            {
+                return;
+            }
+
+            decimal preis = Eingabepruefung.PreisParsen(PreisText);
+            int ramSteckplaetze = Eingabepruefung.GanzzahlParsen(RamSteckplaetzeText);
+
+            try
+            {
+                var mb = new Mainboard(Hersteller.Trim(), Modell.Trim(), preis, Formfaktor, Sockel, RamTyp, ramSteckplaetze, bearbeiteterEintrag?.Id);
+                await MeldungZeigenAsync("Mainboard", $"Gespeichert:\nHersteller: {mb.Hersteller}\nModell: {mb.Modell}\nFormfaktor: {mb.Formfaktor}\nSockel: {mb.Sockel}\nRAM-Typ: {mb.RamTyp}\nRAM-Steckplätze: {mb.RamSteckplaetze}\nPreis: {mb.Preis:0.00} €");
+                Gespeichert?.Invoke(mb);
+                FelderZuruecksetzen();
+            }
+            catch (ArgumentException ex)
+            {
+                await MeldungZeigenAsync("Mainboard", ex.Message);
+            }
+        }
+
+        [RelayCommand]
+        private void Abbrechen()
+        {
+            FelderZuruecksetzen();
+        }
+
+        private void FelderZuruecksetzen()
+        {
+            Hersteller = "";
+            Modell = "";
+            PreisText = "";
+            RamSteckplaetzeText = "";
+            Formfaktor = Formfaktorliste[0];
+            Sockel = Sockelliste[0];
+            RamTyp = RamTypliste[0];
+            ClearErrors();
+            bearbeiteterEintrag = null;
+            OnPropertyChanged(nameof(SpeichernText));
+        }
+    }
+}
