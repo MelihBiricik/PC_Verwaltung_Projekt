@@ -18,7 +18,7 @@ Avalonia 11 desktop app (.NET 8, Material.Avalonia) to manage PC hardware, assem
 - **Encapsulation:** properties, no public fields; give a property a public setter only when the UI or another class must change it.
 - **One job per class:** models in `Classes/` hold data and their own validation, no UI code (`Dialogs`, controls); views handle input and messages.
 - **Small and clear:** short methods with German names that say what they do; extract repeated code into a helper instead of copying it; override `ToString()` in model classes.
-- **No inheritance on your own:** don't add base classes or interfaces (e.g. a shared `Komponente`) unless an issue asks for it; that decision is open in issue #6.
+- **No inheritance on your own:** don't add base classes or interfaces unless an issue asks for it. Decided exceptions: `Komponente` as the base of all parts (#6), and ViewModels in `PCVerwaltung/ViewModels/` inheriting `ObservableObject`/`ObservableValidator` from CommunityToolkit.Mvvm (#47, pattern set by #59).
 
 ## Build
 `.claude/scripts/build.sh` (or `build.sh run`) builds the solution and runs the xUnit tests in `PCVerwaltung.Tests/` (a failing test fails the gate), see `build-check` skill. .NET 8 SDK lives in `~/.dotnet`.
