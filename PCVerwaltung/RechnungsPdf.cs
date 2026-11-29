@@ -60,7 +60,10 @@ namespace PCVerwaltung
                 {
                     spalte.Item().Text(angaben).FontSize(9).FontColor(Colors.Grey.Darken1);
                 }
-                spalte.Item().Text($"Zahlbar innerhalb von {firma.ZahlungszielTage} Tagen.").FontSize(9).FontColor(Colors.Grey.Darken1);
+                if (_rechnung.Faellig.HasValue)
+                {
+                    spalte.Item().Text($"Zahlbar innerhalb von {firma.ZahlungszielTage} Tagen.").FontSize(9).FontColor(Colors.Grey.Darken1);
+                }
             });
         }
 
@@ -71,11 +74,24 @@ namespace PCVerwaltung
             spalte.Item().Text($"Rechnungsnummer: {_rechnung.Rechnungsnummer}");
             spalte.Item().Text($"Datum: {_rechnung.Datum:dd.MM.yyyy}");
             spalte.Item().PaddingVertical(8).Text(AdresseErmitteln());
+            if (_rechnung.Anzahl > 1)
+            {
+                spalte.Item().Text($"{_rechnung.Anzahl} × Konfiguration, Einzelpreis {_rechnung.PC.Gesamtpreis:0.00} €, Gesamt {_rechnung.Zwischensumme:0.00} €");
+            }
             spalte.Item().Element(PositionenTabelle);
+            if (_rechnung.RabattProzent > 0)
+            {
+                spalte.Item().Text($"Zwischensumme: {_rechnung.Zwischensumme:0.00} €");
+                spalte.Item().Text($"Rabatt {_rechnung.RabattProzent:0.##} %: -{_rechnung.Rabattbetrag:0.00} €");
+            }
             spalte.Item().Text($"Netto: {_rechnung.Nettosumme:0.00} €");
             spalte.Item().Text($"MwSt 19 %: {_rechnung.Mehrwertsteuer:0.00} €");
             spalte.Item().Text($"Brutto: {_rechnung.Bruttosumme:0.00} €").Bold();
             spalte.Item().Text($"Zahlungsart: {_rechnung.Finanzierung}");
+            if (_rechnung.Faellig.HasValue)
+            {
+                spalte.Item().Text($"Zahlbar bis {_rechnung.Faellig:dd.MM.yyyy}");
+            }
         }
 
         private string AdresseErmitteln()
