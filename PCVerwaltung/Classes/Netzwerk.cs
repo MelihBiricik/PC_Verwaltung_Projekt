@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
-using System.Net;
-using System.Net.Sockets;
+using System.Globalization;
 
 namespace PCVerwaltung.Classes
 {
@@ -37,20 +36,20 @@ namespace PCVerwaltung.Classes
                 throw new ArgumentException("Die Router-Adresse darf nicht leer sein.", nameof(routerAdresse));
             }
 
-            if (!IPAddress.TryParse(routerAdresse, out IPAddress? ipAddress))
+            string trimmedAdresse = routerAdresse.Trim();
+            string[] parts = trimmedAdresse.Split('.');
+            if (parts.Length != 4)
             {
-                throw new ArgumentException("Ungültige IP-Adresse.", nameof(routerAdresse));
+                throw new ArgumentException("Ungültige IP-Adresse: erwartet wird das Format a.b.c.d.", nameof(routerAdresse));
             }
 
-            if (ipAddress.AddressFamily != AddressFamily.InterNetwork)
+            byte a, b, c, d;
+            if (!byte.TryParse(parts[0], NumberStyles.None, CultureInfo.InvariantCulture, out a) ||
+                !byte.TryParse(parts[1], NumberStyles.None, CultureInfo.InvariantCulture, out b) ||
+                !byte.TryParse(parts[2], NumberStyles.None, CultureInfo.InvariantCulture, out c) ||
+                !byte.TryParse(parts[3], NumberStyles.None, CultureInfo.InvariantCulture, out d))
             {
-                throw new ArgumentException("Nur IPv4-Adressen werden unterstützt.", nameof(routerAdresse));
-            }
-
-            byte[] bytes = ipAddress.GetAddressBytes();
-            if (bytes.Length != 4)
-            {
-                throw new ArgumentException("Ungültige IPv4-Adresse: muss 4 Oktette haben.", nameof(routerAdresse));
+                throw new ArgumentException("Ungültige IP-Adresse: erwartet wird das Format a.b.c.d.", nameof(routerAdresse));
             }
 
             if (praefixLaenge < 8 || praefixLaenge > 30)
@@ -59,7 +58,7 @@ namespace PCVerwaltung.Classes
             }
 
             // Konvertierung IP->uint im Big-Endian-Format
-            _router = (uint)(bytes[0] << 24 | bytes[1] << 16 | bytes[2] << 8 | bytes[3]);
+            _router = (uint)(a << 24 | b << 16 | c << 8 | d);
 
             uint maske = uint.MaxValue << (32 - praefixLaenge);
             _netz = _router & maske;
@@ -70,7 +69,7 @@ namespace PCVerwaltung.Classes
                 throw new ArgumentException("Die Router-Adresse darf nicht Netz- oder Broadcast-Adresse sein.", nameof(routerAdresse));
             }
 
-            RouterAdresse = routerAdresse;
+            RouterAdresse = $"{a}.{b}.{c}.{d}";
             PraefixLaenge = praefixLaenge;
         }
 
@@ -79,7 +78,7 @@ namespace PCVerwaltung.Classes
         /// </summary>
         /// <param name="adresse">Die uint-Adresse im Big-Endian-Format.</param>
         /// <returns>Die IP-Adresse als String.</returns>
-        private static string UIntegerToString(uint adresse)
+        private static string AdresseAlsText(uint adresse)
         {
             return $"{(adresse >> 24) & 0xFF}.{(adresse >> 16) & 0xFF}.{(adresse >> 8) & 0xFF}.{adresse & 0xFF}";
         }
@@ -102,19 +101,13 @@ namespace PCVerwaltung.Classes
 
             for (int i = 0; i < anzahlPcs; i++)
             {
-                // Überspringe die Router-Adresse falls sie gleich ist (bei /31 oder /32 wäre das der Fall)
-                if (aktuelleAdresse == _router)
-                {
-                    aktuelleAdresse++;
-                }
-
                 // Prüfe ob Broadcast erreicht wurde
                 if (aktuelleAdresse >= _broadcast)
                 {
                     throw new ArgumentException("Nicht genug verfügbare Adressen im Subnetz. Die Broadcast-Adresse wurde erreicht.", nameof(anzahlPcs));
                 }
 
-                adressen.Add(UIntegerToString(aktuelleAdresse));
+                adressen.Add(AdresseAlsText(aktuelleAdresse));
                 aktuelleAdresse++;
             }
 
@@ -124,12 +117,12 @@ namespace PCVerwaltung.Classes
         /// <summary>
         /// Gibt die Netzwerkadresse zurück.
         /// </summary>
-        public string Netz => UIntegerToString(_netz);
+        public string Netz => AdresseAlsText(_netz);
 
         /// <summary>
         /// Gibt die Broadcast-Adresse zurück.
         /// </summary>
-        public string Broadcast => UIntegerToString(_broadcast);
+        public string Broadcast => AdresseAlsText(_broadcast);
 
         /// <summary>
         /// Gibt eine Zeichenfolge zurück, die die Netzwerkadresse und das Präfix darstellt.
