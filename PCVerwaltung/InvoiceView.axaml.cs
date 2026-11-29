@@ -2,6 +2,7 @@ using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using PCVerwaltung.Classes;
 
@@ -10,6 +11,7 @@ namespace PCVerwaltung
     public partial class InvoiceView : UserControl
     {
         private Rechnung? _aktuelleRechnung;
+        private bool _listeWirdAktualisiert;
 
         public InvoiceView()
         {
@@ -17,6 +19,7 @@ namespace PCVerwaltung
             DataContext = App.Data;
             CmbZahlungsart.ItemsSource = Enum.GetValues<Finanzierung>();
             CmbZahlungsart.SelectedItem = Finanzierung.Rechnung;
+            ListeAktualisieren(null);
         }
 
         private async void BeimErstellenKlick(object? sender, RoutedEventArgs e)
@@ -39,7 +42,66 @@ namespace PCVerwaltung
                 DateTime? faellig = zahlungsart == Finanzierung.Bar ? null : DateTime.Today.AddDays(App.Firma.ZahlungszielTage);
                 var rechnung = new Rechnung(kunde, pc, zahlungsart, anzahl, rabattProzent, faellig);
                 App.Rechnungen.Add(rechnung);
+                ListeAktualisieren(rechnung);
                 RechnungAnzeigen(rechnung);
+            }
+            catch (ArgumentException ex)
+            {
+                await Dialogs.ShowMessage(this, "Fehler", ex.Message);
+            }
+        }
+
+        private void ListeAktualisieren(Rechnung? auswahl)
+        {
+            _listeWirdAktualisiert = true;
+            LstRechnungen.ItemsSource = App.Rechnungen
+                .OrderByDescending(r => r.Datum)
+                .ThenByDescending(r => r.Rechnungsnummer)
+                .ToList();
+            LstRechnungen.SelectedItem = auswahl;
+            _listeWirdAktualisiert = false;
+        }
+
+        private void BeiRechnungAusgewaehlt(object? sender, SelectionChangedEventArgs e)
+        {
+            if (_listeWirdAktualisiert) return;
+            if (LstRechnungen.SelectedItem is Rechnung rechnung)
+            {
+                RechnungAnzeigen(rechnung);
+            }
+        }
+
+        private void StornoHinweisAnzeigen(Rechnung r)
+        {
+            string text = "";
+            var storno = Rechnung.StornoSuchen(r, App.Rechnungen);
+            if (r.IstStorno)
+            {
+                text = $"Storno zu {r.StornoVon}";
+            }
+            else if (storno != null)
+            {
+                text = $"storniert durch {storno.Rechnungsnummer}";
+            }
+            TxtStornoHinweis.Text = text;
+            TxtStornoHinweis.IsVisible = text.Length > 0;
+            BtnStornieren.IsEnabled = Rechnung.KannStorniertWerden(r, App.Rechnungen);
+        }
+
+        private async void BeimStornierenKlick(object? sender, RoutedEventArgs e)
+        {
+            if (_aktuelleRechnung is null || !Rechnung.KannStorniertWerden(_aktuelleRechnung, App.Rechnungen)) return;
+
+            bool ja = await Dialogs.Bestaetigen(this, "Stornieren",
+                $"Rechnung {_aktuelleRechnung.Rechnungsnummer} wirklich stornieren? Es wird eine Stornorechnung erstellt.");
+            if (!ja) return;
+
+            try
+            {
+                var storno = Rechnung.StornoErstellen(_aktuelleRechnung);
+                App.Rechnungen.Add(storno);
+                ListeAktualisieren(storno);
+                RechnungAnzeigen(storno);
             }
             catch (ArgumentException ex)
             {
@@ -55,6 +117,7 @@ namespace PCVerwaltung
             RechnungsBereich.IsVisible = true;
             TxtNummer.Text = $"Rechnungsnummer: {r.Rechnungsnummer}";
             TxtDatum.Text = $"Datum: {r.Datum:dd.MM.yyyy}";
+            StornoHinweisAnzeigen(r);
 
             var k = r.Kunde;
             var adresszeilen = new[] { $"{k.Vorname} {k.Nachname}".Trim(), k.Strasse, $"{k.Plz} {k.Ort}".Trim() };
@@ -63,7 +126,7 @@ namespace PCVerwaltung
             DgPositionen.ItemsSource = r.Positionen;
             TxtZwischensumme.Text = $"Zwischensumme ({r.Anzahl} ×): {r.Zwischensumme:0.00} €";
             TxtRabatt.IsVisible = r.RabattProzent > 0;
-            TxtRabatt.Text = $"Rabatt {r.RabattProzent:0.##} %: -{r.Rabattbetrag:0.00} €";
+            TxtRabatt.Text = $"Rabatt {r.RabattProzent:0.##} %: {-r.Rabattbetrag:0.00} €";
             TxtFaellig.IsVisible = r.Faellig.HasValue;
             TxtFaellig.Text = r.Faellig.HasValue ? $"Zahlbar bis {r.Faellig:dd.MM.yyyy}" : "";
             TxtNetto.Text = $"Netto: {r.Nettosumme:0.00} €";

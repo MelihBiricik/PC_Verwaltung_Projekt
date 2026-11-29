@@ -16,11 +16,14 @@
                 <NumericUpDown x:Name="NudRabatt" Minimum="0" Maximum="100" Value="0" Increment="1" FormatString="0.##" Width="120"/>
                 <Button Content="Rechnung erstellen" Click="BeimErstellenKlick"/>
                 <Button x:Name="BtnPdf" Content="Als PDF speichern" Click="BeimPdfSpeichernKlick" IsEnabled="False"/>
+                <Button x:Name="BtnStornieren" Content="Stornieren" Click="BeimStornierenKlick" IsEnabled="False"/>
             </StackPanel>
+            <ListBox x:Name="LstRechnungen" Height="150" SelectionChanged="BeiRechnungAusgewaehlt"/>
             <Border x:Name="RechnungsBereich" IsVisible="False" Padding="12">
                 <StackPanel Spacing="4">
                     <TextBlock x:Name="TxtNummer"/>
                     <TextBlock x:Name="TxtDatum"/>
+                    <TextBlock x:Name="TxtStornoHinweis" FontWeight="Bold"/>
                     <TextBlock x:Name="TxtKunde"/>
                     <DataGrid x:Name="DgPositionen" AutoGenerateColumns="False" IsReadOnly="True" Height="260">
                         <DataGrid.Columns>

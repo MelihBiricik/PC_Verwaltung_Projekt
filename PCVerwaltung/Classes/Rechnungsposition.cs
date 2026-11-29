@@ -5,14 +5,14 @@ namespace PCVerwaltung.Classes
         public string Bezeichnung { get; }
         public decimal Preis { get; }
 
-        public Rechnungsposition(string bezeichnung, decimal preis)
+        public Rechnungsposition(string bezeichnung, decimal preis, bool erlaubeNegativ = false)
         {
             if (string.IsNullOrWhiteSpace(bezeichnung))
             {
                 throw new ArgumentException("Bezeichnung ist Pflicht.");
             }
 
-            if (preis < 0)
+            if (!erlaubeNegativ && preis < 0)
             {
                 throw new ArgumentException("Preis darf nicht negativ sein.");
             }
