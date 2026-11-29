@@ -18,18 +18,18 @@
                 <MenuItem Header="Liste anzeigen" Command="{Binding OeffnenCommand}" CommandParameter="{x:Static vm:Ansicht.AlleListen}"/>
             </MenuItem>
             <MenuItem Header="PC-System">
-                <MenuItem Header="Zusammenstellen" Command="{Binding OeffnenCommand}" CommandParameter="{x:Static vm:Ansicht.PcZusammenstellen}"/>
-                <MenuItem Header="Rechnung erstellen" Command="{Binding OeffnenCommand}" CommandParameter="{x:Static vm:Ansicht.Rechnung}"/>
+                <MenuItem Header="_Zusammenstellen" Command="{Binding OeffnenCommand}" CommandParameter="{x:Static vm:Ansicht.PcZusammenstellen}"/>
+                <MenuItem Header="_Rechnung erstellen" Command="{Binding OeffnenCommand}" CommandParameter="{x:Static vm:Ansicht.Rechnung}"/>
             </MenuItem>
             <MenuItem Header="Auswertung">
-                <MenuItem Header="Umsatz" Command="{Binding OeffnenCommand}" CommandParameter="{x:Static vm:Ansicht.Umsatz}"/>
+                <MenuItem Header="_Umsatz" Command="{Binding OeffnenCommand}" CommandParameter="{x:Static vm:Ansicht.Umsatz}"/>
             </MenuItem>
             <MenuItem Header="Kunden">
-                <MenuItem Header="Kunden Einpflegen" Command="{Binding OeffnenCommand}" CommandParameter="{x:Static vm:Ansicht.KundeEinpflegen}"/>
-                <MenuItem Header="Bearbeiten" Command="{Binding KundeBearbeitenCommand}"/>
+                <MenuItem Header="_Einpflegen" Command="{Binding OeffnenCommand}" CommandParameter="{x:Static vm:Ansicht.KundeEinpflegen}"/>
+                <MenuItem Header="_Bearbeiten" Command="{Binding KundeBearbeitenCommand}"/>
             </MenuItem>
             <MenuItem Header="Einstellungen">
-                <MenuItem Header="Firmendaten" Command="{Binding OeffnenCommand}" CommandParameter="{x:Static vm:Ansicht.Firmendaten}"/>
+                <MenuItem Header="_Firmendaten" Command="{Binding OeffnenCommand}" CommandParameter="{x:Static vm:Ansicht.Firmendaten}"/>
             </MenuItem>
         </Menu>
 

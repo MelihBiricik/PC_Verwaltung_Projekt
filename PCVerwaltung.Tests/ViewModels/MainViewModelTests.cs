@@ -28,7 +28,7 @@ namespace PCVerwaltung.Tests.ViewModels
         }
 
         [Fact]
-        public void OeffnenCommandSetztAktuelleAnsichtUndLöstPropertyChangedAus()
+        public void OeffnenCommandSetztAktuelleAnsichtUndLoestPropertyChangedAus()
         {
             // Arrange
             string? propertyName = null;
@@ -56,7 +56,7 @@ namespace PCVerwaltung.Tests.ViewModels
         }
 
         [Fact]
-        public void AlleListenOeffnenNachCpuGibtAlleListenZurück()
+        public void AlleListenOeffnenNachCpuGibtAlleListenZurueck()
         {
             // Arrange
             _sut.OeffnenCommand.Execute(Ansicht.Cpu);
@@ -69,7 +69,7 @@ namespace PCVerwaltung.Tests.ViewModels
         }
 
         [Fact]
-        public async Task KundeBearbeitenCommandLöstMeldungAnzeigenAus()
+        public async Task KundeBearbeitenCommandLoestMeldungAnzeigenAus()
         {
             // Arrange
             (string? title, string? message) = (null, null);
