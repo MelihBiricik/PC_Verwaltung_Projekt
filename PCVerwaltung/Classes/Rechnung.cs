@@ -55,6 +55,16 @@ namespace PCVerwaltung.Classes
         public decimal RabattProzent { get; }
 
         /// <summary>
+        /// Der Jahreszins in Prozent, 0 bei Barkauf.
+        /// </summary>
+        public decimal Jahreszins { get; }
+
+        /// <summary>
+        /// Die Laufzeit in Monaten, 0 bei Barkauf.
+        /// </summary>
+        public int LaufzeitMonate { get; }
+
+        /// <summary>
         /// Das Fälligkeitsdatum (null bei Barzahlung).
         /// </summary>
         public DateTime? Faellig { get; }
@@ -83,16 +93,21 @@ namespace PCVerwaltung.Classes
         /// <param name="anzahl">Die Anzahl der PCs (mindestens 1).</param>
         /// <param name="rabattProzent">Der Rabatt in Prozent (0 bis 100).</param>
         /// <param name="faellig">Das Fälligkeitsdatum oder null.</param>
-        public Rechnung(Kunde kunde, PC pc, Finanzierung finanzierung, int anzahl = 1, decimal rabattProzent = 0, DateTime? faellig = null)
+        /// <param name="jahreszins">Der Jahreszins in Prozent (nur bei Finanzierung).</param>
+        /// <param name="laufzeitMonate">Die Laufzeit in Monaten (nur bei Finanzierung).</param>
+        public Rechnung(Kunde kunde, PC pc, Finanzierung finanzierung, int anzahl = 1, decimal rabattProzent = 0, DateTime? faellig = null, decimal jahreszins = 0, int laufzeitMonate = 0)
         {
             PflichtfelderPruefen(kunde, pc);
             AnzahlUndRabattPruefen(anzahl, rabattProzent);
+            KonditionenPruefen(kunde, finanzierung, jahreszins, laufzeitMonate);
             Anzahl = anzahl;
-            RabattProzent = rabattProzent;
+            RabattProzent = finanzierung == Finanzierung.Finanzierung ? 0 : rabattProzent;
             Faellig = faellig;
             Kunde = kunde;
             PC = pc;
             Finanzierung = finanzierung;
+            Jahreszins = finanzierung == Finanzierung.Finanzierung ? jahreszins : 0;
+            LaufzeitMonate = finanzierung == Finanzierung.Finanzierung ? laufzeitMonate : 0;
 
             Datum = DateTime.Today;
             int laufendeNummer = Interlocked.Increment(ref _zaehler);
@@ -113,17 +128,22 @@ namespace PCVerwaltung.Classes
         /// <param name="rabattProzent">Der Rabatt in Prozent (0 bis 100).</param>
         /// <param name="faellig">Das Fälligkeitsdatum oder null.</param>
         /// <param name="stornoVon">Die Nummer der stornierten Rechnung oder null.</param>
-        public Rechnung(Kunde kunde, PC pc, Finanzierung finanzierung, string rechnungsnummer, DateTime datum, int anzahl = 1, decimal rabattProzent = 0, DateTime? faellig = null, string? stornoVon = null)
+        /// <param name="jahreszins">Der Jahreszins in Prozent (nur bei Finanzierung).</param>
+        /// <param name="laufzeitMonate">Die Laufzeit in Monaten (nur bei Finanzierung).</param>
+        public Rechnung(Kunde kunde, PC pc, Finanzierung finanzierung, string rechnungsnummer, DateTime datum, int anzahl = 1, decimal rabattProzent = 0, DateTime? faellig = null, string? stornoVon = null, decimal jahreszins = 0, int laufzeitMonate = 0)
         {
             PflichtfelderPruefen(kunde, pc);
             AnzahlUndRabattPruefen(anzahl, rabattProzent);
+            KonditionenPruefen(kunde, finanzierung, jahreszins, laufzeitMonate);
             Anzahl = anzahl;
-            RabattProzent = rabattProzent;
+            RabattProzent = finanzierung == Finanzierung.Finanzierung ? 0 : rabattProzent;
             Faellig = faellig;
             NummerPruefen(rechnungsnummer);
             Kunde = kunde;
             PC = pc;
             Finanzierung = finanzierung;
+            Jahreszins = finanzierung == Finanzierung.Finanzierung ? jahreszins : 0;
+            LaufzeitMonate = finanzierung == Finanzierung.Finanzierung ? laufzeitMonate : 0;
             Rechnungsnummer = rechnungsnummer;
             Datum = datum;
             StornoVon = string.IsNullOrWhiteSpace(stornoVon) ? null : stornoVon;
@@ -151,7 +171,7 @@ namespace PCVerwaltung.Classes
             int laufendeNummer = Interlocked.Increment(ref _zaehler);
             string nummer = $"RE-{heute.Year}-{laufendeNummer:D4}";
             return new Rechnung(original.Kunde, original.PC, original.Finanzierung, nummer, heute,
-                original.Anzahl, original.RabattProzent, null, original.Rechnungsnummer);
+                original.Anzahl, original.RabattProzent, null, original.Rechnungsnummer, original.Jahreszins, original.LaufzeitMonate);
         }
 
         /// <summary>
@@ -201,6 +221,82 @@ namespace PCVerwaltung.Classes
             {
                 throw new ArgumentException("Rabatt muss zwischen 0 und 100 Prozent liegen.");
             }
+        }
+
+        /// <summary>
+        /// Prüft die Bedingungen für die Finanzierung.
+        /// </summary>
+        private static void KonditionenPruefen(Kunde kunde, Finanzierung finanzierung, decimal jahreszins, int laufzeitMonate)
+        {
+            // Wenn Barkauf, keine Prüfung nötig
+            if (finanzierung == Finanzierung.Barkauf)
+            {
+                return;
+            }
+
+            // Prüfung für Ranking
+            if (kunde.Ranking == Ranking.LOW)
+            {
+                throw new ArgumentException("Kunden mit Ranking LOW dürfen nur bar zahlen.");
+            }
+
+            // Prüfung für Laufzeit
+            if (laufzeitMonate < 1 || laufzeitMonate > 120)
+            {
+                throw new ArgumentException("Laufzeit muss zwischen 1 und 120 Monaten liegen.");
+            }
+
+            // Prüfung für Jahreszins
+            if (jahreszins < 0 || jahreszins > 100)
+            {
+                throw new ArgumentException("Jahreszins muss zwischen 0 und 100 Prozent liegen.");
+            }
+        }
+
+        /// <summary>
+        /// Erstellt eine neue Rechnung.
+        /// </summary>
+        /// <param name="kunde">Der Kunde.</param>
+        /// <param name="pc">Der PC.</param>
+        /// <param name="finanzierung">Die Finanzierungsart.</param>
+        /// <param name="firma">Die Firma.</param>
+        /// <param name="anzahl">Die Anzahl der Geräte.</param>
+        /// <param name="laufzeitMonate">Die Laufzeit in Monaten (optional).</param>
+        /// <param name="faellig">Das Fälligkeitsdatum (optional).</param>
+        /// <returns>Eine neue Rechnung.</returns>
+        /// <exception cref="ArgumentException">Wird geworfen, wenn Firma oder Kunde null sind oder ungültige Werte übergeben werden.</exception>
+        public static Rechnung Neu(Kunde kunde, PC pc, Finanzierung finanzierung, Firma firma, int anzahl = 1, int? laufzeitMonate = null, DateTime? faellig = null)
+        {
+            if (firma == null)
+            {
+                throw new ArgumentException("Firma ist Pflicht.");
+            }
+
+            if (kunde == null)
+            {
+                throw new ArgumentException("Kunde ist Pflicht.");
+            }
+
+            decimal rabatt;
+            decimal jahreszins;
+            int laufzeit;
+
+            if (finanzierung == Finanzierung.Barkauf)
+            {
+                rabatt = firma.RabattFuer(kunde.Ranking);
+                jahreszins = 0;
+                laufzeit = 0;
+            }
+            else
+            {
+                rabatt = 0;
+                jahreszins = firma.Jahreszins;
+                laufzeit = laufzeitMonate ?? firma.LaufzeitMonate;
+            }
+
+            KonditionenPruefen(kunde, finanzierung, jahreszins, laufzeit);
+
+            return new Rechnung(kunde, pc, finanzierung, anzahl, rabatt, faellig, jahreszins, laufzeit);
         }
 
         private static void NummerPruefen(string rechnungsnummer)
@@ -257,6 +353,26 @@ namespace PCVerwaltung.Classes
         /// Gibt die Bruttosumme zurück.
         /// </summary>
         public decimal Bruttosumme => Zwischensumme - Rabattbetrag;
+
+        /// <summary>
+        /// Gibt an, ob die Rechnung per Finanzierung (Raten) bezahlt wird.
+        /// </summary>
+        public bool IstFinanzierung => Finanzierung == PCVerwaltung.Classes.Finanzierung.Finanzierung;
+
+        /// <summary>
+        /// Gibt die monatliche Rate zurück (0 bei Barkauf).
+        /// </summary>
+        public decimal MonatlicheRate => IstFinanzierung ? Ratenrechner.MonatlicheRate(Bruttosumme, Jahreszins, LaufzeitMonate) : 0m;
+
+        /// <summary>
+        /// Gibt den Endpreis inklusive Zinsen zurück (bei Barkauf die Bruttosumme).
+        /// </summary>
+        public decimal Endpreis => IstFinanzierung ? Ratenrechner.Endpreis(Bruttosumme, Jahreszins, LaufzeitMonate) : Bruttosumme;
+
+        /// <summary>
+        /// Gibt den Zinsanteil des Endpreises zurück.
+        /// </summary>
+        public decimal Zinsanteil => Endpreis - Bruttosumme;
 
         /// <summary>
         /// Berechnet die Mehrwertsteuer.

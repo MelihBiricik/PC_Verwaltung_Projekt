@@ -140,7 +140,7 @@ public class DatensatzTests
     {
         var kunde = NeuerKunde();
         var pc = NeuerPc();
-        var rechnung = new Rechnung(kunde, pc, Finanzierung.Bar, "RE-2026-0001", new DateTime(2026, 5, 17));
+        var rechnung = new Rechnung(kunde, pc, Finanzierung.Barkauf, "RE-2026-0001", new DateTime(2026, 5, 17));
         var datensatz = RechnungDatensatz.AusModell(rechnung);
         var zurueck = Rundlauf(datensatz);
         Assert.Equal(datensatz, zurueck);
@@ -148,7 +148,7 @@ public class DatensatzTests
         Assert.Equal(new DateTime(2026, 5, 17), zurueck.Datum);
         Assert.Equal(kunde.Id, zurueck.KundeId);
         Assert.Equal(pc.Id, zurueck.PcId);
-        Assert.Equal(Finanzierung.Bar, zurueck.Finanzierung);
+        Assert.Equal(Finanzierung.Barkauf, zurueck.Finanzierung);
     }
 
     [Fact]

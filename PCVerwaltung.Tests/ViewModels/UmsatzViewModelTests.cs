@@ -35,7 +35,7 @@ namespace PCVerwaltung.Tests.ViewModels
         {
             var pc = CreateTestPC();
             var kunde = new Kunde("Muster", "12345", "Berlin");
-            var rechnung = new Rechnung(kunde, pc, Finanzierung.Rechnung, 2, 10m);
+            var rechnung = new Rechnung(kunde, pc, Finanzierung.Barkauf, 2, 10m);
             var collection = new ObservableCollection<Rechnung> { rechnung };
             var viewModel = new UmsatzViewModel(collection);
 
@@ -49,12 +49,12 @@ namespace PCVerwaltung.Tests.ViewModels
         {
             var pc = CreateTestPC();
             var kunde = new Kunde("Muster", "12345", "Berlin");
-            var rechnung = new Rechnung(kunde, pc, Finanzierung.Rechnung, 2, 10m);
+            var rechnung = new Rechnung(kunde, pc, Finanzierung.Barkauf, 2, 10m);
             var collection = new ObservableCollection<Rechnung> { rechnung };
             var viewModel = new UmsatzViewModel(collection);
 
             viewModel.Verbinden();
-            var newRechnung = new Rechnung(kunde, pc, Finanzierung.Rechnung, 3, 15m);
+            var newRechnung = new Rechnung(kunde, pc, Finanzierung.Barkauf, 3, 15m);
             collection.Add(newRechnung);
 
             Assert.True(viewModel.HatDaten);
@@ -67,15 +67,15 @@ namespace PCVerwaltung.Tests.ViewModels
         {
             var pc = CreateTestPC();
             var kunde = new Kunde("Muster", "12345", "Berlin");
-            var rechnung = new Rechnung(kunde, pc, Finanzierung.Rechnung, 2, 10m);
+            var rechnung = new Rechnung(kunde, pc, Finanzierung.Barkauf, 2, 10m);
             var collection = new ObservableCollection<Rechnung> { rechnung };
             var viewModel = new UmsatzViewModel(collection);
 
             viewModel.Verbinden();
-            var newRechnung = new Rechnung(kunde, pc, Finanzierung.Rechnung, 3, 15m);
+            var newRechnung = new Rechnung(kunde, pc, Finanzierung.Barkauf, 3, 15m);
             collection.Add(newRechnung);
             viewModel.Trennen();
-            var anotherRechnung = new Rechnung(kunde, pc, Finanzierung.Rechnung, 4, 20m);
+            var anotherRechnung = new Rechnung(kunde, pc, Finanzierung.Barkauf, 4, 20m);
             collection.Add(anotherRechnung);
 
             Assert.StartsWith("Gesamt: 2 Rechnung(en)", viewModel.GesamtText);

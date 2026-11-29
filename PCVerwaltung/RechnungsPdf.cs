@@ -60,7 +60,7 @@ namespace PCVerwaltung
                 {
                     spalte.Item().Text(angaben).FontSize(9).FontColor(Colors.Grey.Darken1);
                 }
-                if (_rechnung.Finanzierung != Finanzierung.Bar && !_rechnung.IstStorno)
+                if (_rechnung.Finanzierung != Finanzierung.Barkauf && !_rechnung.IstStorno)
                 {
                     spalte.Item().Text($"Zahlbar innerhalb von {firma.ZahlungszielTage} Tagen.").FontSize(9).FontColor(Colors.Grey.Darken1);
                 }
@@ -92,6 +92,10 @@ namespace PCVerwaltung
             spalte.Item().Text($"MwSt 19 %: {_rechnung.Mehrwertsteuer:0.00} €");
             spalte.Item().Text($"Brutto: {_rechnung.Bruttosumme:0.00} €").Bold();
             spalte.Item().Text($"Zahlungsart: {_rechnung.Finanzierung}");
+            if (_rechnung.IstFinanzierung)
+            {
+                spalte.Item().Text($"{_rechnung.LaufzeitMonate} Monatsraten à {_rechnung.MonatlicheRate:0.00} € bei {_rechnung.Jahreszins:0.##} % Jahreszins, Endpreis {_rechnung.Endpreis:0.00} €");
+            }
             if (_rechnung.Faellig.HasValue)
             {
                 spalte.Item().Text($"Zahlbar bis {_rechnung.Faellig:dd.MM.yyyy}");

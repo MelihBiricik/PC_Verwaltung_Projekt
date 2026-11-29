@@ -34,13 +34,15 @@ public static partial class Datenspeicher
 
     private static Rechnung RechnungAusDatensatz(RechnungDatensatz d)
     {
+        // Altdaten ohne gespeicherte Laufzeit: Vorgabe der Firma
+        int laufzeit = d.LaufzeitMonate > 0 ? d.LaufzeitMonate : App.Firma.LaufzeitMonate;
         var kunde = App.Kunden.FirstOrDefault(k => k.Id == d.KundeId);
         var pc = App.PCs.FirstOrDefault(p => p.Id == d.PcId);
         if (kunde == null || pc == null)
         {
             throw new ArgumentException("Kunde oder PC nicht gefunden.");
         }
-        return new Rechnung(kunde, pc, d.Finanzierung, d.Rechnungsnummer, d.Datum, d.Anzahl < 1 ? 1 : d.Anzahl, d.RabattProzent, d.Faellig, d.StornoVon);
+        return new Rechnung(kunde, pc, d.Finanzierung, d.Rechnungsnummer, d.Datum, d.Anzahl < 1 ? 1 : d.Anzahl, d.RabattProzent, d.Faellig, d.StornoVon, d.Jahreszins, laufzeit);
     }
 
     private static void RechnungszaehlerFortsetzen()

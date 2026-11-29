@@ -17,7 +17,7 @@ public class StornoTests
         var ssd = new SSD("Samsung", "980", 70m, 1000, SsdSchnittstelle.NVMe);
         var netzteil = new Netzteil("be quiet!", "Pure Power", 90m, 650, Effizienz.Gold);
         var pc = new PC(gehaeuse, cpu, mainboard, ram, ssd, netzteil, 50m);
-        return new Rechnung(new Kunde("Muster", "12345", "Berlin"), pc, Finanzierung.Rechnung, 2, 10m);
+        return new Rechnung(new Kunde("Muster", "12345", "Berlin"), pc, Finanzierung.Barkauf, 2, 10m);
     }
 
     [Fact]

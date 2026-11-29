@@ -61,9 +61,9 @@ namespace PCVerwaltung.Persistenz
         public static PcDatensatz AusModell(PC p) => new(p.Id, p.Case.Id, p.Cpu.Id, p.Mainboard.Id, p.Ram.Id, p.Ssd.Id, p.Netzteil.Id, p.Montagepauschale);
     }
 
-    public sealed record RechnungDatensatz(string Rechnungsnummer, DateTime Datum, Guid KundeId, Guid PcId, Finanzierung Finanzierung, int Anzahl = 1, decimal RabattProzent = 0, DateTime? Faellig = null, string? StornoVon = null)
+    public sealed record RechnungDatensatz(string Rechnungsnummer, DateTime Datum, Guid KundeId, Guid PcId, [property: System.Text.Json.Serialization.JsonConverter(typeof(FinanzierungJsonConverter))] Finanzierung Finanzierung, int Anzahl = 1, decimal RabattProzent = 0, DateTime? Faellig = null, string? StornoVon = null, decimal Jahreszins = 0, int LaufzeitMonate = 0)
     {
-        public static RechnungDatensatz AusModell(Rechnung r) => new(r.Rechnungsnummer, r.Datum, r.Kunde.Id, r.PC.Id, r.Finanzierung, r.Anzahl, r.RabattProzent, r.Faellig, r.StornoVon);
+        public static RechnungDatensatz AusModell(Rechnung r) => new(r.Rechnungsnummer, r.Datum, r.Kunde.Id, r.PC.Id, r.Finanzierung, r.Anzahl, r.RabattProzent, r.Faellig, r.StornoVon, r.Jahreszins, r.LaufzeitMonate);
     }
 
     internal static class IdHilfe
