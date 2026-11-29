@@ -159,9 +159,9 @@ namespace PCVerwaltung.ViewModels
         public string NettoText => AusgewaehlteRechnung != null ? $"Netto: {AusgewaehlteRechnung.Nettosumme:0.00} €" : "";
         public string MwstText => AusgewaehlteRechnung != null ? $"MwSt 19 %: {AusgewaehlteRechnung.Mehrwertsteuer:0.00} €" : "";
         public string BruttoText => AusgewaehlteRechnung != null ? $"Brutto: {AusgewaehlteRechnung.Bruttosumme:0.00} €" : "";
-        public string ZahlungsartText => AusgewaehlteRechnung != null ? Rechnungsart(AusgewaehlteRechnung) : "";
+        public string ZahlungsartText => AusgewaehlteRechnung != null ? ZahlungsartBeschreiben(AusgewaehlteRechnung) : "";
 
-        private static string Rechnungsart(Rechnung r)
+        private static string ZahlungsartBeschreiben(Rechnung r)
         {
             if (!r.IstFinanzierung)
             {
@@ -187,7 +187,7 @@ namespace PCVerwaltung.ViewModels
                     ? null 
                     : DateTime.Today.AddDays(_zahlungszielTage());
 
-                int? laufzeit = LaufzeitMonate.HasValue ? (int?)(int)LaufzeitMonate.Value : null;
+                int? laufzeit = LaufzeitMonate.HasValue ? (int)LaufzeitMonate.Value : null;
                 var r = Rechnung.Neu(AusgewaehlterKunde, AusgewaehlterPc, AusgewaehlteZahlungsart, _firma(), anzahl, laufzeit, faellig);
 
                 _quelle.Add(r);

@@ -14,9 +14,14 @@ namespace PCVerwaltung.Classes
         /// <param name="jahreszinsProzent">Jahreszinssatz in Prozent als Decimal</param>
         /// <param name="laufzeitMonate">Laufzeit in Monaten als Integer</param>
         /// <returns>Berechnete monatliche Rate gerundet auf zwei Dezimalstellen</returns>
-        /// <exception cref="ArgumentException">Wird geworfen, wenn Laufzeit kleiner 1 ist oder Zins negativ ist.</exception>
+        /// <exception cref="ArgumentException">Wird geworfen, wenn Laufzeit kleiner 1 ist, Zins negativ ist oder Betrag nicht groesser als 0 ist.</exception>
         public static decimal MonatlicheRate(decimal betrag, decimal jahreszinsProzent, int laufzeitMonate)
         {
+            if (betrag <= 0)
+            {
+                throw new ArgumentException("Der Betrag muss groesser als 0 sein.", nameof(betrag));
+            }
+
             if (laufzeitMonate < 1)
             {
                 throw new ArgumentException("Die Laufzeit muss mindestens 1 Monat betragen.", nameof(laufzeitMonate));
@@ -27,20 +32,20 @@ namespace PCVerwaltung.Classes
                 throw new ArgumentException("Der Jahreszinssatz darf nicht negativ sein.", nameof(jahreszinsProzent));
             }
 
-            decimal i = jahreszinsProzent / 100m / 12m;
+            decimal monatszins = jahreszinsProzent / 100m / 12m;
 
-            if (i == 0)
+            if (monatszins == 0)
             {
                 return Math.Round(betrag / laufzeitMonate, 2);
             }
-            else
-            {
-                        double powerBase = (double)(1 + i);
-                double powerTermDouble = Math.Pow(powerBase, -(double)laufzeitMonate);
-                decimal powerTerm = (decimal)powerTermDouble;
 
-                return Math.Round(betrag * i / (1 - powerTerm), 2);
+            decimal faktor = 1m;
+            for (int monat = 0; monat < laufzeitMonate; monat++)
+            {
+                faktor *= (1 + monatszins);
             }
+
+            return Math.Round(betrag * monatszins * faktor / (faktor - 1), 2);
         }
 
         /// <summary>

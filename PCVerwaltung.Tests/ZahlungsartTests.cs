@@ -169,7 +169,7 @@ public class ZahlungsartTests
     {
         var json = Json("\"Ratenzahlung\"");
         var datensatz = JsonSerializer.Deserialize<RechnungDatensatz>(json);
-        Assert.Equal(Finanzierung.Finanzierung, datensatz.Finanzierung);
+        Assert.Equal(Finanzierung.Finanzierung, datensatz!.Finanzierung);
     }
 
     [Fact]
@@ -177,7 +177,7 @@ public class ZahlungsartTests
     {
         var json = Json("\"Rechnung\"");
         var datensatz = JsonSerializer.Deserialize<RechnungDatensatz>(json);
-        Assert.Equal(Finanzierung.Barkauf, datensatz.Finanzierung);
+        Assert.Equal(Finanzierung.Barkauf, datensatz!.Finanzierung);
     }
 
     [Fact]
@@ -185,7 +185,7 @@ public class ZahlungsartTests
     {
         var json = Json("\"Bar\"");
         var datensatz = JsonSerializer.Deserialize<RechnungDatensatz>(json);
-        Assert.Equal(Finanzierung.Barkauf, datensatz.Finanzierung);
+        Assert.Equal(Finanzierung.Barkauf, datensatz!.Finanzierung);
     }
 
     [Fact]
@@ -193,6 +193,38 @@ public class ZahlungsartTests
     {
         var json = Json("3");
         var datensatz = JsonSerializer.Deserialize<RechnungDatensatz>(json);
-        Assert.Equal(Finanzierung.Finanzierung, datensatz.Finanzierung);
+        Assert.Equal(Finanzierung.Finanzierung, datensatz!.Finanzierung);
+    }
+
+    [Fact]
+    public void Altrechnung_Finanzierung_BehaeltGespeicherterRabatt()
+    {
+        var rechnung = new Rechnung(NeuerKunde(Ranking.STANDARD), NeuerPc(), Finanzierung.Finanzierung,
+            "RE-2020-0001", new DateTime(2020, 1, 1), 1, 7m, null, null, 5m, 24);
+
+        Assert.Equal(7m, rechnung.RabattProzent);
+    }
+
+    [Fact]
+    public void Altrechnung_Finanzierung_FuerLowKundeLaedt()
+    {
+        var rechnung = new Rechnung(NeuerKunde(Ranking.LOW), NeuerPc(), Finanzierung.Finanzierung,
+            "RE-2020-0002", new DateTime(2020, 1, 1), 1, 0m, null, null, 5m, 24);
+
+        Assert.True(rechnung.IstFinanzierung);
+    }
+
+    [Fact]
+    public void Storno_FinanzierteRechnung_FuerNunLowKundeFunktioniert()
+    {
+        // Kunde ist inzwischen LOW, die Rechnung wurde frueher als Finanzierung erstellt
+        var original = new Rechnung(NeuerKunde(Ranking.LOW), NeuerPc(), Finanzierung.Finanzierung,
+            "RE-2020-0003", new DateTime(2020, 1, 1), 1, 0m, null, null, 5m, 24);
+
+        var storno = Rechnung.StornoErstellen(original);
+
+        Assert.True(storno.IstStorno);
+        Assert.Equal(original.Jahreszins, storno.Jahreszins);
+        Assert.Equal(-original.MonatlicheRate, storno.MonatlicheRate);
     }
 }

@@ -99,9 +99,10 @@ namespace PCVerwaltung.Classes
         {
             PflichtfelderPruefen(kunde, pc);
             AnzahlUndRabattPruefen(anzahl, rabattProzent);
-            KonditionenPruefen(kunde, finanzierung, jahreszins, laufzeitMonate);
+            RankingPruefen(kunde, finanzierung);
+            KonditionenPruefen(finanzierung, jahreszins, laufzeitMonate);
             Anzahl = anzahl;
-            RabattProzent = finanzierung == Finanzierung.Finanzierung ? 0 : rabattProzent;
+            RabattProzent = rabattProzent;
             Faellig = faellig;
             Kunde = kunde;
             PC = pc;
@@ -134,9 +135,9 @@ namespace PCVerwaltung.Classes
         {
             PflichtfelderPruefen(kunde, pc);
             AnzahlUndRabattPruefen(anzahl, rabattProzent);
-            KonditionenPruefen(kunde, finanzierung, jahreszins, laufzeitMonate);
+            KonditionenPruefen(finanzierung, jahreszins, laufzeitMonate);
             Anzahl = anzahl;
-            RabattProzent = finanzierung == Finanzierung.Finanzierung ? 0 : rabattProzent;
+            RabattProzent = rabattProzent;
             Faellig = faellig;
             NummerPruefen(rechnungsnummer);
             Kunde = kunde;
@@ -224,20 +225,25 @@ namespace PCVerwaltung.Classes
         }
 
         /// <summary>
+        /// Prüft bei neuen Rechnungen, dass Kunden mit Ranking LOW nur bar zahlen.
+        /// </summary>
+        private static void RankingPruefen(Kunde kunde, Finanzierung finanzierung)
+        {
+            if (finanzierung == Finanzierung.Finanzierung && kunde.Ranking == Ranking.LOW)
+            {
+                throw new ArgumentException("Kunden mit Ranking LOW dürfen nur bar zahlen.");
+            }
+        }
+
+        /// <summary>
         /// Prüft die Bedingungen für die Finanzierung.
         /// </summary>
-        private static void KonditionenPruefen(Kunde kunde, Finanzierung finanzierung, decimal jahreszins, int laufzeitMonate)
+        private static void KonditionenPruefen(Finanzierung finanzierung, decimal jahreszins, int laufzeitMonate)
         {
             // Wenn Barkauf, keine Prüfung nötig
             if (finanzierung == Finanzierung.Barkauf)
             {
                 return;
-            }
-
-            // Prüfung für Ranking
-            if (kunde.Ranking == Ranking.LOW)
-            {
-                throw new ArgumentException("Kunden mit Ranking LOW dürfen nur bar zahlen.");
             }
 
             // Prüfung für Laufzeit
@@ -294,7 +300,8 @@ namespace PCVerwaltung.Classes
                 laufzeit = laufzeitMonate ?? firma.LaufzeitMonate;
             }
 
-            KonditionenPruefen(kunde, finanzierung, jahreszins, laufzeit);
+            RankingPruefen(kunde, finanzierung);
+            KonditionenPruefen(finanzierung, jahreszins, laufzeit);
 
             return new Rechnung(kunde, pc, finanzierung, anzahl, rabatt, faellig, jahreszins, laufzeit);
         }
@@ -362,12 +369,12 @@ namespace PCVerwaltung.Classes
         /// <summary>
         /// Gibt die monatliche Rate zurück (0 bei Barkauf).
         /// </summary>
-        public decimal MonatlicheRate => IstFinanzierung ? Ratenrechner.MonatlicheRate(Bruttosumme, Jahreszins, LaufzeitMonate) : 0m;
+        public decimal MonatlicheRate => IstFinanzierung ? Vorzeichen * Ratenrechner.MonatlicheRate(Math.Abs(Bruttosumme), Jahreszins, LaufzeitMonate) : 0m;
 
         /// <summary>
         /// Gibt den Endpreis inklusive Zinsen zurück (bei Barkauf die Bruttosumme).
         /// </summary>
-        public decimal Endpreis => IstFinanzierung ? Ratenrechner.Endpreis(Bruttosumme, Jahreszins, LaufzeitMonate) : Bruttosumme;
+        public decimal Endpreis => IstFinanzierung ? Vorzeichen * Ratenrechner.Endpreis(Math.Abs(Bruttosumme), Jahreszins, LaufzeitMonate) : Bruttosumme;
 
         /// <summary>
         /// Gibt den Zinsanteil des Endpreises zurück.
