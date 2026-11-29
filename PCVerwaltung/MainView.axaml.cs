@@ -1,91 +1,69 @@
 using Avalonia.Controls;
-using Avalonia.Interactivity;
+using PCVerwaltung.ViewModels;
 
 namespace PCVerwaltung
 {
     public partial class MainView : Window
     {
+        private readonly MainViewModel _vm;
+
         public MainView()
         {
             InitializeComponent();
-            // Optional: Startansicht
-            ContentHost.Content = new AllListsView();
+            _vm = new MainViewModel(AnsichtErstellen);
+            _vm.MeldungAnzeigen += (titel, text) => Dialogs.ShowMessage(this, titel, text);
+            DataContext = _vm;
         }
 
         /// <summary>
-        /// Öffnet ein Formular in ContentHost.
+        /// Öffnet ein Formular in der Hauptansicht.
         /// </summary>
         /// <param name="ansicht">Die anzuzeigende UserControl.</param>
-        public void FormularOeffnen(UserControl ansicht) => ContentHost.Content = ansicht;
+        public void FormularOeffnen(UserControl ansicht) => _vm.FormularOeffnen(ansicht);
 
         /// <summary>
         /// Öffnet die Übersicht aller Listen.
         /// </summary>
-        public void AlleListenOeffnen() => ContentHost.Content = new AllListsView();
+        public void AlleListenOeffnen() => _vm.AlleListenOeffnen();
 
-        private void OnMenuGehaeuse(object? sender, RoutedEventArgs e)
+        private object AnsichtErstellen(Ansicht ansicht)
         {
-            var view = new GehaeuseView();
-            view.Gespeichert += data =>
+            switch (ansicht)
             {
-                // TODO: hier weiterverarbeiten (DB speichern, Liste refreshen, etc.)
-                App.Cases.Add(data);
-            };
-            ContentHost.Content = view;
-        }
-
-        private void OnMenuPcSystemAssemble(object? sender, RoutedEventArgs e) => ContentHost.Content = new PcBuilderView();
-        private void OnMenuGenerateInvoice(object? sender, RoutedEventArgs e) => ContentHost.Content = new InvoiceView();
-        private void BeimMenueFirmendaten(object? sender, RoutedEventArgs e) => ContentHost.Content = new FirmendatenView();
-        private void BeimMenueUmsatz(object? sender, RoutedEventArgs e) => ContentHost.Content = new UmsatzView();
-        private void OnMenuMainboard(object? sender, RoutedEventArgs e)
-        {
-            var view = new MainboardView();
-            view.Gespeichert += board => App.Mainboards.Add(board);
-            ContentHost.Content = view;
-        }
-        private void OnMenuCpu(object? sender, RoutedEventArgs e)
-        {
-            var view = new CpuView();
-            view.Gespeichert += cpu => App.CPUs.Add(cpu);
-            ContentHost.Content = view;
-        }
-
-        private void OnMenuRam(object? sender, RoutedEventArgs e)
-        {
-            var view = new RamView();
-            view.Gespeichert += data => App.Rams.Add(data);
-            ContentHost.Content = view;
-        }
-
-        private void OnMenuSsd(object? sender, RoutedEventArgs e)
-        {
-            var view = new SsdView();
-            view.Gespeichert += data => App.SSDs.Add(data);
-            ContentHost.Content = view;
-        }
-
-        private void OnMenuNetzteil(object? sender, RoutedEventArgs e)
-        {
-            var view = new NetzteilView();
-            view.Gespeichert += data => App.Netzteile.Add(data);
-            ContentHost.Content = view;
-        }
-
-        private void OnMenuAllLists(object? sender, RoutedEventArgs e) => AlleListenOeffnen();
-
-        // Kunden > Einpflegen
-        private void BeimMenueKundeEinpflegen(object? sender, RoutedEventArgs e)
-        {
-            var ansicht = new KundeView();
-            ansicht.Gespeichert += kunde => App.Kunden.Add(kunde);
-            ContentHost.Content = ansicht;
-        }
-
-        // Kunden > Bearbeiten: Funktion noch nicht implementiert
-        private async void BeimMenueKundeBearbeiten(object? sender, RoutedEventArgs e)
-        {
-            await Dialogs.ShowMessage(this, "Kunden", "Noch nicht verfügbar.");
+                case Ansicht.Gehaeuse:
+                    var gehaeuse = new GehaeuseView();
+                    gehaeuse.Gespeichert += daten => App.Cases.Add(daten);
+                    return gehaeuse;
+                case Ansicht.Mainboard:
+                    var mainboard = new MainboardView();
+                    mainboard.Gespeichert += daten => App.Mainboards.Add(daten);
+                    return mainboard;
+                case Ansicht.Cpu:
+                    var cpu = new CpuView();
+                    cpu.Gespeichert += daten => App.CPUs.Add(daten);
+                    return cpu;
+                case Ansicht.Ram:
+                    var ram = new RamView();
+                    ram.Gespeichert += daten => App.Rams.Add(daten);
+                    return ram;
+                case Ansicht.Ssd:
+                    var ssd = new SsdView();
+                    ssd.Gespeichert += daten => App.SSDs.Add(daten);
+                    return ssd;
+                case Ansicht.Netzteil:
+                    var netzteil = new NetzteilView();
+                    netzteil.Gespeichert += daten => App.Netzteile.Add(daten);
+                    return netzteil;
+                case Ansicht.KundeEinpflegen:
+                    var kunde = new KundeView();
+                    kunde.Gespeichert += daten => App.Kunden.Add(daten);
+                    return kunde;
+                case Ansicht.PcZusammenstellen: return new PcBuilderView();
+                case Ansicht.Rechnung: return new InvoiceView();
+                case Ansicht.Firmendaten: return new FirmendatenView();
+                case Ansicht.Umsatz: return new UmsatzView();
+                default: return new AllListsView();
+            }
         }
     }
 }

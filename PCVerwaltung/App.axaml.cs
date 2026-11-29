@@ -101,9 +101,6 @@ namespace PCVerwaltung
         /// <summary>Setzt die Firmendaten ohne zu speichern (beim Laden).</summary>
         internal static void FirmaOhneSpeichern(Firma firma) => _firma = firma;
 
-        /// <summary>DataContext für die Views (Bindings brauchen Instanz-Properties).</summary>
-        public static AppData Data { get; } = new();
-
         private static void FehlerAnzeigen(string meldung)
         {
             Dispatcher.UIThread.Post(async () =>
@@ -141,18 +138,5 @@ namespace PCVerwaltung
 
             base.OnFrameworkInitializationCompleted();
         }
-    }
-
-    public class AppData
-    {
-        public ObservableCollection<Case> Cases => App.Cases;
-        public ObservableCollection<Ram> Rams => App.Rams;
-        public ObservableCollection<CPU> CPUs => App.CPUs;
-        public ObservableCollection<Mainboard> Mainboards => App.Mainboards;
-        public ObservableCollection<PC> PCs => App.PCs;
-        public ObservableCollection<SSD> SSDs => App.SSDs;
-        public ObservableCollection<Netzteil> Netzteile => App.Netzteile;
-        public ObservableCollection<Kunde> Kunden => App.Kunden;
-        public ObservableCollection<Rechnung> Rechnungen => App.Rechnungen;
     }
 }
