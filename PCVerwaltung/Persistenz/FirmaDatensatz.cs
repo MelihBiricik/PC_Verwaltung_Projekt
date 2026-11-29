@@ -16,7 +16,12 @@ public sealed record FirmaDatensatz(
     string? Bank,
     string? Email,
     string? Telefon,
-    int? ZahlungszielTage)
+    int? ZahlungszielTage,
+    decimal? RabattPrime,
+    decimal? RabattStandard,
+    decimal? RabattLow,
+    decimal? Jahreszins,
+    int? LaufzeitMonate)
 {
     /// <summary>
     /// Erstellt einen Datensatz aus einem Modell-Objekt.
@@ -33,7 +38,12 @@ public sealed record FirmaDatensatz(
             m.Bank,
             m.Email,
             m.Telefon,
-            m.ZahlungszielTage);
+            m.ZahlungszielTage,
+            m.RabattPrime,
+            m.RabattStandard,
+            m.RabattLow,
+            m.Jahreszins,
+            m.LaufzeitMonate);
     }
 
     /// <summary>
@@ -51,6 +61,11 @@ public sealed record FirmaDatensatz(
             Iban ?? "",
             Bank ?? "",
             Email ?? "",
-            Telefon ?? "");
+            Telefon ?? "",
+            RabattPrime ?? 14,
+            RabattStandard ?? 5,
+            RabattLow ?? 0,
+            Jahreszins ?? 5.9m,
+            LaufzeitMonate ?? 24);
     }
 }
