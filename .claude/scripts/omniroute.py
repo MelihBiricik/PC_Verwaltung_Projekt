@@ -15,6 +15,8 @@ Env (set in .claude/settings.json / settings.local.json):
   OMNIROUTE_BASE_URL  default http://localhost:20128/v1
   OMNIROUTE_API_KEY   required (keep it in settings.local.json, never commit)
   OMNIROUTE_MODEL     comma-separated model IDs, tried in order (fallback chain)
+  OMNIROUTE_REGION_FIRST  substring of the model tried first for --region (default "glm": in tests
+                      only glm-5.2 returned code for excerpts, deepseek/kimi answered with prose/JSON)
 """
 from __future__ import annotations
 import json
@@ -50,11 +52,11 @@ FORMAT_FILES = (
     "No explanations unless explicitly asked."
 )
 FORMAT_REGION = (
-    "You get an EXCERPT (a line range) of a larger file. Reply with the new SOURCE CODE for exactly that "
-    "line range as plain C#/XAML text in ONE fenced code block — not JSON, not a diff, not a tool call, "
-    "no '=== FILE:' header, no explanations. Keep the original indentation and every line of the excerpt "
-    "that the task does not change. Never use '...' placeholders. Example: excerpt\n"
-    "```\n    public int A() => 1;\n}\n```\ntask 'add B()' -> reply\n"
+    "You get a CODE SNIPPET and a change request. Rewrite the snippet so that it fulfils the request and "
+    "reply with the complete rewritten snippet as plain source code in ONE fenced code block — nothing "
+    "before or after it: no plan, no 'I'll read the file', no tool call, no JSON, no diff. Keep the original "
+    "indentation and every line the request does not change. Never use '...' placeholders. Example: snippet\n"
+    "```\n    public int A() => 1;\n}\n```\nrequest 'add B()' -> reply\n"
     "```csharp\n    public int A() => 1;\n    public int B() => 2;\n}\n```"
 )
 WRITE_ROOTS = ("PCVerwaltung", "PCVerwaltung.Tests")
@@ -126,11 +128,15 @@ def main() -> None:
     parts = [task]
     if region:
         path, rng, text = region
-        parts.append(f"\n=== EXCERPT TO REPLACE: {path} lines {rng[0]}-{rng[1]} ===\n```\n{text}\n```")
+        parts[0] = f"Change request: {task}"
+        parts.append(f"\nCODE SNIPPET:\n```\n{text}\n```")
     context = [read_spec(f) for f in files]
     for path, rng, text in context:
-        label = f"{path} lines {rng[0]}-{rng[1]} (context only)" if rng else path
-        parts.append(f"\n=== FILE: {label} ===\n```\n{text}\n```")
+        if region:
+            parts.append(f"\nRelated code (read-only, do not output it):\n```\n{text}\n```")
+        else:
+            label = f"{path} lines {rng[0]}-{rng[1]} (context only)" if rng else path
+            parts.append(f"\n=== FILE: {label} ===\n```\n{text}\n```")
     system = SYSTEM + (FORMAT_REGION if region else FORMAT_FILES)
     messages = [
         {"role": "system", "content": system},
@@ -144,7 +150,7 @@ def main() -> None:
             f"fewer/smaller example files, or --region / <path>:<start>-<end> excerpts "
             f"(sizes: task={len(task)}, {sizes})")
 
-    for model in MODELS:
+    for model in region_order(MODELS) if region else MODELS:
         try:
             # max_tokens: some providers (Cloudflare) default to a tiny limit and truncate whole files
             resp = request("/chat/completions", {"model": model, "temperature": 0.2, "max_tokens": 8192,
@@ -160,11 +166,13 @@ def main() -> None:
             if content.count("```") % 2:
                 raise RouteError("answer truncated (unclosed code block)")
             if region:
-                body = region_body(content)
+                body = region_body(content, region[2])
             elif apply:
                 plan = files_to_write(content, out)
         except (RouteError, KeyError, IndexError, TypeError) as e:
             print(f"omniroute: {model} failed ({e}), trying next…", file=sys.stderr)
+            if os.environ.get("OMNIROUTE_DEBUG") and "content" in locals():
+                print(f"--- raw answer of {model} ---\n{content}\n---", file=sys.stderr)
             continue
         print(f"omniroute: answered by {model}", file=sys.stderr)
         if region:
@@ -181,6 +189,14 @@ def main() -> None:
 FILE_RE = re.compile(r"^=== FILE: (.+?) ===\s*\n```[\w.+-]*\n(.*?)\n```", re.S | re.M)
 BLOCK_RE = re.compile(r"^```[\w.+-]*\n(.*?)\n```", re.S | re.M)
 PLACEHOLDER_RE = re.compile(r"^\s*(//|<!--)?\s*\.\.\.\s*(-->)?\s*$", re.M)
+
+
+def region_order(models: list[str]) -> list[str]:
+    """For --region: move the models matching OMNIROUTE_REGION_FIRST to the front, keep the rest in order."""
+    first = os.environ.get("OMNIROUTE_REGION_FIRST", "glm").strip()
+    if not first:
+        return models
+    return [m for m in models if first in m] + [m for m in models if first not in m]
 
 
 def read_spec(spec: str) -> tuple[str, tuple[int, int] | None, str]:
@@ -224,22 +240,34 @@ def single_block(content: str) -> str | None:
     return max(blocks, key=len) if blocks else None
 
 
+CODE_KEYS = ("new_text", "replacement_text", "replacement", "new_code", "code", "text", "content")
+
+
 def unwrap_json(body: str | None) -> str | None:
-    """Some models wrap the code in a JSON 'edit' object; take its text, or fail if it is JSON without one."""
-    if body is None or not body.lstrip().startswith("{"):
+    """Some models answer with a tool call ('mcp_edit' + JSON) instead of code; take the code out of it."""
+    if body is None:
+        return None
+    start, end = body.find("{"), body.rfind("}")
+    head = body[:start].strip() if start >= 0 else ""
+    # a C# block starting with '{' or containing braces is code; only a bare name or nothing may precede JSON
+    if start < 0 or (head and not re.fullmatch(r"[\w.-]+", head)):
         return body
     try:
-        data = json.loads(body)
+        data = json.loads(body[start:end + 1])
     except ValueError:
-        return body  # e.g. a C# block that starts with '{'
+        return body
+    if body[end + 1:].strip():
+        return body
     stack = [data]
     while stack:
         item = stack.pop()
         if isinstance(item, dict):
-            for key in ("new_text", "replacement", "code", "text", "content"):
+            for key in CODE_KEYS:
                 if isinstance(item.get(key), str):
                     return item[key]
             stack.extend(item.values())
+        elif isinstance(item, list):
+            stack.extend(item)
     raise RouteError("answer is JSON, not code")
 
 
@@ -262,10 +290,16 @@ def files_to_write(content: str, out: str | None) -> list[tuple[str, str]]:
     return result
 
 
-def region_body(content: str) -> str:
+def brace_balance(code: str) -> tuple[int, int]:
+    return code.count("{") - code.count("}"), code.count("(") - code.count(")")
+
+
+def region_body(content: str, original: str) -> str:
     body = unwrap_json(single_block(content))
     if body is None:
         raise RouteError("no code block in the answer")
+    if brace_balance(body) != brace_balance(original):
+        raise RouteError("replacement changes the brace balance of the excerpt (lines dropped or added)")
     if PLACEHOLDER_RE.search(body):
         raise RouteError("'...' placeholder lines in the answer")
     return body
