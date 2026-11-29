@@ -3,10 +3,11 @@
 Avalonia 11 desktop app (.NET 8, Material.Avalonia) to manage PC hardware, assemble PC systems and create invoices. UI and domain names are German.
 
 ## Structure
-- `PCVerwaltung/Classes/` — model classes (`Case`, `CPU`, `Mainboard`, `PC`; empty stubs: `Ram`, `SSD`, `Netzteil`, `Kunde`, `Rechnung`) and `Enums.cs`.
-- `PCVerwaltung/App.axaml.cs` — in-memory sample data as static `ObservableCollection`s on `App`, exposed to bindings via `AppData` (`App.Data`). No database yet.
-- `PCVerwaltung/*View.axaml(.cs)` — one UserControl per screen; `MainView` is the window with the menu and swaps views into `ContentHost`. Real forms: `GehaeuseView`, `PcBuilderView`, `AllListsView`. Placeholders ("[ToDo]"): `CpuView`, `MainboardView`, `RamView`, `InvoiceView`.
-- `Dialogs.ShowMessage` replaces WPF `MessageBox`.
+- `PCVerwaltung/Classes/` — model classes: parts derive from `Komponente` (`Case`, `CPU`, `Mainboard`, `Ram`, `SSD`, `Netzteil`), plus `PC`, `Kunde`, `Rechnung`, `Rechnungsposition`, `Firma`, `Enums.cs`.
+- `PCVerwaltung/Persistenz/` — JSON storage (`JsonSpeicher`, `Datenspeicher*.cs`, `*Datensatz` DTOs with `AusModell`/`ZuModell`). `App.axaml.cs` holds the static `ObservableCollection`s (`App.Cases`, `App.PCs`, `App.Rechnungen`, …) and `App.Firma`; changes are saved automatically.
+- `PCVerwaltung/ViewModels/` — one ViewModel per screen (pattern from #59, `CpuViewModel`): `[ObservableProperty]` inputs, `ObservableValidator` validation, `[RelayCommand]`s, events `MeldungAnzeigen`/`Gespeichert`/`BestaetigungAnfordern` instead of UI calls. Shared input checks in `Eingabepruefung` (static).
+- `PCVerwaltung/*View.axaml(.cs)` — one UserControl per screen; each view creates its own ViewModel, sets `DataContext`, and only wires events (dialogs, file pickers). `MainView` is the window: `MainViewModel.AktuelleAnsicht` + `OeffnenCommand(Ansicht)`, views created by the factory in `MainView.axaml.cs`; `MainView.FormularOeffnen`/`AlleListenOeffnen` open forms (used by `AllListsView` for Bearbeiten).
+- Helpers: `Dialogs` (`ShowMessage`, `Bestaetigen`; replaces WPF `MessageBox`), `GefilterteListe<T>`, `RechnungsPdf` (QuestPDF), `Umsatzauswertung`, `Verwendungspruefung`.
 
 ## Code language
 - **Code is German:** new class/property/method/variable/event names, `x:Name`, comments and UI texts (ae/oe/ue/ss in identifiers, umlauts fine in strings), e.g. `Gespeichert`, `BeimSpeichernKlicken`, `FelderZuruecksetzen`.
