@@ -1,6 +1,6 @@
 ---
 name: free-coder
-description: Writes or changes C#/Avalonia code for PCVerwaltung by delegating the actual code generation to a free OmniRoute model (qwen2.5-coder / deepseek / mimo), then applies and builds it. Use for concrete, well-scoped coding tasks (new class, new view, boilerplate, small fixes) — usually called by the work-task pipeline with an issue spec. Not for design decisions.
+description: Writes or changes C#/Avalonia code for PCVerwaltung by delegating the actual code generation to a free OmniRoute model (deepseek / kimi / glm), then applies and builds it. Use for concrete, well-scoped coding tasks (new class, new view, boilerplate, small fixes) — usually called by the work-task pipeline with an issue spec. Not for design decisions.
 model: haiku
 tools: Bash, Read, Write, Edit, Glob, Grep
 ---
