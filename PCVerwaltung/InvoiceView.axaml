@@ -10,14 +10,32 @@
             <StackPanel Orientation="Horizontal" Spacing="12">
                 <ComboBox ItemsSource="{Binding Kunden}" SelectedItem="{Binding AusgewaehlterKunde}" PlaceholderText="Kunde wählen" MinWidth="240"/>
                 <ComboBox ItemsSource="{Binding PCs}" SelectedItem="{Binding AusgewaehlterPc}" PlaceholderText="PC wählen" MinWidth="360"/>
-                <ComboBox ItemsSource="{Binding Zahlungsarten}" SelectedItem="{Binding AusgewaehlteZahlungsart}" PlaceholderText="Zahlungsart" MinWidth="160"/>
                 <TextBlock Text="Anzahl" VerticalAlignment="Center"/>
                 <NumericUpDown Value="{Binding Anzahl}" Minimum="1" Maximum="1000" Increment="1" FormatString="0" Width="120"/>
-                <TextBlock Text="Laufzeit (Monate, leer = Vorgabe)" VerticalAlignment="Center"/>
-                <NumericUpDown Value="{Binding LaufzeitMonate}" Minimum="1" Maximum="120" Increment="1" FormatString="0" Width="120"/>
                 <Button Content="Rechnung erstellen" Command="{Binding ErstellenCommand}"/>
                 <Button Content="Als PDF speichern" IsEnabled="{Binding KannPdfSpeichern}" Click="BeimPdfSpeichernKlick"/>
                 <Button Content="Stornieren" Command="{Binding StornierenCommand}"/>
+            </StackPanel>
+            <StackPanel Orientation="Vertical" Spacing="6">
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                    <RadioButton Content="Barkauf" IsChecked="{Binding IstBarkauf}" GroupName="Zahlungsart"/>
+                    <RadioButton Content="Finanzierung" IsChecked="{Binding IstFinanzierungGewaehlt}" IsEnabled="{Binding !FinanzierungGesperrt}" GroupName="Zahlungsart"/>
+                </StackPanel>
+                <TextBlock Text="{Binding FinanzierungHinweis}" Foreground="Red" IsVisible="{Binding FinanzierungGesperrt}"/>
+                <StackPanel Orientation="Vertical" Spacing="4" IsVisible="{Binding VorschauBarkaufSichtbar}">
+                    <TextBlock Text="{Binding VorschauBarkaufpreisText}"/>
+                    <TextBlock Text="{Binding VorschauRabattText}"/>
+                    <TextBlock Text="{Binding VorschauKundenpreisText}" FontWeight="Bold"/>
+                </StackPanel>
+                <StackPanel Orientation="Vertical" Spacing="4" IsVisible="{Binding VorschauFinanzierungSichtbar}">
+                    <TextBlock Text="{Binding VorschauZinssatzText}"/>
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock Text="Laufzeit (Monate):" VerticalAlignment="Center"/>
+                        <NumericUpDown Value="{Binding LaufzeitMonate}" Minimum="1" Maximum="120" Increment="1" FormatString="0" Width="120"/>
+                    </StackPanel>
+                    <TextBlock Text="{Binding VorschauRateText}"/>
+                    <TextBlock Text="{Binding VorschauEndpreisText}" FontWeight="Bold"/>
+                </StackPanel>
             </StackPanel>
             <ListBox ItemsSource="{Binding Rechnungen}" SelectedItem="{Binding AusgewaehlteRechnung}" Height="150"/>
             <Border IsVisible="{Binding RechnungSichtbar}" Padding="12">

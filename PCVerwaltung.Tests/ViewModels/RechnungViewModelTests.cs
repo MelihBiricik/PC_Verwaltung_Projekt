@@ -133,5 +133,52 @@ namespace PCVerwaltung.Tests.ViewModels
 
             Assert.False(vm.KannStornieren);
         }
+
+        [Fact]
+        public void Vorschau_Laufzeit46_RateUndEndpreis()
+        {
+            var firma = new Firma("Test GmbH", "Weg 1", "12345", "Berlin", jahreszins: 6m, laufzeitMonate: 24);
+            var kundeStandard = new Kunde("Muster", "12345", "Berlin");
+            var rechnungen = new ObservableCollection<Rechnung>();
+            var pcs = new ObservableCollection<PC> { NeuesPc() };
+            var vm = new RechnungViewModel(rechnungen, new ObservableCollection<Kunde> { kundeStandard }, pcs, () => 14, () => firma);
+
+            Assert.Equal(24, vm.LaufzeitMonate);
+
+            vm.AusgewaehlterPc = pcs[0];
+            vm.AusgewaehlterKunde = kundeStandard;
+            vm.AusgewaehlteZahlungsart = Finanzierung.Finanzierung;
+            vm.LaufzeitMonate = 46;
+
+            var rate = Ratenrechner.MonatlicheRate(pcs[0].Gesamtpreis, 6m, 46);
+            var endpreis = Ratenrechner.Endpreis(pcs[0].Gesamtpreis, 6m, 46);
+
+            Assert.Equal($"Monatliche Rate: {rate:0.00} €", vm.VorschauRateText);
+            Assert.Equal($"Endpreis: {endpreis:0.00} €", vm.VorschauEndpreisText);
+        }
+
+        [Fact]
+        public void LowKunde_SperrtFinanzierung()
+        {
+            var kundeLow = new Kunde("Low", "12345", "Berlin", ranking: Ranking.LOW);
+            var vm = new RechnungViewModel(new ObservableCollection<Rechnung>(), new ObservableCollection<Kunde> { kundeLow }, new ObservableCollection<PC>(), () => 14);
+
+            vm.AusgewaehlteZahlungsart = Finanzierung.Finanzierung;
+            vm.AusgewaehlterKunde = kundeLow;
+
+            Assert.True(vm.FinanzierungGesperrt);
+            Assert.True(vm.IstBarkauf);
+        }
+
+        [Fact]
+        public void Finanzierung_OhnePc_VorschauFaelltZurueck()
+        {
+            var vm = new RechnungViewModel(new ObservableCollection<Rechnung>(), new ObservableCollection<Kunde>(), new ObservableCollection<PC>(), () => 14);
+
+            vm.AusgewaehlteZahlungsart = Finanzierung.Finanzierung;
+
+            Assert.Equal("Monatliche Rate: –", vm.VorschauRateText);
+            Assert.Equal("Endpreis: –", vm.VorschauEndpreisText);
+        }
     }
 }
