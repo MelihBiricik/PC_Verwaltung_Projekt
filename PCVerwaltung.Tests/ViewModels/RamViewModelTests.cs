@@ -20,7 +20,8 @@ namespace PCVerwaltung.Tests.ViewModels
         {
             vm.Hersteller = "G.Skill";
             vm.Modell = "Trident Z5 RGB";
-            vm.PreisText = 149.99m.ToString(CultureInfo.CurrentCulture);
+            vm.VerkaufsPreisText = 149.99m.ToString(CultureInfo.CurrentCulture);
+            vm.EinkaufsPreisText = "0";
             vm.KapazitaetGbText = "32";
             vm.Typ = ErsterTyp;
             vm.TaktMhzText = "6000";
@@ -53,7 +54,7 @@ namespace PCVerwaltung.Tests.ViewModels
             var ram = Assert.Single(empfangen);
             Assert.Equal("G.Skill", ram.Hersteller);
             Assert.Equal("Trident Z5 RGB", ram.Modell);
-            Assert.Equal(149.99m, ram.Preis);
+            Assert.Equal(149.99m, ram.VerkaufsPreis);
             Assert.Equal(32, ram.KapazitaetGb);
             Assert.Equal(ErsterTyp, ram.Typ);
             Assert.Equal(6000, ram.TaktMhz);
@@ -67,7 +68,7 @@ namespace PCVerwaltung.Tests.ViewModels
             var empfangen = new List<Ram>();
             vm.Gespeichert += empfangen.Add;
             var id = Guid.NewGuid();
-            var ram = new Ram("Kingston", "Vengeance", 89.99m, 16, RamTyp.DDR4, 3200, 2, id);
+            var ram = new Ram("Kingston", "Vengeance", 0m, 89.99m, 16, RamTyp.DDR4, 3200, 2, id);
             vm.ZumBearbeitenLaden(ram);
 
             await vm.SpeichernCommand.ExecuteAsync(null);
@@ -82,7 +83,8 @@ namespace PCVerwaltung.Tests.ViewModels
             var vm = NeuesViewModel();
             vm.Hersteller = "Corsair";
             vm.Modell = "Vengeance LPX";
-            vm.PreisText = "79.99";
+            vm.VerkaufsPreisText = "79.99";
+            vm.EinkaufsPreisText = "0";
             vm.KapazitaetGbText = "16";
             vm.Typ = RamTyp.DDR4;
             vm.TaktMhzText = "3200";
@@ -92,7 +94,7 @@ namespace PCVerwaltung.Tests.ViewModels
 
             Assert.Equal("", vm.Hersteller);
             Assert.Equal("", vm.Modell);
-            Assert.Equal("", vm.PreisText);
+            Assert.Equal("", vm.VerkaufsPreisText);
             Assert.Equal("", vm.KapazitaetGbText);
             Assert.Equal(vm.Typliste[0], vm.Typ);
             Assert.Equal("", vm.TaktMhzText);

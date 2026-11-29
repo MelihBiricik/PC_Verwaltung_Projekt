@@ -7,8 +7,8 @@ namespace PCVerwaltung.Classes
         public int LeistungWatt { get; }
         public Effizienz Zertifizierung { get; }
 
-        public Netzteil(string hersteller, string modell, decimal preis, int leistungWatt, Effizienz zertifizierung, Guid? id = null)
-            : base(hersteller, modell, preis, id)
+        public Netzteil(string hersteller, string modell, decimal einkaufsPreis, decimal verkaufsPreis, int leistungWatt, Effizienz zertifizierung, Guid? id = null)
+            : base(hersteller, modell, einkaufsPreis, verkaufsPreis, id)
         {
             if (leistungWatt <= 0)
             {
@@ -20,6 +20,6 @@ namespace PCVerwaltung.Classes
         }
 
         public override string ToString()
-            => $"{Hersteller} {Modell} ({LeistungWatt} W, {Zertifizierung}) – {Preis:0.00} €";
+            => $"{Hersteller} {Modell} ({LeistungWatt} W, {Zertifizierung}) – {VerkaufsPreis:0.00} €";
     }
 }

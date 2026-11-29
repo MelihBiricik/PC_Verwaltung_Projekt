@@ -32,7 +32,7 @@ namespace PCVerwaltung.Tests.ViewModels
 
         private Case GehaeuseErstellen(string hersteller, string modell, decimal preis, Formfaktor formfaktor)
         {
-            var c = new Case(hersteller, modell, preis, formfaktor);
+            var c = new Case(hersteller, modell, 0m, preis, formfaktor);
             App.Cases.Add(c);
             _erstellteGehaeuse.Add(c);
             return c;
@@ -125,7 +125,7 @@ namespace PCVerwaltung.Tests.ViewModels
             _vm.BearbeitenAngefordert += (entry, replaceAction) =>
             {
                 ersatzGehaeuse = entry as Case;
-                var neuesGehaeuse = new Case("Neu", "N1", 80m, Formfaktor.MicroATX);
+                var neuesGehaeuse = new Case("Neu", "N1", 0m, 80m, Formfaktor.MicroATX);
                 replaceAction(neuesGehaeuse);
                 _erstellteGehaeuse.Add(neuesGehaeuse); // Für Dispose tracken
             };
@@ -151,7 +151,7 @@ namespace PCVerwaltung.Tests.ViewModels
             _vm.Trennen();
 
             // Nach Trennen ein Case zu App.Cases hinzufügen
-            var neuesGehaeuse = new Case("Neu", "N2", 100m, Formfaktor.ATX);
+            var neuesGehaeuse = new Case("Neu", "N2", 0m, 100m, Formfaktor.ATX);
             App.Cases.Add(neuesGehaeuse);
             _erstellteGehaeuse.Add(neuesGehaeuse);
 

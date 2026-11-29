@@ -22,7 +22,8 @@ namespace PCVerwaltung.Tests.ViewModels
         {
             vm.Hersteller = "ASUS";
             vm.Modell = "B650";
-            vm.PreisText = 120.00m.ToString(CultureInfo.CurrentCulture);
+            vm.VerkaufsPreisText = 120.00m.ToString(CultureInfo.CurrentCulture);
+            vm.EinkaufsPreisText = "0";
             vm.RamSteckplaetzeText = "4";
             vm.Formfaktor = ErsterFormfaktor;
             vm.Sockel = ErsterSockel;
@@ -55,7 +56,7 @@ namespace PCVerwaltung.Tests.ViewModels
             var mainboard = Assert.Single(empfangen);
             Assert.Equal("ASUS", mainboard.Hersteller);
             Assert.Equal("B650", mainboard.Modell);
-            Assert.Equal(120.00m, mainboard.Preis);
+            Assert.Equal(120.00m, mainboard.VerkaufsPreis);
             Assert.Equal(4, mainboard.RamSteckplaetze);
             Assert.Equal(ErsterFormfaktor, mainboard.Formfaktor);
             Assert.Equal(ErsterSockel, mainboard.Sockel);
@@ -67,7 +68,7 @@ namespace PCVerwaltung.Tests.ViewModels
         {
             var vm = NeuesViewModel();
             GueltigeEingabeSetzen(vm);
-            vm.PreisText = "abc";
+            vm.VerkaufsPreisText = "abc";
             int aufrufe = 0;
             vm.Gespeichert += _ => aufrufe++;
 
@@ -99,7 +100,7 @@ namespace PCVerwaltung.Tests.ViewModels
             var empfangen = new List<Mainboard>();
             vm.Gespeichert += empfangen.Add;
             var id = Guid.NewGuid();
-            var mainboard = new Mainboard("ASUS", "B650", 120m, ErsterFormfaktor, ErsterSockel, ErsterRamTyp, 4, id);
+            var mainboard = new Mainboard("ASUS", "B650", 0m, 120m, ErsterFormfaktor, ErsterSockel, ErsterRamTyp, 4, id);
             vm.ZumBearbeitenLaden(mainboard);
 
             await vm.SpeichernCommand.ExecuteAsync(null);

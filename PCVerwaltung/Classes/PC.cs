@@ -93,7 +93,7 @@ namespace PCVerwaltung.Classes
         }
 
         // Berechnete Eigenschaften
-        public decimal Teilepreis => Case.Preis + Cpu.Preis + Mainboard.Preis + Ram.Preis + Ssd.Preis + Netzteil.Preis;
+        public decimal Teilepreis => Case.VerkaufsPreis + Cpu.VerkaufsPreis + Mainboard.VerkaufsPreis + Ram.VerkaufsPreis + Ssd.VerkaufsPreis + Netzteil.VerkaufsPreis;
         public decimal Gesamtpreis => Teilepreis + Montagepauschale;
 
         // ToString Methode

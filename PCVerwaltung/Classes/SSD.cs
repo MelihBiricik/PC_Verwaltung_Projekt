@@ -7,8 +7,8 @@ namespace PCVerwaltung.Classes
         public int KapazitaetGb { get; }
         public SsdSchnittstelle Schnittstelle { get; }
 
-        public SSD(string hersteller, string modell, decimal preis, int kapazitaetGb, SsdSchnittstelle schnittstelle, Guid? id = null)
-            : base(hersteller, modell, preis, id)
+        public SSD(string hersteller, string modell, decimal einkaufsPreis, decimal verkaufsPreis, int kapazitaetGb, SsdSchnittstelle schnittstelle, Guid? id = null)
+            : base(hersteller, modell, einkaufsPreis, verkaufsPreis, id)
         {
             if (kapazitaetGb <= 0)
             {
@@ -20,6 +20,6 @@ namespace PCVerwaltung.Classes
         }
 
         public override string ToString()
-            => $"{Hersteller} {Modell} ({KapazitaetGb} GB {Schnittstelle}) – {Preis:0.00} €";
+            => $"{Hersteller} {Modell} ({KapazitaetGb} GB {Schnittstelle}) – {VerkaufsPreis:0.00} €";
     }
 }

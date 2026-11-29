@@ -5,7 +5,7 @@
              x:DataType="vm:MainboardViewModel">
 
     <Grid Margin="12" MaxWidth="520" HorizontalAlignment="Left"
-          RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,*" ColumnDefinitions="160,*">
+          RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,*" ColumnDefinitions="160,*">
 
         <!-- Hersteller -->
         <TextBlock Text="Hersteller:" VerticalAlignment="Center" Margin="0,6"/>
@@ -34,12 +34,16 @@
         <TextBlock Grid.Row="5" Text="RAM-Steckplätze:" VerticalAlignment="Center" Margin="0,6"/>
         <TextBox Text="{Binding RamSteckplaetzeText}" Grid.Row="5" Grid.Column="1" Margin="0,4" MinWidth="300"/>
 
-        <!-- Preis (€) -->
-        <TextBlock Grid.Row="6" Text="Preis (€):" VerticalAlignment="Center" Margin="0,6"/>
-        <TextBox Text="{Binding PreisText}" Grid.Row="6" Grid.Column="1" Margin="0,4" MinWidth="300"/>
+        <!-- Einkaufspreis -->
+        <TextBlock Grid.Row="6" Text="Einkaufspreis (€):" VerticalAlignment="Center" Margin="0,6"/>
+        <TextBox Text="{Binding EinkaufsPreisText}" Grid.Row="6" Grid.Column="1" Margin="0,4" MinWidth="300"/>
+
+        <!-- Verkaufspreis -->
+        <TextBlock Grid.Row="7" Text="Verkaufspreis (€):" VerticalAlignment="Center" Margin="0,6"/>
+        <TextBox Text="{Binding VerkaufsPreisText}" Grid.Row="7" Grid.Column="1" Margin="0,4" MinWidth="300"/>
 
         <!-- Buttons -->
-        <StackPanel Grid.Row="7" Grid.ColumnSpan="2" Orientation="Horizontal"
+        <StackPanel Grid.Row="8" Grid.ColumnSpan="2" Orientation="Horizontal"
                     HorizontalAlignment="Right" Margin="0,12,0,0" Spacing="8">
             <Button Content="{Binding SpeichernText}" Command="{Binding SpeichernCommand}" MinWidth="110"/>
             <Button Content="Abbrechen" Command="{Binding AbbrechenCommand}" MinWidth="100"/>

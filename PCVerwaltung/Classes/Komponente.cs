@@ -23,19 +23,25 @@ namespace PCVerwaltung.Classes
         public string Modell { get; }
 
         /// <summary>
-        /// Preis der Komponente.
+        /// Einkaufspreis der Komponente.
         /// </summary>
-        public decimal Preis { get; }
+        public decimal EinkaufsPreis { get; }
+
+        /// <summary>
+        /// Verkaufspreis der Komponente.
+        /// </summary>
+        public decimal VerkaufsPreis { get; }
 
         /// <summary>
         /// Initialisiert eine neue Instanz der Komponenten-Klasse.
         /// </summary>
         /// <param name="hersteller">Der Hersteller der Komponente.</param>
         /// <param name="modell">Das Modell der Komponente.</param>
-        /// <param name="preis">Der Preis der Komponente.</param>
+        /// <param name="einkaufsPreis">Der Einkaufspreis der Komponente.</param>
+        /// <param name="verkaufsPreis">Der Verkaufspreis der Komponente.</param>
         /// <param name="id">Optionale Kennung (beim Laden aus einer Datei), sonst wird eine neue erzeugt.</param>
-        /// <exception cref="ArgumentException">Wird ausgelöst, wenn Hersteller oder Modell leer sind oder Preis ungültig ist.</exception>
-        protected Komponente(string hersteller, string modell, decimal preis, Guid? id = null)
+        /// <exception cref="ArgumentException">Wird ausgelöst, wenn Hersteller oder Modell leer sind, Einkaufspreis oder Verkaufspreis ungültig ist.</exception>
+        protected Komponente(string hersteller, string modell, decimal einkaufsPreis, decimal verkaufsPreis, Guid? id = null)
         {
             if (string.IsNullOrWhiteSpace(hersteller))
             {
@@ -47,15 +53,21 @@ namespace PCVerwaltung.Classes
                 throw new ArgumentException("Modell ist Pflicht.");
             }
 
-            if (preis <= 0)
+            if (einkaufsPreis < 0)
             {
-                throw new ArgumentException("Preis muss größer als 0 sein.");
+                throw new ArgumentException("Einkaufspreis darf nicht negativ sein.");
+            }
+
+            if (verkaufsPreis <= 0)
+            {
+                throw new ArgumentException("Verkaufspreis muss größer als 0 sein.");
             }
 
             Id = id ?? Guid.NewGuid();
             Hersteller = hersteller.Trim();
             Modell = modell.Trim();
-            Preis = preis;
+            EinkaufsPreis = einkaufsPreis;
+            VerkaufsPreis = verkaufsPreis;
         }
     }
 }

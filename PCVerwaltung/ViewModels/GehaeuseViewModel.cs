@@ -25,7 +25,12 @@ namespace PCVerwaltung.ViewModels
         [ObservableProperty]
         [NotifyDataErrorInfo]
         [CustomValidation(typeof(Eingabepruefung), nameof(Eingabepruefung.PreisPruefen))]
-        private string preisText = "";
+        private string einkaufsPreisText = "";
+
+        [ObservableProperty]
+        [NotifyDataErrorInfo]
+        [CustomValidation(typeof(Eingabepruefung), nameof(Eingabepruefung.PreisPruefen))]
+        private string verkaufsPreisText = "";
 
         [ObservableProperty]
         private Formfaktor formfaktor;
@@ -56,7 +61,8 @@ namespace PCVerwaltung.ViewModels
             bearbeiteterEintrag = eintrag;
             Hersteller = eintrag.Hersteller;
             Modell = eintrag.Modell;
-            PreisText = eintrag.Preis.ToString(CultureInfo.CurrentCulture);
+            EinkaufsPreisText = eintrag.EinkaufsPreis.ToString(CultureInfo.CurrentCulture);
+            VerkaufsPreisText = eintrag.VerkaufsPreis.ToString(CultureInfo.CurrentCulture);
             Formfaktor = eintrag.Formfaktor;
             OnPropertyChanged(nameof(SpeichernText));
         }
@@ -70,12 +76,13 @@ namespace PCVerwaltung.ViewModels
                 return;
             }
 
-            decimal preis = Eingabepruefung.PreisParsen(PreisText);
+            decimal einkaufsPreis = Eingabepruefung.PreisParsen(EinkaufsPreisText);
+            decimal verkaufsPreis = Eingabepruefung.PreisParsen(VerkaufsPreisText);
 
             try
             {
-                var gehaeuse = new Case(Hersteller.Trim(), Modell.Trim(), preis, Formfaktor, bearbeiteterEintrag?.Id);
-                await MeldungZeigenAsync("Gehäuse", $"Gespeichert:\nHersteller: {gehaeuse.Hersteller}\nModell: {gehaeuse.Modell}\nFormfaktor: {gehaeuse.Formfaktor}\nPreis: {gehaeuse.Preis:0.00} €");
+                var gehaeuse = new Case(Hersteller.Trim(), Modell.Trim(), einkaufsPreis, verkaufsPreis, Formfaktor, bearbeiteterEintrag?.Id);
+                await MeldungZeigenAsync("Gehäuse", $"Gespeichert:\nHersteller: {gehaeuse.Hersteller}\nModell: {gehaeuse.Modell}\nFormfaktor: {gehaeuse.Formfaktor}\nEinkaufspreis: {gehaeuse.EinkaufsPreis:0.00} €\nVerkaufspreis: {gehaeuse.VerkaufsPreis:0.00} €");
                 Gespeichert?.Invoke(gehaeuse);
                 FelderZuruecksetzen();
             }
@@ -95,7 +102,8 @@ namespace PCVerwaltung.ViewModels
         {
             Hersteller = "";
             Modell = "";
-            PreisText = "";
+            EinkaufsPreisText = "";
+            VerkaufsPreisText = "";
             Formfaktor = Formfaktorliste[0];
             bearbeiteterEintrag = null;
             ClearErrors();

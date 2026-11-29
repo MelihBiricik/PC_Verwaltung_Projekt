@@ -25,7 +25,12 @@ namespace PCVerwaltung.ViewModels
         [ObservableProperty]
         [NotifyDataErrorInfo]
         [CustomValidation(typeof(Eingabepruefung), nameof(Eingabepruefung.PreisPruefen))]
-        private string preisText = "";
+        private string einkaufsPreisText = "";
+
+        [ObservableProperty]
+        [NotifyDataErrorInfo]
+        [CustomValidation(typeof(Eingabepruefung), nameof(Eingabepruefung.PreisPruefen))]
+        private string verkaufsPreisText = "";
 
         [ObservableProperty]
         [NotifyDataErrorInfo]
@@ -62,7 +67,8 @@ namespace PCVerwaltung.ViewModels
             bearbeiteterEintrag = eintrag;
             Hersteller = eintrag.Hersteller;
             Modell = eintrag.Modell;
-            PreisText = eintrag.Preis.ToString(CultureInfo.CurrentCulture);
+            EinkaufsPreisText = eintrag.EinkaufsPreis.ToString(CultureInfo.CurrentCulture);
+            VerkaufsPreisText = eintrag.VerkaufsPreis.ToString(CultureInfo.CurrentCulture);
             LeistungWattText = eintrag.LeistungWatt.ToString(CultureInfo.CurrentCulture);
             Zertifizierung = eintrag.Zertifizierung;
             OnPropertyChanged(nameof(SpeichernText));
@@ -77,13 +83,14 @@ namespace PCVerwaltung.ViewModels
                 return;
             }
 
-            decimal preis = Eingabepruefung.PreisParsen(PreisText);
+            decimal einkaufsPreis = Eingabepruefung.PreisParsen(EinkaufsPreisText);
+            decimal verkaufsPreis = Eingabepruefung.PreisParsen(VerkaufsPreisText);
             int leistungWatt = Eingabepruefung.GanzzahlParsen(LeistungWattText);
 
             try
             {
-                var netzteil = new Netzteil(Hersteller.Trim(), Modell.Trim(), preis, leistungWatt, Zertifizierung, bearbeiteterEintrag?.Id);
-                await MeldungZeigenAsync("Netzteil", $"Gespeichert:\nHersteller: {netzteil.Hersteller}\nModell: {netzteil.Modell}\nPreis: {netzteil.Preis:0.00} €\nLeistung: {netzteil.LeistungWatt} W\nZertifizierung: {netzteil.Zertifizierung}");
+                var netzteil = new Netzteil(Hersteller.Trim(), Modell.Trim(), einkaufsPreis, verkaufsPreis, leistungWatt, Zertifizierung, bearbeiteterEintrag?.Id);
+                await MeldungZeigenAsync("Netzteil", $"Gespeichert:\nHersteller: {netzteil.Hersteller}\nModell: {netzteil.Modell}\nEinkaufspreis: {netzteil.EinkaufsPreis:0.00} €\nVerkaufspreis: {netzteil.VerkaufsPreis:0.00} €\nLeistung: {netzteil.LeistungWatt} W\nZertifizierung: {netzteil.Zertifizierung}");
                 Gespeichert?.Invoke(netzteil);
                 FelderZuruecksetzen();
             }
@@ -103,7 +110,8 @@ namespace PCVerwaltung.ViewModels
         {
             Hersteller = "";
             Modell = "";
-            PreisText = "";
+            EinkaufsPreisText = "";
+            VerkaufsPreisText = "";
             LeistungWattText = "";
             Zertifizierung = Zertifizierungsliste[0];
             ClearErrors();

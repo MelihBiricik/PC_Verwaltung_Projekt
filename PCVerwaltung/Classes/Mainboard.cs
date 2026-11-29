@@ -32,14 +32,15 @@ namespace PCVerwaltung.Classes
         /// </summary>
         /// <param name="hersteller">Hersteller der Hauptplatine.</param>
         /// <param name="modell">Modellbezeichnung der Hauptplatine.</param>
-        /// <param name="preis">Preis der Hauptplatine.</param>
+        /// <param name="einkaufsPreis">Einkaufspreis der Hauptplatine.</param>
+        /// <param name="verkaufsPreis">Verkaufspreis der Hauptplatine.</param>
         /// <param name="formfaktor">Formfaktor der Hauptplatine.</param>
         /// <param name="sockel">Sockeltyp der Hauptplatine.</param>
         /// <param name="ramTyp">Typ des Arbeitsspeichers.</param>
         /// <param name="ramSteckplaetze">Anzahl der RAM-Steckplätze.</param>
         /// <param name="id">Optionale Kennung (beim Laden aus einer Datei), sonst wird eine neue erzeugt.</param>
-        public Mainboard(string hersteller, string modell, decimal preis, Formfaktor formfaktor, SockelTyp sockel, RamTyp ramTyp, int ramSteckplaetze, Guid? id = null) 
-            : base(hersteller, modell, preis, id)
+        public Mainboard(string hersteller, string modell, decimal einkaufsPreis, decimal verkaufsPreis, Formfaktor formfaktor, SockelTyp sockel, RamTyp ramTyp, int ramSteckplaetze, Guid? id = null) 
+            : base(hersteller, modell, einkaufsPreis, verkaufsPreis, id)
         {
             if (ramSteckplaetze <= 0)
             {
@@ -56,6 +57,6 @@ namespace PCVerwaltung.Classes
         /// Gibt eine Zeichenfolgendarstellung der Hauptplatine zurück.
         /// </summary>
         public override string ToString() 
-            => $"{Hersteller} {Modell} ({Formfaktor}, {Sockel}, {RamTyp}, {RamSteckplaetze} RAM-Slots) – {Preis:0.00} €";
+            => $"{Hersteller} {Modell} ({Formfaktor}, {Sockel}, {RamTyp}, {RamSteckplaetze} RAM-Slots) – {VerkaufsPreis:0.00} €";
     }
 }

@@ -28,7 +28,8 @@
                             <DataGridTextColumn x:DataType="klassen:Case" Header="Hersteller" Binding="{Binding Hersteller}" Width="*" />
                             <DataGridTextColumn x:DataType="klassen:Case" Header="Modell"     Binding="{Binding Modell}"     Width="2*" />
                             <DataGridTextColumn x:DataType="klassen:Case" Header="Formfaktor" Binding="{Binding Formfaktor}" Width="*" />
-                            <DataGridTextColumn x:DataType="klassen:Case" Header="Preis (€)" Binding="{Binding Preis, StringFormat={}{0:0.00}}" Width="*" />
+                            <DataGridTextColumn x:DataType="klassen:Case" Header="EK (€)" Binding="{Binding EinkaufsPreis, StringFormat={}{0:0.00}}" Width="*" />
+                            <DataGridTextColumn x:DataType="klassen:Case" Header="VK (€)" Binding="{Binding VerkaufsPreis, StringFormat={}{0:0.00}}" Width="*" />
                         </DataGrid.Columns>
                     </DataGrid>
                 </DockPanel>
@@ -56,7 +57,8 @@
                             <DataGridTextColumn x:DataType="klassen:Ram" Header="Typ"        Binding="{Binding Typ}"        Width="*" />
                             <DataGridTextColumn x:DataType="klassen:Ram" Header="Module" Binding="{Binding AnzahlModule}" Width="*" />
                             <DataGridTextColumn x:DataType="klassen:Ram" Header="Takt (MHz)" Binding="{Binding TaktMhz}"     Width="*" />
-                            <DataGridTextColumn x:DataType="klassen:Ram" Header="Preis (€)" Binding="{Binding Preis, StringFormat={}{0:0.00}}" Width="*" />
+                            <DataGridTextColumn x:DataType="klassen:Ram" Header="EK (€)" Binding="{Binding EinkaufsPreis, StringFormat={}{0:0.00}}" Width="*" />
+                            <DataGridTextColumn x:DataType="klassen:Ram" Header="VK (€)" Binding="{Binding VerkaufsPreis, StringFormat={}{0:0.00}}" Width="*" />
                         </DataGrid.Columns>
                     </DataGrid>
                 </DockPanel>
@@ -82,7 +84,8 @@
                             <DataGridTextColumn x:DataType="klassen:SSD" Header="Modell" Binding="{Binding Modell}" Width="2*" />
                             <DataGridTextColumn x:DataType="klassen:SSD" Header="Kapazität (GB)" Binding="{Binding KapazitaetGb}" Width="*" />
                             <DataGridTextColumn x:DataType="klassen:SSD" Header="Schnittstelle" Binding="{Binding Schnittstelle}" Width="*" />
-                            <DataGridTextColumn x:DataType="klassen:SSD" Header="Preis (€)" Binding="{Binding Preis, StringFormat={}{0:0.00}}" Width="*" />
+                            <DataGridTextColumn x:DataType="klassen:SSD" Header="EK (€)" Binding="{Binding EinkaufsPreis, StringFormat={}{0:0.00}}" Width="*" />
+                            <DataGridTextColumn x:DataType="klassen:SSD" Header="VK (€)" Binding="{Binding VerkaufsPreis, StringFormat={}{0:0.00}}" Width="*" />
                         </DataGrid.Columns>
                     </DataGrid>
                 </DockPanel>
@@ -108,7 +111,8 @@
                             <DataGridTextColumn x:DataType="klassen:Netzteil" Header="Modell" Binding="{Binding Modell}" Width="2*" />
                             <DataGridTextColumn x:DataType="klassen:Netzteil" Header="Leistung (W)" Binding="{Binding LeistungWatt}" Width="*" />
                             <DataGridTextColumn x:DataType="klassen:Netzteil" Header="Zertifizierung" Binding="{Binding Zertifizierung}" Width="*" />
-                            <DataGridTextColumn x:DataType="klassen:Netzteil" Header="Preis (€)" Binding="{Binding Preis, StringFormat={}{0:0.00}}" Width="*" />
+                            <DataGridTextColumn x:DataType="klassen:Netzteil" Header="EK (€)" Binding="{Binding EinkaufsPreis, StringFormat={}{0:0.00}}" Width="*" />
+                            <DataGridTextColumn x:DataType="klassen:Netzteil" Header="VK (€)" Binding="{Binding VerkaufsPreis, StringFormat={}{0:0.00}}" Width="*" />
                         </DataGrid.Columns>
                     </DataGrid>
                 </DockPanel>
@@ -136,7 +140,8 @@
                             <DataGridTextColumn x:DataType="klassen:Mainboard" Header="Sockel"     Binding="{Binding Sockel}"     Width="*" />
                             <DataGridTextColumn x:DataType="klassen:Mainboard" Header="RAM-Typ" Binding="{Binding RamTyp}" Width="*" />
                             <DataGridTextColumn x:DataType="klassen:Mainboard" Header="RAM-Steckplätze" Binding="{Binding RamSteckplaetze}" Width="*" />
-                            <DataGridTextColumn x:DataType="klassen:Mainboard" Header="Preis (€)" Binding="{Binding Preis, StringFormat={}{0:0.00}}" Width="*" />
+                            <DataGridTextColumn x:DataType="klassen:Mainboard" Header="EK (€)" Binding="{Binding EinkaufsPreis, StringFormat={}{0:0.00}}" Width="*" />
+                            <DataGridTextColumn x:DataType="klassen:Mainboard" Header="VK (€)" Binding="{Binding VerkaufsPreis, StringFormat={}{0:0.00}}" Width="*" />
                         </DataGrid.Columns>
                     </DataGrid>
                 </DockPanel>
@@ -162,7 +167,8 @@
                             <DataGridTextColumn x:DataType="klassen:CPU" Header="Modell"     Binding="{Binding Modell}" Width="2*" />
                             <DataGridTextColumn x:DataType="klassen:CPU" Header="Takt (GHz)" Binding="{Binding Taktfrequenz, StringFormat={}{0:0.##}}" Width="*" />
                             <DataGridTextColumn x:DataType="klassen:CPU" Header="Sockel"     Binding="{Binding Sockel}"     Width="*" />
-                            <DataGridTextColumn x:DataType="klassen:CPU" Header="Preis (€)" Binding="{Binding Preis, StringFormat={}{0:0.00}}" Width="*" />
+                            <DataGridTextColumn x:DataType="klassen:CPU" Header="EK (€)" Binding="{Binding EinkaufsPreis, StringFormat={}{0:0.00}}" Width="*" />
+                            <DataGridTextColumn x:DataType="klassen:CPU" Header="VK (€)" Binding="{Binding VerkaufsPreis, StringFormat={}{0:0.00}}" Width="*" />
                         </DataGrid.Columns>
                     </DataGrid>
                 </DockPanel>

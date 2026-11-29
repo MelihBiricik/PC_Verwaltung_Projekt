@@ -22,7 +22,8 @@ namespace PCVerwaltung.Tests.ViewModels
         {
             vm.Hersteller = "Fractal";
             vm.Modell = "Define 7";
-            vm.PreisText = "150";
+            vm.VerkaufsPreisText = "150";
+            vm.EinkaufsPreisText = "0";
             vm.Formfaktor = Erster;
         }
 
@@ -55,7 +56,7 @@ namespace PCVerwaltung.Tests.ViewModels
             var caseObj = empfangen[0];
             Assert.Equal("Fractal", caseObj.Hersteller);
             Assert.Equal("Define 7", caseObj.Modell);
-            Assert.Equal(150m, caseObj.Preis);
+            Assert.Equal(150m, caseObj.VerkaufsPreis);
             Assert.Equal(Erster, caseObj.Formfaktor);
         }
 
@@ -64,7 +65,7 @@ namespace PCVerwaltung.Tests.ViewModels
         {
             var vm = NeuesViewModel();
             var id = Guid.NewGuid();
-            var originalCase = new Case("Fractal", "Define 7", 150m, Erster, id);
+            var originalCase = new Case("Fractal", "Define 7", 0m, 150m, Erster, id);
             var empfangen = new List<Case>();
             vm.Gespeichert += c => empfangen.Add(c);
             vm.ZumBearbeitenLaden(originalCase);
