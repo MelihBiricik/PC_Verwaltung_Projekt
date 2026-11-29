@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Threading.Tasks;
@@ -152,7 +151,7 @@ namespace PCVerwaltung.Tests.ViewModels
             _vm.Trennen();
 
             // Nach Trennen ein Case zu App.Cases hinzufügen
-            var neuesGehaeuse = new Case("New", "N2", 100m, Formfaktor.ATX);
+            var neuesGehaeuse = new Case("Neu", "N2", 100m, Formfaktor.ATX);
             App.Cases.Add(neuesGehaeuse);
             _erstellteGehaeuse.Add(neuesGehaeuse);
 

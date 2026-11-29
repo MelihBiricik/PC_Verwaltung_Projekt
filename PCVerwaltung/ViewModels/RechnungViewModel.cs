@@ -196,7 +196,7 @@ namespace PCVerwaltung.ViewModels
         [RelayCommand(CanExecute = nameof(KannStornieren))]
         private async Task Stornieren()
         {
-            if (AusgewaehlteRechnung == null || !KannStornieren) return;
+            if (AusgewaehlteRechnung == null) return;
 
             bool ja = await BestaetigenAsync(
                 "Stornieren", 

@@ -51,6 +51,7 @@ public class StornoTests
         Assert.StartsWith("Rabatt 10 %: -", orig.RabattText);
         Assert.StartsWith("Rabatt 10 %: +", s.RabattText);
     }
+
     [Fact]
     public void Summe_OriginalPlusStorno_IstNull()
     {
