@@ -5,7 +5,7 @@
              x:DataType="vm:KundeViewModel">
 
     <Grid Margin="12" MaxWidth="520" HorizontalAlignment="Left"
-          RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,*" ColumnDefinitions="160,*">
+          RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,*" ColumnDefinitions="160,*">
 
         <!-- Vorname -->
         <TextBlock Text="Vorname:" VerticalAlignment="Center" Margin="0,6"/>
@@ -35,8 +35,12 @@
         <TextBlock Grid.Row="6" Text="Telefon:" VerticalAlignment="Center" Margin="0,6"/>
         <TextBox Grid.Row="6" Grid.Column="1" Margin="0,4" MinWidth="300" Text="{Binding Telefon}"/>
 
+        <!-- Ranking -->
+        <TextBlock Grid.Row="7" Text="Ranking:" VerticalAlignment="Center" Margin="0,6"/>
+        <ComboBox Grid.Row="7" Grid.Column="1" Margin="0,4" MinWidth="300" ItemsSource="{Binding Rankingliste}" SelectedItem="{Binding Ranking}"/>
+
         <!-- Buttons -->
-        <StackPanel Grid.Row="7" Grid.ColumnSpan="2" Orientation="Horizontal"
+        <StackPanel Grid.Row="8" Grid.ColumnSpan="2" Orientation="Horizontal"
                     HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,12,0,0" Spacing="8">
             <Button Content="{Binding SpeichernText}" MinWidth="110" Command="{Binding SpeichernCommand}"/>
             <Button Content="Abbrechen" MinWidth="100" Command="{Binding AbbrechenCommand}"/>

@@ -48,6 +48,11 @@ namespace PCVerwaltung.Classes
         public string Telefon { get; }
 
         /// <summary>
+        /// Das Zahlungsranking des Kunden.
+        /// </summary>
+        public Ranking Ranking { get; }
+
+        /// <summary>
         /// Erstellt einen neuen Kunden.
         /// </summary>
         /// <param name="nachname">Der Nachname des Kunden.</param>
@@ -57,8 +62,9 @@ namespace PCVerwaltung.Classes
         /// <param name="strasse">Die Straße des Kunden (optional, Standard: leer).</param>
         /// <param name="email">Die E-Mail-Adresse des Kunden (optional, Standard: leer).</param>
         /// <param name="telefon">Die Telefonnummer des Kunden (optional, Standard: leer).</param>
+        /// <param name="ranking">Das Zahlungsranking des Kunden (optional, Standard: STANDARD).</param>
         /// <param name="id">Die eindeutige Kennung des Kunden (optional). Wenn nicht angegeben, wird eine neue GUID generiert.</param>
-        public Kunde(string nachname, string plz, string ort, string vorname = "", string strasse = "", string email = "", string telefon = "", Guid? id = null)
+        public Kunde(string nachname, string plz, string ort, string vorname = "", string strasse = "", string email = "", string telefon = "", Ranking ranking = Ranking.STANDARD, Guid? id = null)
         {
             this.Id = id ?? Guid.NewGuid();
 
@@ -70,6 +76,7 @@ namespace PCVerwaltung.Classes
             this.Strasse = strasse?.Trim() ?? "";
             this.Email = email?.Trim() ?? "";
             this.Telefon = telefon?.Trim() ?? "";
+            this.Ranking = ranking;
 
             // Validierung
             if (string.IsNullOrWhiteSpace(this.Nachname))

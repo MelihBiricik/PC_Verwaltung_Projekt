@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -10,6 +10,7 @@ namespace PCVerwaltung.Classes
     public enum RamTyp { DDR4, DDR5 }
     public enum SsdSchnittstelle { SATA, NVMe }
     public enum Effizienz { Bronze, Silber, Gold, Platin, Titan }
+    public enum Ranking { PRIME, STANDARD, LOW }
     public enum SockelTyp
     {
         AM4,
