@@ -50,10 +50,10 @@ namespace PCVerwaltung.Persistenz
         public Netzteil ZuModell() => new(Hersteller, Modell, Preis, LeistungWatt, Zertifizierung, IdHilfe.IdOderNeu(Id));
     }
 
-    public sealed record KundeDatensatz(Guid Id, string Vorname, string Nachname, string Strasse, string Plz, string Ort, string Email, string Telefon)
+    public sealed record KundeDatensatz(Guid Id, string Vorname, string Nachname, string Strasse, string Plz, string Ort, string Email, string Telefon, Ranking Ranking = Ranking.STANDARD)
     {
-        public static KundeDatensatz AusModell(Kunde m) => new(m.Id, m.Vorname, m.Nachname, m.Strasse, m.Plz, m.Ort, m.Email, m.Telefon);
-        public Kunde ZuModell() => new(Nachname, Plz, Ort, Vorname, Strasse, Email, Telefon, IdHilfe.IdOderNeu(Id));
+        public static KundeDatensatz AusModell(Kunde m) => new(m.Id, m.Vorname, m.Nachname, m.Strasse, m.Plz, m.Ort, m.Email, m.Telefon, m.Ranking);
+        public Kunde ZuModell() => new(Nachname, Plz, Ort, Vorname, Strasse, Email, Telefon, Ranking, IdHilfe.IdOderNeu(Id));
     }
 
     public sealed record PcDatensatz(Guid Id, Guid CaseId, Guid CpuId, Guid MainboardId, Guid RamId, Guid SsdId, Guid NetzteilId, decimal Montagepauschale)

@@ -8,6 +8,7 @@ namespace PCVerwaltung.Classes
 {
     public enum Formfaktor { ATX, MicroATX, MiniITX }
     public enum RamTyp { DDR4, DDR5 }
+    public enum Ranking { PRIME, STANDARD, LOW }
     public enum SsdSchnittstelle { SATA, NVMe }
     public enum Effizienz { Bronze, Silber, Gold, Platin, Titan }
     public enum SockelTyp

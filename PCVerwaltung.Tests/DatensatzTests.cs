@@ -161,4 +161,30 @@ public class DatensatzTests
         Assert.Equal(0m, datensatz.RabattProzent);
         Assert.Null(datensatz.Faellig);
     }
+
+    [Fact]
+    public void Kunde_StandardRanking_IstStandard()
+    {
+        var kunde = new Kunde("Muster", "12345", "Berlin");
+        Assert.Equal(Ranking.STANDARD, kunde.Ranking);
+    }
+
+    [Fact]
+    public void Kunde_Rundlauf_BehaeltRanking()
+    {
+        var kunde = new Kunde("Muster", "12345", "Berlin", "Max", "", "", "", Ranking.PRIME);
+        var datensatz = KundeDatensatz.AusModell(kunde);
+        var result = Rundlauf(datensatz).ZuModell();
+        Assert.Equal(Ranking.PRIME, result.Ranking);
+    }
+
+    [Fact]
+    public void Kunde_AlterDatensatzOhneRanking_LaedtMitStandard()
+    {
+        var json = "{\"Id\":\"00000000-0000-0000-0000-000000000001\",\"Vorname\":\"Max\",\"Nachname\":\"Muster\",\"Strasse\":\"\",\"Plz\":\"12345\",\"Ort\":\"Berlin\",\"Email\":\"\",\"Telefon\":\"\"}";
+        var datensatz = System.Text.Json.JsonSerializer.Deserialize<KundeDatensatz>(json);
+        Assert.NotNull(datensatz);
+        var kunde = Rundlauf(datensatz).ZuModell();
+        Assert.Equal(Ranking.STANDARD, kunde.Ranking);
+    }
 }

@@ -191,6 +191,7 @@
                             <DataGridTextColumn x:DataType="klassen:Kunde" Header="Ort" Binding="{Binding Ort}" Width="*" />
                             <DataGridTextColumn x:DataType="klassen:Kunde" Header="E-Mail" Binding="{Binding Email}" Width="2*" />
                             <DataGridTextColumn x:DataType="klassen:Kunde" Header="Telefon" Binding="{Binding Telefon}" Width="*" />
+                            <DataGridTextColumn x:DataType="klassen:Kunde" Header="Ranking" Binding="{Binding Ranking}" Width="*" />
                         </DataGrid.Columns>
                     </DataGrid>
                 </DockPanel>

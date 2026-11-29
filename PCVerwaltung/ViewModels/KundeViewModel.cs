@@ -38,6 +38,11 @@ namespace PCVerwaltung.ViewModels
         [ObservableProperty]
         private string telefon = "";
 
+        [ObservableProperty]
+        private Ranking ranking = Ranking.STANDARD;
+
+        public Ranking[] Rankingliste { get; } = Enum.GetValues<Ranking>();
+
         public string SpeichernText => bearbeiteterEintrag == null ? "Speichern" : "Änderungen speichern";
 
         public event Action<Kunde>? Gespeichert;
@@ -62,6 +67,7 @@ namespace PCVerwaltung.ViewModels
             Ort = eintrag.Ort;
             Email = eintrag.Email;
             Telefon = eintrag.Telefon;
+            Ranking = eintrag.Ranking;
             OnPropertyChanged(nameof(SpeichernText));
         }
 
@@ -84,6 +90,7 @@ namespace PCVerwaltung.ViewModels
                     Strasse.Trim(),
                     Email.Trim(),
                     Telefon.Trim(),
+                    Ranking,
                     bearbeiteterEintrag?.Id
                 );
                 await MeldungZeigenAsync("Kunde", "Kunde gespeichert.");
@@ -111,6 +118,7 @@ namespace PCVerwaltung.ViewModels
             Ort = "";
             Email = "";
             Telefon = "";
+            Ranking = Ranking.STANDARD;
             ClearErrors();
             bearbeiteterEintrag = null;
             OnPropertyChanged(nameof(SpeichernText));
