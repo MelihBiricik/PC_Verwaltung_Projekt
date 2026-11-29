@@ -45,14 +45,36 @@ namespace PCVerwaltung.Classes
         public IReadOnlyList<Rechnungsposition> Positionen { get; }
 
         /// <summary>
+        /// Wie oft die PC-Konfiguration berechnet wird.
+        /// </summary>
+        public int Anzahl { get; }
+
+        /// <summary>
+        /// Der Rabatt in Prozent auf die ganze Rechnung.
+        /// </summary>
+        public decimal RabattProzent { get; }
+
+        /// <summary>
+        /// Das Fälligkeitsdatum (null bei Barzahlung).
+        /// </summary>
+        public DateTime? Faellig { get; }
+
+        /// <summary>
         /// Erstellt eine neue Rechnung.
         /// </summary>
         /// <param name="kunde">Der Kunde (Pflichtfeld).</param>
         /// <param name="pc">Der PC (Pflichtfeld).</param>
         /// <param name="finanzierung">Die Finanzierungsart.</param>
-        public Rechnung(Kunde kunde, PC pc, Finanzierung finanzierung)
+        /// <param name="anzahl">Die Anzahl der PCs (mindestens 1).</param>
+        /// <param name="rabattProzent">Der Rabatt in Prozent (0 bis 100).</param>
+        /// <param name="faellig">Das Fälligkeitsdatum oder null.</param>
+        public Rechnung(Kunde kunde, PC pc, Finanzierung finanzierung, int anzahl = 1, decimal rabattProzent = 0, DateTime? faellig = null)
         {
             PflichtfelderPruefen(kunde, pc);
+            AnzahlUndRabattPruefen(anzahl, rabattProzent);
+            Anzahl = anzahl;
+            RabattProzent = rabattProzent;
+            Faellig = faellig;
             Kunde = kunde;
             PC = pc;
             Finanzierung = finanzierung;
@@ -72,9 +94,16 @@ namespace PCVerwaltung.Classes
         /// <param name="finanzierung">Die Finanzierungsart.</param>
         /// <param name="rechnungsnummer">Die Rechnungsnummer (Pflichtfeld).</param>
         /// <param name="datum">Das Datum der Rechnungserstellung.</param>
-        public Rechnung(Kunde kunde, PC pc, Finanzierung finanzierung, string rechnungsnummer, DateTime datum)
+        /// <param name="anzahl">Die Anzahl der PCs (mindestens 1).</param>
+        /// <param name="rabattProzent">Der Rabatt in Prozent (0 bis 100).</param>
+        /// <param name="faellig">Das Fälligkeitsdatum oder null.</param>
+        public Rechnung(Kunde kunde, PC pc, Finanzierung finanzierung, string rechnungsnummer, DateTime datum, int anzahl = 1, decimal rabattProzent = 0, DateTime? faellig = null)
         {
             PflichtfelderPruefen(kunde, pc);
+            AnzahlUndRabattPruefen(anzahl, rabattProzent);
+            Anzahl = anzahl;
+            RabattProzent = rabattProzent;
+            Faellig = faellig;
             NummerPruefen(rechnungsnummer);
             Kunde = kunde;
             PC = pc;
@@ -95,6 +124,19 @@ namespace PCVerwaltung.Classes
             if (pc == null)
             {
                 throw new ArgumentException("PC ist Pflicht.");
+            }
+        }
+
+        private static void AnzahlUndRabattPruefen(int anzahl, decimal rabattProzent)
+        {
+            if (anzahl < 1)
+            {
+                throw new ArgumentException("Anzahl muss mindestens 1 sein.");
+            }
+
+            if (rabattProzent < 0 || rabattProzent > 100)
+            {
+                throw new ArgumentException("Rabatt muss zwischen 0 und 100 Prozent liegen.");
             }
         }
 
@@ -127,9 +169,19 @@ namespace PCVerwaltung.Classes
         }
 
         /// <summary>
+        /// Gibt die Zwischensumme (Gesamtpreis mal Anzahl) zurück.
+        /// </summary>
+        public decimal Zwischensumme => PC.Gesamtpreis * Anzahl;
+
+        /// <summary>
+        /// Gibt den Rabattbetrag zurück.
+        /// </summary>
+        public decimal Rabattbetrag => Math.Round(Zwischensumme * RabattProzent / 100m, 2);
+
+        /// <summary>
         /// Gibt die Bruttosumme zurück.
         /// </summary>
-        public decimal Bruttosumme => PC.Gesamtpreis;
+        public decimal Bruttosumme => Zwischensumme - Rabattbetrag;
 
         /// <summary>
         /// Berechnet die Mehrwertsteuer.

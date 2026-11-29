@@ -150,4 +150,15 @@ public class DatensatzTests
         Assert.Equal(pc.Id, zurueck.PcId);
         Assert.Equal(Finanzierung.Bar, zurueck.Finanzierung);
     }
+
+    [Fact]
+    public void Rechnung_AlterDatensatzOhneNeueFelder_HatStandardwerte()
+    {
+        var datensatz = System.Text.Json.JsonSerializer.Deserialize<RechnungDatensatz>(
+            "{\"Rechnungsnummer\":\"RE-2026-0001\",\"Datum\":\"2026-05-17T00:00:00\",\"KundeId\":\"00000000-0000-0000-0000-000000000001\",\"PcId\":\"00000000-0000-0000-0000-000000000002\",\"Finanzierung\":0}");
+        Assert.NotNull(datensatz);
+        Assert.Equal(1, datensatz!.Anzahl);
+        Assert.Equal(0m, datensatz.RabattProzent);
+        Assert.Null(datensatz.Faellig);
+    }
 }

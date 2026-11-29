@@ -33,7 +33,11 @@ namespace PCVerwaltung
 
             try
             {
-                var rechnung = new Rechnung(kunde, pc, finanzierung ?? Finanzierung.Rechnung);
+                var zahlungsart = finanzierung ?? Finanzierung.Rechnung;
+                int anzahl = (int)(NudAnzahl.Value ?? 1);
+                decimal rabattProzent = NudRabatt.Value ?? 0;
+                DateTime? faellig = zahlungsart == Finanzierung.Bar ? null : DateTime.Today.AddDays(App.Firma.ZahlungszielTage);
+                var rechnung = new Rechnung(kunde, pc, zahlungsart, anzahl, rabattProzent, faellig);
                 App.Rechnungen.Add(rechnung);
                 RechnungAnzeigen(rechnung);
             }
@@ -57,6 +61,11 @@ namespace PCVerwaltung
             TxtKunde.Text = string.Join(Environment.NewLine, adresszeilen.Where(zeile => !string.IsNullOrEmpty(zeile)));
 
             DgPositionen.ItemsSource = r.Positionen;
+            TxtZwischensumme.Text = $"Zwischensumme ({r.Anzahl} ×): {r.Zwischensumme:0.00} €";
+            TxtRabatt.IsVisible = r.RabattProzent > 0;
+            TxtRabatt.Text = $"Rabatt {r.RabattProzent:0.##} %: -{r.Rabattbetrag:0.00} €";
+            TxtFaellig.IsVisible = r.Faellig.HasValue;
+            TxtFaellig.Text = r.Faellig.HasValue ? $"Zahlbar bis {r.Faellig:dd.MM.yyyy}" : "";
             TxtNetto.Text = $"Netto: {r.Nettosumme:0.00} €";
             TxtMwst.Text = $"MwSt 19 %: {r.Mehrwertsteuer:0.00} €";
             TxtBrutto.Text = $"Brutto: {r.Bruttosumme:0.00} €";

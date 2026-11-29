@@ -65,4 +65,60 @@ public class RechnungTests
         Rechnung.ZaehlerFortsetzen(1);
         Assert.Equal(nummer + 1, LaufendeNummer(NeueRechnung()));
     }
+
+    private static Rechnung NeueRechnung(int anzahl, decimal rabatt, DateTime? faellig = null)
+    {
+        return new Rechnung(new Kunde("Muster", "12345", "Berlin"), NeuerPc(), Finanzierung.Rechnung, anzahl, rabatt, faellig);
+    }
+
+    [Fact]
+    public void Standardwerte_SindAnzahl1KeinRabattKeinFaellig()
+    {
+        var rechnung = NeueRechnung();
+        Assert.Equal(1, rechnung.Anzahl);
+        Assert.Equal(0m, rechnung.RabattProzent);
+        Assert.Null(rechnung.Faellig);
+        Assert.Equal(0m, rechnung.Rabattbetrag);
+    }
+
+    [Fact]
+    public void Anzahl3_VervielfachtZwischensummeUndBrutto()
+    {
+        var rechnung = NeueRechnung(3, 0m);
+        Assert.Equal(1920m, rechnung.Zwischensumme);
+        Assert.Equal(1920m, rechnung.Bruttosumme);
+    }
+
+    [Fact]
+    public void Rabatt10Prozent_ReduziertBrutto()
+    {
+        var rechnung = NeueRechnung(2, 10m);
+        Assert.Equal(128m, rechnung.Rabattbetrag);
+        Assert.Equal(1152m, rechnung.Bruttosumme);
+        Assert.Equal(Math.Round(1152m * 19m / 119m, 2), rechnung.Mehrwertsteuer);
+    }
+
+    [Fact]
+    public void Rabattbetrag_WirdAufZweiStellenGerundet()
+    {
+        var rechnung = NeueRechnung(1, 12.345m);
+        Assert.Equal(Math.Round(640m * 12.345m / 100m, 2), rechnung.Rabattbetrag);
+    }
+
+    [Fact]
+    public void Faellig_WirdGespeichert()
+    {
+        var datum = new DateTime(2026, 6, 30);
+        Assert.Equal(datum, NeueRechnung(1, 0m, datum).Faellig);
+    }
+
+    [Theory]
+    [InlineData(0, 0)]
+    [InlineData(-1, 0)]
+    [InlineData(1, 101)]
+    [InlineData(1, -1)]
+    public void UngueltigeWerte_WerfenArgumentException(int anzahl, int rabatt)
+    {
+        Assert.Throws<ArgumentException>(() => NeueRechnung(anzahl, rabatt));
+    }
 }
