@@ -26,7 +26,7 @@ namespace PCVerwaltung
         private void OnMenuGehaeuse(object? sender, RoutedEventArgs e)
         {
             var view = new GehaeuseView();
-            view.Saved += data =>
+            view.Gespeichert += data =>
             {
                 // TODO: hier weiterverarbeiten (DB speichern, Liste refreshen, etc.)
                 App.Cases.Add(data);

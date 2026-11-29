@@ -110,7 +110,7 @@ namespace PCVerwaltung
             => await EintragLoeschen(App.Kunden, KundenTabelle.SelectedItem as Kunde);
 
         private async void BeimBearbeitenGehaeuseKlicken(object? sender, RoutedEventArgs e)
-            => await EintragBearbeiten(App.Cases, GehaeuseTabelle.SelectedItem as Case, (eintrag, ersetzen) => { var ansicht = new GehaeuseView(); ansicht.ZumBearbeitenLaden(eintrag); ansicht.Saved += ersetzen; return ansicht; });
+            => await EintragBearbeiten(App.Cases, GehaeuseTabelle.SelectedItem as Case, (eintrag, ersetzen) => { var ansicht = new GehaeuseView(); ansicht.ZumBearbeitenLaden(eintrag); ansicht.Gespeichert += ersetzen; return ansicht; });
 
         private async void BeimBearbeitenCpuKlicken(object? sender, RoutedEventArgs e)
             => await EintragBearbeiten(App.CPUs, CpuTabelle.SelectedItem as CPU, (eintrag, ersetzen) => { var ansicht = new CpuView(); ansicht.ZumBearbeitenLaden(eintrag); ansicht.Gespeichert += ersetzen; return ansicht; });

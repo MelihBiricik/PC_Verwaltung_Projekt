@@ -1,32 +1,34 @@
 <UserControl x:Class="PCVerwaltung.GehaeuseView"
              xmlns="https://github.com/avaloniaui"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:PCVerwaltung.ViewModels"
+             x:DataType="vm:GehaeuseViewModel">
 
     <Grid Margin="12" MaxWidth="520" HorizontalAlignment="Left"
           RowDefinitions="Auto,Auto,Auto,Auto,*" ColumnDefinitions="160,*">
 
         <!-- Hersteller -->
         <TextBlock Text="Hersteller:" VerticalAlignment="Center" Margin="0,6"/>
-        <TextBox x:Name="txtHersteller" Grid.Column="1" Margin="0,4" MinWidth="300"/>
+        <TextBox Text="{Binding Hersteller}" Grid.Column="1" Margin="0,4" MinWidth="300"/>
 
         <!-- Modell -->
         <TextBlock Grid.Row="1" Text="Modell:" VerticalAlignment="Center" Margin="0,6"/>
-        <TextBox x:Name="txtModell" Grid.Row="1" Grid.Column="1" Margin="0,4"/>
+        <TextBox Text="{Binding Modell}" Grid.Row="1" Grid.Column="1" Margin="0,4"/>
 
         <!-- Preis -->
         <TextBlock Grid.Row="2" Text="Preis (€):" VerticalAlignment="Center" Margin="0,6"/>
-        <TextBox x:Name="txtPreis" Grid.Row="2" Grid.Column="1" Margin="0,4"/>
+        <TextBox Text="{Binding PreisText}" Grid.Row="2" Grid.Column="1" Margin="0,4"/>
 
         <!-- Formfaktor -->
         <TextBlock Grid.Row="3" Text="Formfaktor:" VerticalAlignment="Center" Margin="0,6"/>
-        <ComboBox x:Name="cmbFormfaktor" Grid.Row="3" Grid.Column="1" Margin="0,4"
+        <ComboBox ItemsSource="{Binding Formfaktorliste}" SelectedItem="{Binding Formfaktor}" Grid.Row="3" Grid.Column="1" Margin="0,4"
                   HorizontalAlignment="Stretch"/>
 
         <!-- Buttons -->
         <StackPanel Grid.Row="4" Grid.ColumnSpan="2" Orientation="Horizontal"
                     HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,12,0,0" Spacing="8">
-            <Button x:Name="btnSpeichern" Content="Speichern" MinWidth="110" Click="OnSaveClick"/>
-            <Button Content="Abbrechen" MinWidth="100" Click="OnCancelClick"/>
+            <Button Content="{Binding SpeichernText}" Command="{Binding SpeichernCommand}" MinWidth="110"/>
+            <Button Content="Abbrechen" Command="{Binding AbbrechenCommand}" MinWidth="100"/>
         </StackPanel>
     </Grid>
 </UserControl>
