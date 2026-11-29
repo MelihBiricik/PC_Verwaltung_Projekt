@@ -1,0 +1,138 @@
+using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.Threading.Tasks;
+using PCVerwaltung.Classes;
+using PCVerwaltung.ViewModels;
+using Xunit;
+
+namespace PCVerwaltung.Tests.ViewModels
+{
+    [Collection("Rechnungszaehler")]
+    public class RechnungViewModelTests
+    {
+        private static PC NeuesPc()
+        {
+            return new PC(
+                new Case("NZXT", "H5", 100m, Formfaktor.ATX),
+                new CPU("AMD", "5600X", 200m, 3.7, SockelTyp.AM4),
+                new Mainboard("MSI", "B550", 50m, Formfaktor.ATX, SockelTyp.AM4, RamTyp.DDR4, 4),
+                new Ram("Corsair", "Vengeance", 80m, 16, RamTyp.DDR4, 3200, 2),
+                new SSD("Samsung", "980", 70m, 1000, SsdSchnittstelle.NVMe),
+                new Netzteil("be quiet!", "Pure Power", 90m, 650, Effizienz.Gold),
+                50m
+            );
+        }
+
+        [Fact]
+        public async Task Erstellen_OhneKundeUndPC_MeldungAnzeigen()
+        {
+            var rechnungen = new ObservableCollection<Rechnung>();
+            var kunden = new ObservableCollection<Kunde>();
+            var pcs = new ObservableCollection<PC>();
+            var meldungen = new List<(string, string)>();
+            var antwort = true;
+            var zahlungszielTage = () => 14;
+
+            var vm = new RechnungViewModel(rechnungen, kunden, pcs, zahlungszielTage);
+
+            vm.MeldungAnzeigen += (t, x) => { meldungen.Add((t, x)); return Task.CompletedTask; };
+            vm.BestaetigungAnfordern += (t, x) => Task.FromResult(antwort);
+
+            await vm.ErstellenCommand.ExecuteAsync(null);
+
+            Assert.Contains(("Auswahl unvollständig", "Bitte Kunde und PC auswählen."), meldungen);
+            Assert.Empty(rechnungen);
+        }
+
+        [Fact]
+        public async Task Erstellen_MitKundeUndPC_ErstelltRechnung()
+        {
+            var rechnungen = new ObservableCollection<Rechnung>();
+            var kunden = new ObservableCollection<Kunde> { new Kunde("Muster", "12345", "Berlin") };
+            var pcs = new ObservableCollection<PC> { NeuesPc() };
+            var meldungen = new List<(string, string)>();
+            var antwort = true;
+            var zahlungszielTage = () => 14;
+
+            var vm = new RechnungViewModel(rechnungen, kunden, pcs, zahlungszielTage);
+
+            vm.MeldungAnzeigen += (t, x) => { meldungen.Add((t, x)); return Task.CompletedTask; };
+            vm.BestaetigungAnfordern += (t, x) => Task.FromResult(antwort);
+
+            vm.AusgewaehlterKunde = kunden[0];
+            vm.AusgewaehlterPc = pcs[0];
+            vm.Anzahl = 2;
+            vm.Rabatt = 10;
+            vm.AusgewaehlteZahlungsart = Finanzierung.Rechnung;
+
+            await vm.ErstellenCommand.ExecuteAsync(null);
+
+            Assert.Empty(meldungen);
+            Assert.Single(rechnungen);
+            var rechnung = rechnungen[0];
+            Assert.Equal(2, rechnung.Anzahl);
+            Assert.Equal(10, rechnung.RabattProzent);
+            Assert.Equal(vm.AusgewaehlteRechnung, rechnung);
+            Assert.True(vm.KannPdfSpeichern);
+            Assert.Equal(DateTime.Today.AddDays(14), rechnung.Faellig);
+
+            vm.AusgewaehlteZahlungsart = Finanzierung.Bar;
+            await vm.ErstellenCommand.ExecuteAsync(null);
+
+            Assert.Equal(2, rechnungen.Count);
+            var barRechnung = rechnungen[1];
+            Assert.Null(barRechnung.Faellig);
+        }
+
+        [Fact]
+        public async Task Stornieren_StorniertRechnung()
+        {
+            var rechnungen = new ObservableCollection<Rechnung>();
+            var kunden = new ObservableCollection<Kunde> { new Kunde("Muster", "12345", "Berlin") };
+            var pcs = new ObservableCollection<PC> { NeuesPc() };
+            var meldungen = new List<(string, string)>();
+            var antwort = true;
+            var zahlungszielTage = () => 14;
+
+            var vm = new RechnungViewModel(rechnungen, kunden, pcs, zahlungszielTage);
+
+            vm.MeldungAnzeigen += (t, x) => { meldungen.Add((t, x)); return Task.CompletedTask; };
+            vm.BestaetigungAnfordern += (t, x) => Task.FromResult(antwort);
+
+            vm.AusgewaehlterKunde = kunden[0];
+            vm.AusgewaehlterPc = pcs[0];
+            vm.Anzahl = 2;
+            vm.Rabatt = 10;
+            vm.AusgewaehlteZahlungsart = Finanzierung.Rechnung;
+
+            await vm.ErstellenCommand.ExecuteAsync(null);
+            var originalRechnung = rechnungen[0];
+            vm.AusgewaehlteRechnung = originalRechnung;
+
+            antwort = false;
+            await vm.StornierenCommand.ExecuteAsync(null);
+            Assert.Single(rechnungen);
+
+            antwort = true;
+            await vm.StornierenCommand.ExecuteAsync(null);
+            Assert.Equal(2, rechnungen.Count);
+            Assert.True(vm.AusgewaehlteRechnung.IstStorno);
+            Assert.False(vm.KannStornieren);
+
+            vm.AusgewaehlteRechnung = originalRechnung;
+            Assert.StartsWith("storniert durch", vm.StornoHinweis);
+        }
+
+        [Fact]
+        public void KannStornieren_FalseWennNichtsAusgewaehlt()
+        {
+            var rechnungen = new ObservableCollection<Rechnung>();
+            var kunden = new ObservableCollection<Kunde> { new Kunde("Muster", "12345", "Berlin") };
+            var pcs = new ObservableCollection<PC> { NeuesPc() };
+            var vm = new RechnungViewModel(rechnungen, kunden, pcs, () => 14);
+
+            Assert.False(vm.KannStornieren);
+        }
+    }
+}

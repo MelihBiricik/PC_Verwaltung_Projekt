@@ -1,12 +1,14 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:local="using:PCVerwaltung"
-             x:Class="PCVerwaltung.UmsatzView">
+             xmlns:vm="using:PCVerwaltung.ViewModels"
+             x:Class="PCVerwaltung.UmsatzView"
+             x:DataType="vm:UmsatzViewModel">
     
     <StackPanel Margin="16" Spacing="8">
-        <TextBlock x:Name="TxtHinweis" Text="Noch keine Rechnungen" IsVisible="False"/>
+        <TextBlock Text="Noch keine Rechnungen" IsVisible="{Binding HatKeineDaten}"/>
         
-        <DataGrid x:Name="DgUmsatz" AutoGenerateColumns="False" IsReadOnly="True">
+        <DataGrid AutoGenerateColumns="False" IsReadOnly="True" ItemsSource="{Binding Monate}" IsVisible="{Binding HatDaten}">
             <DataGrid.Columns>
                 <DataGridTextColumn Header="Monat" Binding="{Binding Monatsname}" x:DataType="local:Monatsumsatz"/>
                 <DataGridTextColumn Header="Anzahl Rechnungen" Binding="{Binding AnzahlRechnungen}" x:DataType="local:Monatsumsatz"/>
@@ -16,6 +18,6 @@
             </DataGrid.Columns>
         </DataGrid>
         
-        <TextBlock x:Name="TxtGesamt" FontWeight="Bold"/>
+        <TextBlock Text="{Binding GesamtText}" FontWeight="Bold" IsVisible="{Binding HatDaten}"/>
     </StackPanel>
 </UserControl>
