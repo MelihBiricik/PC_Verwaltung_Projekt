@@ -11,6 +11,10 @@ namespace PCVerwaltung.ViewModels
 {
     public partial class RechnungViewModel : ObservableObject
     {
+        // Felder
+        private readonly Func<int> _zahlungszielTage;
+        private readonly ObservableCollection<Rechnung> _quelle;
+
         // Konstruktor
         public RechnungViewModel(
             ObservableCollection<Rechnung> rechnungen,
@@ -31,8 +35,6 @@ namespace PCVerwaltung.ViewModels
         public ObservableCollection<PC> PCs { get; }
         public ObservableCollection<Rechnung> Rechnungen { get; }
         public IEnumerable<Finanzierung> Zahlungsarten => Enum.GetValues<Finanzierung>();
-        private readonly Func<int> _zahlungszielTage;
-        private readonly ObservableCollection<Rechnung> _quelle;
 
         // Events
         public event Func<string, string, Task>? MeldungAnzeigen;
