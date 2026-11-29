@@ -1,9 +1,9 @@
 <UserControl x:Class="PCVerwaltung.PcBuilderView"
              xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:local="using:PCVerwaltung"
+             xmlns:vm="using:PCVerwaltung.ViewModels"
              xmlns:klassen="using:PCVerwaltung.Classes"
-             x:DataType="local:AppData"
+             x:DataType="vm:PcBuilderViewModel"
              xmlns:controls="clr-namespace:Material.Styles.Controls;assembly=Material.Styles"
              xmlns:icons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia">
 
@@ -22,8 +22,8 @@
             <controls:Card Margin="0,0,12,0" Padding="12">
                 <StackPanel>
                     <TextBlock Text="Auswahl Gehäuse:" Margin="0,0,8,4"/>
-                    <ComboBox x:Name="CmbCase" SelectionChanged="BeiAuswahlGeaendert" ItemsSource="{Binding Cases}"
-                              SelectedIndex="0" MinWidth="240" HorizontalAlignment="Stretch">
+                    <ComboBox ItemsSource="{Binding GehaeuseListe}" SelectedItem="{Binding AusgewaehltesGehaeuse}"
+                              MinWidth="240" HorizontalAlignment="Stretch">
                         <ComboBox.ItemTemplate>
                             <DataTemplate x:DataType="klassen:Case">
                                 <TextBlock>
@@ -44,8 +44,8 @@
             <controls:Card Grid.Column="1" Margin="0,0,12,0" Padding="12">
                 <StackPanel>
                     <TextBlock Text="Auswahl Mainboard:" Margin="0,0,8,4"/>
-                    <ComboBox x:Name="CmbMainboard" SelectionChanged="BeiAuswahlGeaendert" ItemsSource="{Binding Mainboards}"
-                              SelectedIndex="0" MinWidth="240" HorizontalAlignment="Stretch">
+                    <ComboBox ItemsSource="{Binding MainboardListe}" SelectedItem="{Binding AusgewaehltesMainboard}"
+                              MinWidth="240" HorizontalAlignment="Stretch">
                         <ComboBox.ItemTemplate>
                             <DataTemplate x:DataType="klassen:Mainboard">
                                 <TextBlock>
@@ -68,8 +68,8 @@
             <controls:Card Grid.Column="2" Padding="12">
                 <StackPanel>
                     <TextBlock Text="Auswahl CPU:" Margin="0,0,8,4"/>
-                    <ComboBox x:Name="CmbCpu" SelectionChanged="BeiAuswahlGeaendert" ItemsSource="{Binding CPUs}"
-                              SelectedIndex="0" MinWidth="240" HorizontalAlignment="Stretch">
+                    <ComboBox ItemsSource="{Binding CpuListe}" SelectedItem="{Binding AusgewaehlteCpu}"
+                              MinWidth="240" HorizontalAlignment="Stretch">
                         <ComboBox.ItemTemplate>
                             <DataTemplate x:DataType="klassen:CPU">
                                 <TextBlock>
@@ -94,8 +94,8 @@
             <controls:Card Grid.Column="0" Margin="0,0,12,0" Padding="12">
                 <StackPanel>
                     <TextBlock Text="Auswahl RAM:" Margin="0,0,8,4"/>
-                    <ComboBox x:Name="CmbRam" ItemsSource="{Binding Rams}" SelectionChanged="BeiAuswahlGeaendert"
-                              SelectedIndex="0" MinWidth="240" HorizontalAlignment="Stretch">
+                    <ComboBox ItemsSource="{Binding RamListe}" SelectedItem="{Binding AusgewaehlterRam}"
+                              MinWidth="240" HorizontalAlignment="Stretch">
                         <ComboBox.ItemTemplate>
                             <DataTemplate x:DataType="klassen:Ram">
                                 <TextBlock Text="{Binding Modell}"/>
@@ -108,8 +108,8 @@
             <controls:Card Grid.Column="1" Margin="0,0,12,0" Padding="12">
                 <StackPanel>
                     <TextBlock Text="Auswahl SSD:" Margin="0,0,8,4"/>
-                    <ComboBox x:Name="CmbSsd" ItemsSource="{Binding SSDs}" SelectionChanged="BeiAuswahlGeaendert"
-                              SelectedIndex="0" MinWidth="240" HorizontalAlignment="Stretch">
+                    <ComboBox ItemsSource="{Binding SsdListe}" SelectedItem="{Binding AusgewaehlteSsd}"
+                              MinWidth="240" HorizontalAlignment="Stretch">
                         <ComboBox.ItemTemplate>
                             <DataTemplate x:DataType="klassen:SSD">
                                 <TextBlock Text="{Binding Modell}"/>
@@ -122,8 +122,8 @@
             <controls:Card Grid.Column="2" Margin="0" Padding="12">
                 <StackPanel>
                     <TextBlock Text="Auswahl Netzteil:" Margin="0,0,8,4"/>
-                    <ComboBox x:Name="CmbNetzteil" ItemsSource="{Binding Netzteile}" SelectionChanged="BeiAuswahlGeaendert"
-                              SelectedIndex="0" MinWidth="240" HorizontalAlignment="Stretch">
+                    <ComboBox ItemsSource="{Binding NetzteilListe}" SelectedItem="{Binding AusgewaehltesNetzteil}"
+                              MinWidth="240" HorizontalAlignment="Stretch">
                         <ComboBox.ItemTemplate>
                             <DataTemplate x:DataType="klassen:Netzteil">
                                 <TextBlock Text="{Binding Modell}"/>
@@ -139,15 +139,14 @@
             <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" HorizontalAlignment="Right"
                         Margin="0,0,0,8" Spacing="12">
                 <TextBlock Text="Montagepauschale (€):" VerticalAlignment="Center"/>
-                <TextBox x:Name="TxtMontagepauschale" Text="0" MinWidth="100"
-                         TextChanged="BeiPauschaleGeaendert"/>
-                <TextBlock x:Name="TxtGesamtpreis" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                <Button Content="In PC-Liste speichern" Click="OnSaveClick"/>
+                <TextBox Text="{Binding MontagepauschaleText}" MinWidth="100"/>
+                <TextBlock Text="{Binding GesamtpreisText}" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                <Button Content="In PC-Liste speichern" Command="{Binding SpeichernCommand}"/>
             </StackPanel>
 
             <!-- PC-Liste -->
             <controls:Card Padding="8">
-                <DataGrid x:Name="dgPCs" ItemsSource="{Binding PCs}"
+                <DataGrid x:Name="dgPCs" ItemsSource="{Binding PcListe}"
                           AutoGenerateColumns="False" IsReadOnly="True"
                           HeadersVisibility="Column" Margin="0,4,0,0">
                     <DataGrid.Columns>
