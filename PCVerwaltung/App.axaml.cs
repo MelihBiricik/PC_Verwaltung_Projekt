@@ -1,3 +1,4 @@
+using System;
 using System.Collections.ObjectModel;
 using System.Threading.Tasks;
 using Avalonia;
@@ -83,6 +84,22 @@ namespace PCVerwaltung
         };
 
         public static ObservableCollection<Rechnung> Rechnungen { get; } = new();
+
+        private static Firma _firma = new("PC-Verwaltung GmbH", "Musterstraße 1", "10115", "Berlin", 14);
+
+        /// <summary>Die eigenen Firmendaten (Rechnungskopf); Setzen speichert in firma.json.</summary>
+        public static Firma Firma
+        {
+            get => _firma;
+            set
+            {
+                _firma = value ?? throw new ArgumentException("Firma ist Pflicht.");
+                Datenspeicher.FirmaSpeichern(_firma);
+            }
+        }
+
+        /// <summary>Setzt die Firmendaten ohne zu speichern (beim Laden).</summary>
+        internal static void FirmaOhneSpeichern(Firma firma) => _firma = firma;
 
         /// <summary>DataContext für die Views (Bindings brauchen Instanz-Properties).</summary>
         public static AppData Data { get; } = new();
