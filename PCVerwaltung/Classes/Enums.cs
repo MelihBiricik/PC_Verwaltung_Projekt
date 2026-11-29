@@ -23,9 +23,7 @@ namespace PCVerwaltung.Classes
 
     public enum Finanzierung
     {
-        Rechnung,
-        Bar,
-        Ratenzahlung,
-        Leasing
+        Barkauf,
+        Finanzierung
     }
 }

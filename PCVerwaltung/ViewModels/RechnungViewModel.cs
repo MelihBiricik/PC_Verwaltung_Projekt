@@ -13,6 +13,7 @@ namespace PCVerwaltung.ViewModels
     {
         // Felder
         private readonly Func<int> _zahlungszielTage;
+        private readonly Func<Firma> _firma;
         private readonly ObservableCollection<Rechnung> _quelle;
 
         // Konstruktor
@@ -20,12 +21,14 @@ namespace PCVerwaltung.ViewModels
             ObservableCollection<Rechnung> rechnungen,
             ObservableCollection<Kunde> kunden,
             ObservableCollection<PC> pcs,
-            Func<int> zahlungszielTage)
+            Func<int> zahlungszielTage,
+            Func<Firma>? firma = null)
         {
             _quelle = rechnungen;
             Kunden = kunden;
             PCs = pcs;
             _zahlungszielTage = zahlungszielTage;
+            _firma = firma ?? (() => App.Firma);
             Rechnungen = new ObservableCollection<Rechnung>();
             ListeAktualisieren();
         }
@@ -66,13 +69,14 @@ namespace PCVerwaltung.ViewModels
         private PC? _ausgewaehlterPc;
 
         [ObservableProperty]
-        private Finanzierung _ausgewaehlteZahlungsart = Finanzierung.Rechnung;
+        private Finanzierung _ausgewaehlteZahlungsart = Finanzierung.Barkauf;
 
         [ObservableProperty]
         private decimal? _anzahl = 1;
 
+        // null = Laufzeit-Vorgabe der Firma
         [ObservableProperty]
-        private decimal? _rabatt = 0;
+        private decimal? _laufzeitMonate;
 
         [ObservableProperty]
         [NotifyCanExecuteChangedFor(nameof(StornierenCommand))]
@@ -155,7 +159,16 @@ namespace PCVerwaltung.ViewModels
         public string NettoText => AusgewaehlteRechnung != null ? $"Netto: {AusgewaehlteRechnung.Nettosumme:0.00} €" : "";
         public string MwstText => AusgewaehlteRechnung != null ? $"MwSt 19 %: {AusgewaehlteRechnung.Mehrwertsteuer:0.00} €" : "";
         public string BruttoText => AusgewaehlteRechnung != null ? $"Brutto: {AusgewaehlteRechnung.Bruttosumme:0.00} €" : "";
-        public string ZahlungsartText => AusgewaehlteRechnung != null ? $"Zahlungsart: {AusgewaehlteRechnung.Finanzierung}" : "";
+        public string ZahlungsartText => AusgewaehlteRechnung != null ? ZahlungsartBeschreiben(AusgewaehlteRechnung) : "";
+
+        private static string ZahlungsartBeschreiben(Rechnung r)
+        {
+            if (!r.IstFinanzierung)
+            {
+                return $"Zahlungsart: {r.Finanzierung}";
+            }
+            return $"Zahlungsart: {r.Finanzierung} ({r.LaufzeitMonate} Monate à {r.MonatlicheRate:0.00} €, Zins {r.Jahreszins:0.##} %, Endpreis {r.Endpreis:0.00} €)";
+        }
 
         // Commands
         [RelayCommand]
@@ -170,18 +183,12 @@ namespace PCVerwaltung.ViewModels
             try
             {
                 int anzahl = (int)(Anzahl ?? 1);
-                decimal rabatt = Rabatt ?? 0;
-                DateTime? faellig = AusgewaehlteZahlungsart == Finanzierung.Bar 
+                DateTime? faellig = AusgewaehlteZahlungsart == Finanzierung.Barkauf 
                     ? null 
                     : DateTime.Today.AddDays(_zahlungszielTage());
 
-                var r = new Rechnung(
-                    AusgewaehlterKunde, 
-                    AusgewaehlterPc, 
-                    AusgewaehlteZahlungsart, 
-                    anzahl, 
-                    rabatt, 
-                    faellig);
+                int? laufzeit = LaufzeitMonate.HasValue ? (int)LaufzeitMonate.Value : null;
+                var r = Rechnung.Neu(AusgewaehlterKunde, AusgewaehlterPc, AusgewaehlteZahlungsart, _firma(), anzahl, laufzeit, faellig);
 
                 _quelle.Add(r);
                 ListeAktualisieren();

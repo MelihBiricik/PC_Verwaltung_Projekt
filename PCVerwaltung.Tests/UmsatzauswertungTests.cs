@@ -21,7 +21,7 @@ public class UmsatzauswertungTests
 
     private Rechnung RechnungAm(DateTime datum, string nummer)
     {
-        return new Rechnung(new Kunde("Muster", "12345", "Berlin"), NeuerPc(), Finanzierung.Rechnung, nummer, datum);
+        return new Rechnung(new Kunde("Muster", "12345", "Berlin"), NeuerPc(), Finanzierung.Barkauf, nummer, datum);
     }
 
     [Fact]

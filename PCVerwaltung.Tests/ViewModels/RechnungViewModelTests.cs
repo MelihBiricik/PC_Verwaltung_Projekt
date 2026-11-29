@@ -63,8 +63,7 @@ namespace PCVerwaltung.Tests.ViewModels
             vm.AusgewaehlterKunde = kunden[0];
             vm.AusgewaehlterPc = pcs[0];
             vm.Anzahl = 2;
-            vm.Rabatt = 10;
-            vm.AusgewaehlteZahlungsart = Finanzierung.Rechnung;
+            vm.AusgewaehlteZahlungsart = Finanzierung.Finanzierung;
 
             await vm.ErstellenCommand.ExecuteAsync(null);
 
@@ -72,12 +71,13 @@ namespace PCVerwaltung.Tests.ViewModels
             Assert.Single(rechnungen);
             var rechnung = rechnungen[0];
             Assert.Equal(2, rechnung.Anzahl);
-            Assert.Equal(10, rechnung.RabattProzent);
+            Assert.Equal(0, rechnung.RabattProzent);
+            Assert.True(rechnung.IstFinanzierung);
             Assert.Equal(vm.AusgewaehlteRechnung, rechnung);
             Assert.True(vm.KannPdfSpeichern);
             Assert.Equal(DateTime.Today.AddDays(14), rechnung.Faellig);
 
-            vm.AusgewaehlteZahlungsart = Finanzierung.Bar;
+            vm.AusgewaehlteZahlungsart = Finanzierung.Barkauf;
             await vm.ErstellenCommand.ExecuteAsync(null);
 
             Assert.Equal(2, rechnungen.Count);
@@ -103,8 +103,7 @@ namespace PCVerwaltung.Tests.ViewModels
             vm.AusgewaehlterKunde = kunden[0];
             vm.AusgewaehlterPc = pcs[0];
             vm.Anzahl = 2;
-            vm.Rabatt = 10;
-            vm.AusgewaehlteZahlungsart = Finanzierung.Rechnung;
+            vm.AusgewaehlteZahlungsart = Finanzierung.Barkauf;
 
             await vm.ErstellenCommand.ExecuteAsync(null);
             var originalRechnung = rechnungen[0];

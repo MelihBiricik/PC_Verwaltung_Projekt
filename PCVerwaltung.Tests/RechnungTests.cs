@@ -21,7 +21,7 @@ public class RechnungTests
 
     private static Rechnung NeueRechnung()
     {
-        return new Rechnung(new Kunde("Muster", "12345", "Berlin"), NeuerPc(), Finanzierung.Rechnung);
+        return new Rechnung(new Kunde("Muster", "12345", "Berlin"), NeuerPc(), Finanzierung.Barkauf);
     }
 
     private static int LaufendeNummer(Rechnung rechnung)
@@ -68,7 +68,7 @@ public class RechnungTests
 
     private static Rechnung NeueRechnung(int anzahl, decimal rabatt, DateTime? faellig = null)
     {
-        return new Rechnung(new Kunde("Muster", "12345", "Berlin"), NeuerPc(), Finanzierung.Rechnung, anzahl, rabatt, faellig);
+        return new Rechnung(new Kunde("Muster", "12345", "Berlin"), NeuerPc(), Finanzierung.Barkauf, anzahl, rabatt, faellig);
     }
 
     [Fact]
@@ -108,7 +108,7 @@ public class RechnungTests
         var ssd = new SSD("Samsung", "980", 70m, 1000, SsdSchnittstelle.NVMe);
         var netzteil = new Netzteil("be quiet!", "Pure Power", 90m, 650, Effizienz.Gold);
         var pc = new PC(gehaeuse, cpu, mainboard, ram, ssd, netzteil, 410m);
-        var rechnung = new Rechnung(new Kunde("Muster", "12345", "Berlin"), pc, Finanzierung.Rechnung, 2, 10m);
+        var rechnung = new Rechnung(new Kunde("Muster", "12345", "Berlin"), pc, Finanzierung.Barkauf, 2, 10m);
         Assert.Equal(2000m, rechnung.Zwischensumme);
         Assert.Equal(200m, rechnung.Rabattbetrag);
         Assert.Equal(1800.00m, rechnung.Bruttosumme);
