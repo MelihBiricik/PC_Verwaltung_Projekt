@@ -242,6 +242,18 @@ namespace PCVerwaltung.Classes
         public decimal Rabattbetrag => Math.Round(Zwischensumme * RabattProzent / 100m, 2);
 
         /// <summary>
+        /// Gibt den Rabatt-Text mit explizitem Vorzeichen zurück (bei Storno +, sonst -).
+        /// </summary>
+        public string RabattText
+        {
+            get
+            {
+                string zeichen = IstStorno ? "+" : "-";
+                return $"Rabatt {RabattProzent:0.##} %: {zeichen}{Math.Abs(Rabattbetrag):0.00} €";
+            }
+        }
+
+        /// <summary>
         /// Gibt die Bruttosumme zurück.
         /// </summary>
         public decimal Bruttosumme => Zwischensumme - Rabattbetrag;

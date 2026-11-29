@@ -86,7 +86,7 @@ namespace PCVerwaltung
             if (_rechnung.RabattProzent > 0)
             {
                 spalte.Item().Text($"Zwischensumme: {_rechnung.Zwischensumme:0.00} €");
-                spalte.Item().Text($"Rabatt {_rechnung.RabattProzent:0.##} %: {-_rechnung.Rabattbetrag:0.00} €");
+                spalte.Item().Text(_rechnung.RabattText);
             }
             spalte.Item().Text($"Netto: {_rechnung.Nettosumme:0.00} €");
             spalte.Item().Text($"MwSt 19 %: {_rechnung.Mehrwertsteuer:0.00} €");

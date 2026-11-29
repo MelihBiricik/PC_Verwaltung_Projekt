@@ -145,7 +145,7 @@ namespace PCVerwaltung.ViewModels
         public IEnumerable<Rechnungsposition> Positionen => AusgewaehlteRechnung?.Positionen ?? Array.Empty<Rechnungsposition>();
         public string ZwischensummeText => AusgewaehlteRechnung != null ? $"Zwischensumme ({AusgewaehlteRechnung.Anzahl} ×): {AusgewaehlteRechnung.Zwischensumme:0.00} €" : "";
         public bool RabattSichtbar => AusgewaehlteRechnung?.RabattProzent > 0;
-        public string RabattText => AusgewaehlteRechnung != null ? $"Rabatt {AusgewaehlteRechnung.RabattProzent:0.##} %: {-AusgewaehlteRechnung.Rabattbetrag:0.00} €" : "";
+        public string RabattText => AusgewaehlteRechnung != null ? AusgewaehlteRechnung.RabattText : "";
         public bool FaelligSichtbar => AusgewaehlteRechnung?.Faellig.HasValue ?? false;
         public string FaelligText => AusgewaehlteRechnung != null && AusgewaehlteRechnung.Faellig.HasValue ? $"Zahlbar bis {AusgewaehlteRechnung.Faellig:dd.MM.yyyy}" : "";
         public string NettoText => AusgewaehlteRechnung != null ? $"Netto: {AusgewaehlteRechnung.Nettosumme:0.00} €" : "";
