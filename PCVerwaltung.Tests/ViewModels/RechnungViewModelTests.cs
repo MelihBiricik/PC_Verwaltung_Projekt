@@ -126,7 +126,10 @@ namespace PCVerwaltung.Tests.ViewModels
         [Fact]
         public void KannStornieren_FalseWennNichtsAusgewaehlt()
         {
-            var vm = new RechnungViewModel(new ObservableCollection<Rechnung>(), new ObservableCollection<Kunde>(), new ObservableCollection<PC>(), () => 14);
+            var rechnungen = new ObservableCollection<Rechnung>();
+            var kunden = new ObservableCollection<Kunde> { new Kunde("Muster", "12345", "Berlin") };
+            var pcs = new ObservableCollection<PC> { NeuesPc() };
+            var vm = new RechnungViewModel(rechnungen, kunden, pcs, () => 14);
 
             Assert.False(vm.KannStornieren);
         }
@@ -158,18 +161,24 @@ namespace PCVerwaltung.Tests.ViewModels
         public void LowKunde_SperrtFinanzierung()
         {
             var kundeLow = new Kunde("Low", "12345", "Berlin", ranking: Ranking.LOW);
-            var rechnungen = new ObservableCollection<Rechnung>();
-            var pcs = new ObservableCollection<PC> { NeuesPc() };
-            var vm = new RechnungViewModel(rechnungen, new ObservableCollection<Kunde> { new Kunde("Muster", "12345", "Berlin") }, pcs, () => 14);
+            var vm = new RechnungViewModel(new ObservableCollection<Rechnung>(), new ObservableCollection<Kunde> { kundeLow }, new ObservableCollection<PC>(), () => 14);
 
-            vm.AusgewaehlterPc = pcs[0];
-            vm.AusgewaehlterKunde = new Kunde("Muster", "12345", "Berlin");
             vm.AusgewaehlteZahlungsart = Finanzierung.Finanzierung;
             vm.AusgewaehlterKunde = kundeLow;
 
             Assert.True(vm.FinanzierungGesperrt);
-            Assert.True(vm.FinanzierungHinweisSichtbar);
             Assert.True(vm.IstBarkauf);
+        }
+
+        [Fact]
+        public void Finanzierung_OhnePc_VorschauFaelltZurueck()
+        {
+            var vm = new RechnungViewModel(new ObservableCollection<Rechnung>(), new ObservableCollection<Kunde>(), new ObservableCollection<PC>(), () => 14);
+
+            vm.AusgewaehlteZahlungsart = Finanzierung.Finanzierung;
+
+            Assert.Equal("Monatliche Rate: –", vm.VorschauRateText);
+            Assert.Equal("Endpreis: –", vm.VorschauEndpreisText);
         }
     }
 }

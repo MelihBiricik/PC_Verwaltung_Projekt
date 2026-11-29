@@ -38,7 +38,6 @@ namespace PCVerwaltung.ViewModels
         public ObservableCollection<Kunde> Kunden { get; }
         public ObservableCollection<PC> PCs { get; }
         public ObservableCollection<Rechnung> Rechnungen { get; }
-        public IEnumerable<Finanzierung> Zahlungsarten => Enum.GetValues<Finanzierung>();
 
         // Events
         public event Func<string, string, Task>? MeldungAnzeigen;
@@ -75,7 +74,7 @@ namespace PCVerwaltung.ViewModels
         [ObservableProperty]
         private decimal? _anzahl = 1;
 
-        // null = Laufzeit-Vorgabe der Firma
+        // Laufzeit in Monaten; wird im Konstruktor mit der Firmen-Vorgabe vorbelegt, null = Firmen-Vorgabe
         [ObservableProperty]
         private decimal? _laufzeitMonate;
 
@@ -194,28 +193,28 @@ namespace PCVerwaltung.ViewModels
 
         // Flags für Finanzierungseinschränkungen
         public bool FinanzierungGesperrt => AusgewaehlterKunde?.Ranking == Ranking.LOW;
-        public bool FinanzierungHinweisSichtbar => FinanzierungGesperrt;
         public string FinanzierungHinweis => "Kunden mit Ranking LOW dürfen nur bar zahlen.";
-        
+
         public bool VorschauBarkaufSichtbar => IstBarkauf;
         public bool VorschauFinanzierungSichtbar => IstFinanzierungGewaehlt;
 
         // Berechnungslogik für Vorschau
-        private decimal VorschauBetrag => (AusgewaehlterPc?.Gesamtpreis ?? 0m) * (int)(Anzahl ?? 1);
+        private decimal VorschauBetrag => (AusgewaehlterPc?.Gesamtpreis ?? 0m) * Math.Truncate(Anzahl ?? 1m);
         private decimal VorschauRabattProzent => AusgewaehlterKunde == null ? 0m : _firma().RabattFuer(AusgewaehlterKunde.Ranking);
         private decimal VorschauRabattBetrag => Math.Round(VorschauBetrag * VorschauRabattProzent / 100m, 2);
-        private int VorschauLaufzeit => (int)(LaufzeitMonate ?? _firma().LaufzeitMonate);
+        private decimal VorschauLaufzeit => Math.Truncate(LaufzeitMonate ?? _firma().LaufzeitMonate);
+        private bool VorschauRechenbar => VorschauBetrag > 0 && VorschauLaufzeit >= 1 && VorschauLaufzeit <= 120;
 
         // Text-Properties für Vorschau
         public string VorschauBarkaufpreisText => $"Barkaufpreis: {VorschauBetrag:0.00} €";
         public string VorschauRabattText => $"Rabatt {VorschauRabattProzent:0.##} %: -{VorschauRabattBetrag:0.00} €";
         public string VorschauKundenpreisText => $"Preis für den Kunden: {VorschauBetrag - VorschauRabattBetrag:0.00} €";
         public string VorschauZinssatzText => $"Zinssatz: {_firma().Jahreszins:0.##} % p. a.";
-        public string VorschauRateText => (VorschauLaufzeit >= 1 && VorschauLaufzeit <= 120)
-                                          ? $"Monatliche Rate: {Ratenrechner.MonatlicheRate(VorschauBetrag, _firma().Jahreszins, VorschauLaufzeit):0.00} €"
+        public string VorschauRateText => VorschauRechenbar
+                                          ? $"Monatliche Rate: {Ratenrechner.MonatlicheRate(VorschauBetrag, _firma().Jahreszins, (int)VorschauLaufzeit):0.00} €"
                                           : "Monatliche Rate: –";
-        public string VorschauEndpreisText => (VorschauLaufzeit >= 1 && VorschauLaufzeit <= 120)
-                                              ? $"Endpreis: {Ratenrechner.Endpreis(VorschauBetrag, _firma().Jahreszins, VorschauLaufzeit):0.00} €"
+        public string VorschauEndpreisText => VorschauRechenbar
+                                              ? $"Endpreis: {Ratenrechner.Endpreis(VorschauBetrag, _firma().Jahreszins, (int)VorschauLaufzeit):0.00} €"
                                               : "Endpreis: –";
 
         // Methode zur Aktualisierung der Vorschau
@@ -224,7 +223,6 @@ namespace PCVerwaltung.ViewModels
             OnPropertyChanged(nameof(IstBarkauf));
             OnPropertyChanged(nameof(IstFinanzierungGewaehlt));
             OnPropertyChanged(nameof(FinanzierungGesperrt));
-            OnPropertyChanged(nameof(FinanzierungHinweisSichtbar));
             OnPropertyChanged(nameof(VorschauBarkaufSichtbar));
             OnPropertyChanged(nameof(VorschauFinanzierungSichtbar));
             OnPropertyChanged(nameof(VorschauBarkaufpreisText));
@@ -279,8 +277,8 @@ namespace PCVerwaltung.ViewModels
             try
             {
                 int anzahl = (int)(Anzahl ?? 1);
-                DateTime? faellig = AusgewaehlteZahlungsart == Finanzierung.Barkauf 
-                    ? null 
+                DateTime? faellig = AusgewaehlteZahlungsart == Finanzierung.Barkauf
+                    ? null
                     : DateTime.Today.AddDays(_zahlungszielTage());
 
                 int? laufzeit = LaufzeitMonate.HasValue ? (int)LaufzeitMonate.Value : null;
@@ -302,7 +300,7 @@ namespace PCVerwaltung.ViewModels
             if (AusgewaehlteRechnung == null) return;
 
             bool ja = await BestaetigenAsync(
-                "Stornieren", 
+                "Stornieren",
                 $"Rechnung {AusgewaehlteRechnung.Rechnungsnummer} wirklich stornieren? Es wird eine Stornorechnung erstellt.");
 
             if (!ja) return;
