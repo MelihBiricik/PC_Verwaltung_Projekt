@@ -1,37 +1,39 @@
 <Window x:Class="PCVerwaltung.MainView"
         xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:PCVerwaltung.ViewModels"
+        x:DataType="vm:MainViewModel"
         Title="HardwareView" Height="600" Width="1000">
     <DockPanel>
         <!-- Menü oben -->
         <Menu DockPanel.Dock="Top">
             <MenuItem Header="_Hardware einpflegen">
-                <MenuItem Header="Gehäuse"   Click="OnMenuGehaeuse"/>
-                <MenuItem Header="Mainboard" Click="OnMenuMainboard"/>
-                <MenuItem Header="CPU"       Click="OnMenuCpu"/>
-                <MenuItem Header="RAM"       Click="OnMenuRam"/>
-                <MenuItem Header="SSD"       Click="OnMenuSsd"/>
-                <MenuItem Header="Netzteil"  Click="OnMenuNetzteil"/>
+                <MenuItem Header="Gehäuse" Command="{Binding OeffnenCommand}" CommandParameter="{x:Static vm:Ansicht.Gehaeuse}"/>
+                <MenuItem Header="Mainboard" Command="{Binding OeffnenCommand}" CommandParameter="{x:Static vm:Ansicht.Mainboard}"/>
+                <MenuItem Header="CPU" Command="{Binding OeffnenCommand}" CommandParameter="{x:Static vm:Ansicht.Cpu}"/>
+                <MenuItem Header="RAM" Command="{Binding OeffnenCommand}" CommandParameter="{x:Static vm:Ansicht.Ram}"/>
+                <MenuItem Header="SSD" Command="{Binding OeffnenCommand}" CommandParameter="{x:Static vm:Ansicht.Ssd}"/>
+                <MenuItem Header="Netzteil" Command="{Binding OeffnenCommand}" CommandParameter="{x:Static vm:Ansicht.Netzteil}"/>
                 <Separator/>
-                <MenuItem Header="Liste anzeigen" Click="OnMenuAllLists"/>
+                <MenuItem Header="Liste anzeigen" Command="{Binding OeffnenCommand}" CommandParameter="{x:Static vm:Ansicht.AlleListen}"/>
             </MenuItem>
             <MenuItem Header="PC-System">
-                <MenuItem Header="_Zusammenstellen"    Click="OnMenuPcSystemAssemble"/>
-                <MenuItem Header="_Rechnung erstellen" Click="OnMenuGenerateInvoice"/>
+                <MenuItem Header="Zusammenstellen" Command="{Binding OeffnenCommand}" CommandParameter="{x:Static vm:Ansicht.PcZusammenstellen}"/>
+                <MenuItem Header="Rechnung erstellen" Command="{Binding OeffnenCommand}" CommandParameter="{x:Static vm:Ansicht.Rechnung}"/>
             </MenuItem>
             <MenuItem Header="Auswertung">
-                <MenuItem Header="_Umsatz" Click="BeimMenueUmsatz"/>
+                <MenuItem Header="Umsatz" Command="{Binding OeffnenCommand}" CommandParameter="{x:Static vm:Ansicht.Umsatz}"/>
             </MenuItem>
             <MenuItem Header="Kunden">
-                <MenuItem Header="_Einpflegen" Click="BeimMenueKundeEinpflegen"/>
-                <MenuItem Header="_Bearbeiten" Click="BeimMenueKundeBearbeiten"/>
+                <MenuItem Header="Kunden Einpflegen" Command="{Binding OeffnenCommand}" CommandParameter="{x:Static vm:Ansicht.KundeEinpflegen}"/>
+                <MenuItem Header="Bearbeiten" Command="{Binding KundeBearbeitenCommand}"/>
             </MenuItem>
             <MenuItem Header="Einstellungen">
-                <MenuItem Header="_Firmendaten" Click="BeimMenueFirmendaten"/>
+                <MenuItem Header="Firmendaten" Command="{Binding OeffnenCommand}" CommandParameter="{x:Static vm:Ansicht.Firmendaten}"/>
             </MenuItem>
         </Menu>
 
         <!-- Inhaltsbereich -->
-        <ContentControl x:Name="ContentHost" Margin="16"/>
+        <ContentControl Content="{Binding AktuelleAnsicht}" Margin="16"/>
     </DockPanel>
 </Window>
