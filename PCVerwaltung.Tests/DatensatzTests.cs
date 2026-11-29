@@ -14,12 +14,12 @@ public class DatensatzTests
         return JsonSerializer.Deserialize<T>(json)!;
     }
 
-    private static Case NeuesGehaeuse() => new("NZXT", "H5", 99m, Formfaktor.ATX);
-    private static CPU NeueCpu() => new("AMD", "5600X", 199m, 3.7, SockelTyp.AM4);
-    private static Mainboard NeuesMainboard() => new("MSI", "B550", 150m, Formfaktor.ATX, SockelTyp.AM4, RamTyp.DDR4, 4);
-    private static Ram NeuerRam() => new("Corsair", "Vengeance", 89m, 16, RamTyp.DDR4, 3200, 2);
-    private static SSD NeueSsd() => new("Samsung", "980", 70m, 1000, SsdSchnittstelle.NVMe);
-    private static Netzteil NeuesNetzteil() => new("be quiet!", "Pure Power", 90m, 650, Effizienz.Gold);
+    private static Case NeuesGehaeuse() => new("NZXT", "H5", 79m, 99m, Formfaktor.ATX);
+    private static CPU NeueCpu() => new("AMD", "5600X", 159m, 199m, 3.7, SockelTyp.AM4);
+    private static Mainboard NeuesMainboard() => new("MSI", "B550", 120m, 150m, Formfaktor.ATX, SockelTyp.AM4, RamTyp.DDR4, 4);
+    private static Ram NeuerRam() => new("Corsair", "Vengeance", 71m, 89m, 16, RamTyp.DDR4, 3200, 2);
+    private static SSD NeueSsd() => new("Samsung", "980", 56m, 70m, 1000, SsdSchnittstelle.NVMe);
+    private static Netzteil NeuesNetzteil() => new("be quiet!", "Pure Power", 72m, 90m, 650, Effizienz.Gold);
     private static Kunde NeuerKunde() => new("Muster", "12345", "Berlin", "Max", "Hauptstr. 1", "max@example.de", "0301234");
 
     private static PC NeuerPc() => new(NeuesGehaeuse(), NeueCpu(), NeuesMainboard(), NeuerRam(), NeueSsd(), NeuesNetzteil(), 50m);
@@ -32,7 +32,8 @@ public class DatensatzTests
         Assert.Equal(original.Id, zurueck.Id);
         Assert.Equal(original.Hersteller, zurueck.Hersteller);
         Assert.Equal(original.Modell, zurueck.Modell);
-        Assert.Equal(original.Preis, zurueck.Preis);
+        Assert.Equal(original.EinkaufsPreis, zurueck.EinkaufsPreis);
+        Assert.Equal(original.VerkaufsPreis, zurueck.VerkaufsPreis);
         Assert.Equal(original.Formfaktor, zurueck.Formfaktor);
     }
 
@@ -44,7 +45,8 @@ public class DatensatzTests
         Assert.Equal(original.Id, zurueck.Id);
         Assert.Equal(original.Hersteller, zurueck.Hersteller);
         Assert.Equal(original.Modell, zurueck.Modell);
-        Assert.Equal(original.Preis, zurueck.Preis);
+        Assert.Equal(original.EinkaufsPreis, zurueck.EinkaufsPreis);
+        Assert.Equal(original.VerkaufsPreis, zurueck.VerkaufsPreis);
         Assert.Equal(original.Taktfrequenz, zurueck.Taktfrequenz);
         Assert.Equal(original.Sockel, zurueck.Sockel);
     }
@@ -57,7 +59,8 @@ public class DatensatzTests
         Assert.Equal(original.Id, zurueck.Id);
         Assert.Equal(original.Hersteller, zurueck.Hersteller);
         Assert.Equal(original.Modell, zurueck.Modell);
-        Assert.Equal(original.Preis, zurueck.Preis);
+        Assert.Equal(original.EinkaufsPreis, zurueck.EinkaufsPreis);
+        Assert.Equal(original.VerkaufsPreis, zurueck.VerkaufsPreis);
         Assert.Equal(original.Formfaktor, zurueck.Formfaktor);
         Assert.Equal(original.Sockel, zurueck.Sockel);
         Assert.Equal(original.RamTyp, zurueck.RamTyp);
@@ -71,7 +74,8 @@ public class DatensatzTests
         Assert.Equal(original.Id, zurueck.Id);
         Assert.Equal(original.Hersteller, zurueck.Hersteller);
         Assert.Equal(original.Modell, zurueck.Modell);
-        Assert.Equal(original.Preis, zurueck.Preis);
+        Assert.Equal(original.EinkaufsPreis, zurueck.EinkaufsPreis);
+        Assert.Equal(original.VerkaufsPreis, zurueck.VerkaufsPreis);
         Assert.Equal(original.KapazitaetGb, zurueck.KapazitaetGb);
         Assert.Equal(original.Typ, zurueck.Typ);
         Assert.Equal(original.TaktMhz, zurueck.TaktMhz);
@@ -85,7 +89,8 @@ public class DatensatzTests
         Assert.Equal(original.Id, zurueck.Id);
         Assert.Equal(original.Hersteller, zurueck.Hersteller);
         Assert.Equal(original.Modell, zurueck.Modell);
-        Assert.Equal(original.Preis, zurueck.Preis);
+        Assert.Equal(original.EinkaufsPreis, zurueck.EinkaufsPreis);
+        Assert.Equal(original.VerkaufsPreis, zurueck.VerkaufsPreis);
         Assert.Equal(original.KapazitaetGb, zurueck.KapazitaetGb);
         Assert.Equal(original.Schnittstelle, zurueck.Schnittstelle);
     }
@@ -98,7 +103,8 @@ public class DatensatzTests
         Assert.Equal(original.Id, zurueck.Id);
         Assert.Equal(original.Hersteller, zurueck.Hersteller);
         Assert.Equal(original.Modell, zurueck.Modell);
-        Assert.Equal(original.Preis, zurueck.Preis);
+        Assert.Equal(original.EinkaufsPreis, zurueck.EinkaufsPreis);
+        Assert.Equal(original.VerkaufsPreis, zurueck.VerkaufsPreis);
         Assert.Equal(original.LeistungWatt, zurueck.LeistungWatt);
         Assert.Equal(original.Zertifizierung, zurueck.Zertifizierung);
     }

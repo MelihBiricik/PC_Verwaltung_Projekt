@@ -20,7 +20,8 @@ namespace PCVerwaltung.Tests.ViewModels
         {
             vm.Hersteller = "AMD";
             vm.Modell = "Ryzen 5";
-            vm.PreisText = 199.5m.ToString(CultureInfo.CurrentCulture);
+            vm.VerkaufsPreisText = 199.5m.ToString(CultureInfo.CurrentCulture);
+            vm.EinkaufsPreisText = "0";
             vm.Taktfrequenz = 3.6m;
             vm.Sockel = ErsterSockel;
         }
@@ -51,7 +52,7 @@ namespace PCVerwaltung.Tests.ViewModels
             var cpu = Assert.Single(empfangen);
             Assert.Equal("AMD", cpu.Hersteller);
             Assert.Equal("Ryzen 5", cpu.Modell);
-            Assert.Equal(199.5m, cpu.Preis);
+            Assert.Equal(199.5m, cpu.VerkaufsPreis);
             Assert.Equal(3.6, cpu.Taktfrequenz);
         }
 
@@ -59,7 +60,7 @@ namespace PCVerwaltung.Tests.ViewModels
         public async Task Bearbeiten_BehaeltDieId()
         {
             var vm = NeuesViewModel();
-            var original = new CPU("Intel", "i5", 150m, 3.2, ErsterSockel);
+            var original = new CPU("Intel", "i5", 0m, 150m, 3.2, ErsterSockel);
             CPU? empfangen = null;
             vm.Gespeichert += c => empfangen = c;
 
@@ -76,13 +77,13 @@ namespace PCVerwaltung.Tests.ViewModels
         {
             var vm = NeuesViewModel();
             GueltigeEingabeSetzen(vm);
-            vm.ZumBearbeitenLaden(new CPU("Intel", "i5", 150m, 3.2, ErsterSockel));
+            vm.ZumBearbeitenLaden(new CPU("Intel", "i5", 0m, 150m, 3.2, ErsterSockel));
 
             vm.AbbrechenCommand.Execute(null);
 
             Assert.Equal("", vm.Hersteller);
             Assert.Equal("", vm.Modell);
-            Assert.Equal("", vm.PreisText);
+            Assert.Equal("", vm.VerkaufsPreisText);
             Assert.Equal(0m, vm.Taktfrequenz);
             Assert.Equal("Speichern", vm.SpeichernText);
             Assert.False(vm.HasErrors);
@@ -95,7 +96,7 @@ namespace PCVerwaltung.Tests.ViewModels
             await vm.SpeichernCommand.ExecuteAsync(null);
             Assert.True(vm.HasErrors);
 
-            vm.ZumBearbeitenLaden(new CPU("Intel", "i5", 150m, 3.2, ErsterSockel));
+            vm.ZumBearbeitenLaden(new CPU("Intel", "i5", 0m, 150m, 3.2, ErsterSockel));
 
             Assert.False(vm.HasErrors);
         }

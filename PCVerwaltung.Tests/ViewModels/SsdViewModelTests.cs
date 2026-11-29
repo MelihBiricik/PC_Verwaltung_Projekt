@@ -18,7 +18,8 @@ namespace PCVerwaltung.Tests.ViewModels
         {
             vm.Hersteller = "Samsung";
             vm.Modell = "980 Pro";
-            vm.PreisText = 299.99m.ToString(CultureInfo.CurrentCulture);
+            vm.VerkaufsPreisText = 299.99m.ToString(CultureInfo.CurrentCulture);
+            vm.EinkaufsPreisText = "0";
             vm.KapazitaetGbText = "1000";
             vm.Schnittstelle = SsdSchnittstelle.NVMe;
         }
@@ -49,7 +50,7 @@ namespace PCVerwaltung.Tests.ViewModels
             var ssd = Assert.Single(empfangen);
             Assert.Equal("Samsung", ssd.Hersteller);
             Assert.Equal("980 Pro", ssd.Modell);
-            Assert.Equal(299.99m, ssd.Preis);
+            Assert.Equal(299.99m, ssd.VerkaufsPreis);
             Assert.Equal(1000, ssd.KapazitaetGb);
             Assert.Equal(SsdSchnittstelle.NVMe, ssd.Schnittstelle);
         }
@@ -58,7 +59,7 @@ namespace PCVerwaltung.Tests.ViewModels
         public async Task Bearbeiten_BehaeltDieId()
         {
             var id = Guid.NewGuid();
-            var ssd = new SSD("Samsung", "980 Pro", 299.99m, 1000, SsdSchnittstelle.NVMe, id);
+            var ssd = new SSD("Samsung", "980 Pro", 0m, 299.99m, 1000, SsdSchnittstelle.NVMe, id);
             var vm = NeuesViewModel();
             vm.ZumBearbeitenLaden(ssd);
             var empfangen = new List<SSD>();
@@ -79,7 +80,7 @@ namespace PCVerwaltung.Tests.ViewModels
 
             Assert.Equal("", vm.Hersteller);
             Assert.Equal("", vm.Modell);
-            Assert.Equal("", vm.PreisText);
+            Assert.Equal("", vm.VerkaufsPreisText);
             Assert.Equal("", vm.KapazitaetGbText);
             Assert.Equal("Speichern", vm.SpeichernText);
         }

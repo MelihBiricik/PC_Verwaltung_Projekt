@@ -10,14 +10,14 @@ namespace PCVerwaltung.Classes
     {
         public Formfaktor Formfaktor { get; }
 
-        public Case(string hersteller, string modell, decimal preis, Formfaktor formfaktor, Guid? id = null) : base(hersteller, modell, preis, id)
+        public Case(string hersteller, string modell, decimal einkaufsPreis, decimal verkaufsPreis, Formfaktor formfaktor, Guid? id = null) : base(hersteller, modell, einkaufsPreis, verkaufsPreis, id)
         {
             Formfaktor = formfaktor;
         }
 
         public override string ToString()
         {
-            return $"{Hersteller} {Modell} ({Formfaktor}) – {Preis:0.00} €";
+            return $"{Hersteller} {Modell} ({Formfaktor}) – {VerkaufsPreis:0.00} €";
         }
     }
 }

@@ -14,56 +14,56 @@ namespace PCVerwaltung
     {
         public static ObservableCollection<Ram> Rams { get; } = new()
         {
-            new Ram("Corsair",   "Vengeance LPX", 49.90m, 16, RamTyp.DDR4, 3200, 2),
-            new Ram("G.Skill",   "Ripjaws V",      89.90m, 32, RamTyp.DDR4, 3600, 2),
-            new Ram("Kingston",  "Fury Beast",     99.90m, 16, RamTyp.DDR5, 5600, 2),
-            new Ram("Crucial",   "Pro",            119.90m, 32, RamTyp.DDR5, 6000, 2),
-            new Ram("Corsair",   "Dominator",      249.90m, 64, RamTyp.DDR5, 6400, 2),
+            new Ram("Corsair",   "Vengeance LPX", 39.92m, 49.90m, 16, RamTyp.DDR4, 3200, 2),
+            new Ram("G.Skill",   "Ripjaws V",      71.92m, 89.90m, 32, RamTyp.DDR4, 3600, 2),
+            new Ram("Kingston",  "Fury Beast",     79.92m, 99.90m, 16, RamTyp.DDR5, 5600, 2),
+            new Ram("Crucial",   "Pro",            95.92m, 119.90m, 32, RamTyp.DDR5, 6000, 2),
+            new Ram("Corsair",   "Dominator",      199.92m, 249.90m, 64, RamTyp.DDR5, 6400, 2),
         };
 
         public static ObservableCollection<SSD> SSDs { get; } = new()
         {
-            new SSD("Samsung", "980 Pro", 119.90m, 1000, SsdSchnittstelle.NVMe),
-            new SSD("Western Digital", "Black SN850X", 149.90m, 1000, SsdSchnittstelle.NVMe),
-            new SSD("Crucial", "P3 Plus", 69.90m, 500, SsdSchnittstelle.SATA),
-            new SSD("Kingston", "KC3000", 199.90m, 2000, SsdSchnittstelle.NVMe),
-            new SSD("ADATA", "XPG S11 Pro", 89.90m, 1000, SsdSchnittstelle.NVMe),
+            new SSD("Samsung", "980 Pro", 95.92m, 119.90m, 1000, SsdSchnittstelle.NVMe),
+            new SSD("Western Digital", "Black SN850X", 119.92m, 149.90m, 1000, SsdSchnittstelle.NVMe),
+            new SSD("Crucial", "P3 Plus", 55.92m, 69.90m, 500, SsdSchnittstelle.SATA),
+            new SSD("Kingston", "KC3000", 159.92m, 199.90m, 2000, SsdSchnittstelle.NVMe),
+            new SSD("ADATA", "XPG S11 Pro", 71.92m, 89.90m, 1000, SsdSchnittstelle.NVMe),
         };
 
         public static ObservableCollection<Netzteil> Netzteile { get; } = new()
         {
-            new Netzteil("be quiet!", "Pure Power 12 M", 99.90m, 750, Effizienz.Gold),
-            new Netzteil("Corsair", "RM750e", 119.90m, 750, Effizienz.Gold),
-            new Netzteil("Seasonic", "Focus GX-750", 129.90m, 750, Effizienz.Gold),
-            new Netzteil("MSI", "Mag A750BN", 79.90m, 750, Effizienz.Bronze),
-            new Netzteil("Cooler Master", "V750 Gold", 109.90m, 750, Effizienz.Gold),
+            new Netzteil("be quiet!", "Pure Power 12 M", 79.92m, 99.90m, 750, Effizienz.Gold),
+            new Netzteil("Corsair", "RM750e", 95.92m, 119.90m, 750, Effizienz.Gold),
+            new Netzteil("Seasonic", "Focus GX-750", 103.92m, 129.90m, 750, Effizienz.Gold),
+            new Netzteil("MSI", "Mag A750BN", 63.92m, 79.90m, 750, Effizienz.Bronze),
+            new Netzteil("Cooler Master", "V750 Gold", 87.92m, 109.90m, 750, Effizienz.Gold),
         };
 
         public static ObservableCollection<Case> Cases { get; } = new()
         {
-            new Case("Fractal Design", "Meshify 2", 119.90m, Formfaktor.ATX),
-            new Case("Cooler Master",  "NR400", 89.90m, Formfaktor.MicroATX),
-            new Case("NZXT",           "H1", 179.90m, Formfaktor.MiniITX),
-            new Case("be quiet!",      "Pure Base 500DX", 129.90m, Formfaktor.ATX),
-            new Case("Lian Li",        "O11 Dynamic", 119.90m, Formfaktor.ATX),
+            new Case("Fractal Design", "Meshify 2", 95.92m, 119.90m, Formfaktor.ATX),
+            new Case("Cooler Master",  "NR400", 71.92m, 89.90m, Formfaktor.MicroATX),
+            new Case("NZXT",           "H1", 143.92m, 179.90m, Formfaktor.MiniITX),
+            new Case("be quiet!",      "Pure Base 500DX", 103.92m, 129.90m, Formfaktor.ATX),
+            new Case("Lian Li",        "O11 Dynamic", 95.92m, 119.90m, Formfaktor.ATX),
         };
 
         public static ObservableCollection<CPU> CPUs { get; } = new()
         {
-            new CPU("AMD", "Ryzen 7 7800X3D", 479.90m, 4.2, SockelTyp.AM5),
-            new CPU("Intel", "Core i5-13600K", 359.90m, 3.5, SockelTyp.LGA1700),
-            new CPU("AMD", "Ryzen 5 5600", 169.90m, 3.5, SockelTyp.AM4),
-            new CPU("Intel", "Core i7-12700F", 299.90m, 2.1, SockelTyp.LGA1700),
-            new CPU("AMD", "Ryzen 7 5700G", 229.90m, 3.8, SockelTyp.AM4),
+            new CPU("AMD", "Ryzen 7 7800X3D", 383.92m, 479.90m, 4.2, SockelTyp.AM5),
+            new CPU("Intel", "Core i5-13600K", 287.92m, 359.90m, 3.5, SockelTyp.LGA1700),
+            new CPU("AMD", "Ryzen 5 5600", 135.92m, 169.90m, 3.5, SockelTyp.AM4),
+            new CPU("Intel", "Core i7-12700F", 239.92m, 299.90m, 2.1, SockelTyp.LGA1700),
+            new CPU("AMD", "Ryzen 7 5700G", 183.92m, 229.90m, 3.8, SockelTyp.AM4),
         };
 
         public static ObservableCollection<Mainboard> Mainboards { get; } = new()
         {
-            new Mainboard("ASUS",     "TUF GAMING B650-PLUS", 149.90m, Formfaktor.ATX,      SockelTyp.AM5, RamTyp.DDR5, 4),
-            new Mainboard("MSI",      "PRO B760M-A",          119.90m, Formfaktor.MicroATX, SockelTyp.LGA1700, RamTyp.DDR5, 4),
-            new Mainboard("Gigabyte", "B550I AORUS PRO AX",   99.90m, Formfaktor.MiniITX,  SockelTyp.AM4, RamTyp.DDR4, 2),
-            new Mainboard("ASRock",   "B650M Pro RS",         129.90m, Formfaktor.MicroATX, SockelTyp.AM5, RamTyp.DDR5, 4),
-            new Mainboard("ASUS",     "ROG Strix Z690-A",     249.90m, Formfaktor.ATX,      SockelTyp.LGA1700, RamTyp.DDR5, 4),
+            new Mainboard("ASUS",     "TUF GAMING B650-PLUS", 119.92m, 149.90m, Formfaktor.ATX,      SockelTyp.AM5, RamTyp.DDR5, 4),
+            new Mainboard("MSI",      "PRO B760M-A",          95.92m, 119.90m, Formfaktor.MicroATX, SockelTyp.LGA1700, RamTyp.DDR5, 4),
+            new Mainboard("Gigabyte", "B550I AORUS PRO AX",   79.92m, 99.90m, Formfaktor.MiniITX,  SockelTyp.AM4, RamTyp.DDR4, 2),
+            new Mainboard("ASRock",   "B650M Pro RS",         103.92m, 129.90m, Formfaktor.MicroATX, SockelTyp.AM5, RamTyp.DDR5, 4),
+            new Mainboard("ASUS",     "ROG Strix Z690-A",     199.92m, 249.90m, Formfaktor.ATX,      SockelTyp.LGA1700, RamTyp.DDR5, 4),
         };
 
         public static ObservableCollection<Kunde> Kunden { get; } = new()

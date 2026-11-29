@@ -25,7 +25,12 @@ namespace PCVerwaltung.ViewModels
         [ObservableProperty]
         [NotifyDataErrorInfo]
         [CustomValidation(typeof(Eingabepruefung), nameof(Eingabepruefung.PreisPruefen))]
-        private string preisText = "";
+        private string einkaufsPreisText = "";
+
+        [ObservableProperty]
+        [NotifyDataErrorInfo]
+        [CustomValidation(typeof(Eingabepruefung), nameof(Eingabepruefung.PreisPruefen))]
+        private string verkaufsPreisText = "";
 
         [ObservableProperty]
         [NotifyDataErrorInfo]
@@ -61,7 +66,8 @@ namespace PCVerwaltung.ViewModels
             bearbeiteterEintrag = eintrag;
             Hersteller = eintrag.Hersteller;
             Modell = eintrag.Modell;
-            PreisText = eintrag.Preis.ToString(CultureInfo.CurrentCulture);
+            EinkaufsPreisText = eintrag.EinkaufsPreis.ToString(CultureInfo.CurrentCulture);
+            VerkaufsPreisText = eintrag.VerkaufsPreis.ToString(CultureInfo.CurrentCulture);
             Taktfrequenz = (decimal)eintrag.Taktfrequenz;
             Sockel = eintrag.Sockel;
             OnPropertyChanged(nameof(SpeichernText));
@@ -76,12 +82,13 @@ namespace PCVerwaltung.ViewModels
                 return;
             }
 
-            decimal preis = Eingabepruefung.PreisParsen(PreisText);
+            decimal einkaufsPreis = Eingabepruefung.PreisParsen(EinkaufsPreisText);
+            decimal verkaufsPreis = Eingabepruefung.PreisParsen(VerkaufsPreisText);
 
             try
             {
-                var cpu = new CPU(Hersteller.Trim(), Modell.Trim(), preis, (double)Taktfrequenz!.Value, Sockel, bearbeiteterEintrag?.Id);
-                await MeldungZeigenAsync("CPU", $"Gespeichert:\nHersteller: {cpu.Hersteller}\nModell: {cpu.Modell}\nPreis: {cpu.Preis:0.00} €\nTaktfrequenz: {cpu.Taktfrequenz:0.##} GHz\nSockel: {cpu.Sockel}");
+                var cpu = new CPU(Hersteller.Trim(), Modell.Trim(), einkaufsPreis, verkaufsPreis, (double)Taktfrequenz!.Value, Sockel, bearbeiteterEintrag?.Id);
+                await MeldungZeigenAsync("CPU", $"Gespeichert:\nHersteller: {cpu.Hersteller}\nModell: {cpu.Modell}\nEinkaufspreis: {cpu.EinkaufsPreis:0.00} €\nVerkaufspreis: {cpu.VerkaufsPreis:0.00} €\nTaktfrequenz: {cpu.Taktfrequenz:0.##} GHz\nSockel: {cpu.Sockel}");
                 Gespeichert?.Invoke(cpu);
                 FelderZuruecksetzen();
             }
@@ -101,7 +108,8 @@ namespace PCVerwaltung.ViewModels
         {
             Hersteller = "";
             Modell = "";
-            PreisText = "";
+            EinkaufsPreisText = "";
+            VerkaufsPreisText = "";
             Taktfrequenz = 0;
             Sockel = Sockelliste[0];
             bearbeiteterEintrag = null;

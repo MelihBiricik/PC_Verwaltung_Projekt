@@ -100,8 +100,8 @@ namespace PCVerwaltung.ViewModels
                     return "";
                 }
 
-                decimal summe = AusgewaehltesGehaeuse.Preis + AusgewaehlteCpu.Preis + AusgewaehltesMainboard.Preis +
-                                AusgewaehlterRam.Preis + AusgewaehlteSsd.Preis + AusgewaehltesNetzteil.Preis + pauschale;
+                decimal summe = AusgewaehltesGehaeuse.VerkaufsPreis + AusgewaehlteCpu.VerkaufsPreis + AusgewaehltesMainboard.VerkaufsPreis +
+                                AusgewaehlterRam.VerkaufsPreis + AusgewaehlteSsd.VerkaufsPreis + AusgewaehltesNetzteil.VerkaufsPreis + pauschale;
 
                 return $"Gesamtpreis: {summe:F2} €";
             }

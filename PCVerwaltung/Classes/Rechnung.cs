@@ -318,12 +318,12 @@ namespace PCVerwaltung.Classes
         {
             var positionenListe = new List<Rechnungsposition>
             {
-                TeilPosition("Gehäuse", pc.Case.Hersteller, pc.Case.Modell, pc.Case.Preis * vorzeichen, vorzeichen),
-                TeilPosition("CPU", pc.Cpu.Hersteller, pc.Cpu.Modell, pc.Cpu.Preis * vorzeichen, vorzeichen),
-                TeilPosition("Mainboard", pc.Mainboard.Hersteller, pc.Mainboard.Modell, pc.Mainboard.Preis * vorzeichen, vorzeichen),
-                TeilPosition("RAM", pc.Ram.Hersteller, pc.Ram.Modell, pc.Ram.Preis * vorzeichen, vorzeichen),
-                TeilPosition("SSD", pc.Ssd.Hersteller, pc.Ssd.Modell, pc.Ssd.Preis * vorzeichen, vorzeichen),
-                TeilPosition("Netzteil", pc.Netzteil.Hersteller, pc.Netzteil.Modell, pc.Netzteil.Preis * vorzeichen, vorzeichen),
+                TeilPosition("Gehäuse", pc.Case.Hersteller, pc.Case.Modell, pc.Case.VerkaufsPreis * vorzeichen, vorzeichen),
+                TeilPosition("CPU", pc.Cpu.Hersteller, pc.Cpu.Modell, pc.Cpu.VerkaufsPreis * vorzeichen, vorzeichen),
+                TeilPosition("Mainboard", pc.Mainboard.Hersteller, pc.Mainboard.Modell, pc.Mainboard.VerkaufsPreis * vorzeichen, vorzeichen),
+                TeilPosition("RAM", pc.Ram.Hersteller, pc.Ram.Modell, pc.Ram.VerkaufsPreis * vorzeichen, vorzeichen),
+                TeilPosition("SSD", pc.Ssd.Hersteller, pc.Ssd.Modell, pc.Ssd.VerkaufsPreis * vorzeichen, vorzeichen),
+                TeilPosition("Netzteil", pc.Netzteil.Hersteller, pc.Netzteil.Modell, pc.Netzteil.VerkaufsPreis * vorzeichen, vorzeichen),
                 new Rechnungsposition("Montagepauschale", pc.Montagepauschale * vorzeichen, vorzeichen < 0)
             };
             return positionenListe;

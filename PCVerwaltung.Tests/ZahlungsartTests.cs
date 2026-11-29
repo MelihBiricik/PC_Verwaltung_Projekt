@@ -11,12 +11,12 @@ public class ZahlungsartTests
 {
     private static PC NeuerPc()
     {
-        var gehaeuse = new Case("NZXT", "H5", 100m, Formfaktor.ATX);
-        var cpu = new CPU("AMD", "5600X", 200m, 3.7, SockelTyp.AM4);
-        var mainboard = new Mainboard("MSI", "B550", 50m, Formfaktor.ATX, SockelTyp.AM4, RamTyp.DDR4, 4);
-        var ram = new Ram("Corsair", "Vengeance", 80m, 16, RamTyp.DDR4, 3200, 2);
-        var ssd = new SSD("Samsung", "980", 70m, 1000, SsdSchnittstelle.NVMe);
-        var netzteil = new Netzteil("be quiet!", "Pure Power", 90m, 650, Effizienz.Gold);
+        var gehaeuse = new Case("NZXT", "H5", 0m, 100m, Formfaktor.ATX);
+        var cpu = new CPU("AMD", "5600X", 0m, 200m, 3.7, SockelTyp.AM4);
+        var mainboard = new Mainboard("MSI", "B550", 0m, 50m, Formfaktor.ATX, SockelTyp.AM4, RamTyp.DDR4, 4);
+        var ram = new Ram("Corsair", "Vengeance", 0m, 80m, 16, RamTyp.DDR4, 3200, 2);
+        var ssd = new SSD("Samsung", "980", 0m, 70m, 1000, SsdSchnittstelle.NVMe);
+        var netzteil = new Netzteil("be quiet!", "Pure Power", 0m, 90m, 650, Effizienz.Gold);
         return new PC(gehaeuse, cpu, mainboard, ram, ssd, netzteil, 50m);
     }
 

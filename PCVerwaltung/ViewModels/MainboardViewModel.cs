@@ -25,7 +25,12 @@ namespace PCVerwaltung.ViewModels
         [ObservableProperty]
         [NotifyDataErrorInfo]
         [CustomValidation(typeof(Eingabepruefung), nameof(Eingabepruefung.PreisPruefen))]
-        private string preisText = "";
+        private string einkaufsPreisText = "";
+
+        [ObservableProperty]
+        [NotifyDataErrorInfo]
+        [CustomValidation(typeof(Eingabepruefung), nameof(Eingabepruefung.PreisPruefen))]
+        private string verkaufsPreisText = "";
 
         [ObservableProperty]
         [NotifyDataErrorInfo]
@@ -72,7 +77,8 @@ namespace PCVerwaltung.ViewModels
             bearbeiteterEintrag = eintrag;
             Hersteller = eintrag.Hersteller;
             Modell = eintrag.Modell;
-            PreisText = eintrag.Preis.ToString(CultureInfo.CurrentCulture);
+            EinkaufsPreisText = eintrag.EinkaufsPreis.ToString(CultureInfo.CurrentCulture);
+            VerkaufsPreisText = eintrag.VerkaufsPreis.ToString(CultureInfo.CurrentCulture);
             RamSteckplaetzeText = eintrag.RamSteckplaetze.ToString();
             Formfaktor = eintrag.Formfaktor;
             Sockel = eintrag.Sockel;
@@ -89,13 +95,14 @@ namespace PCVerwaltung.ViewModels
                 return;
             }
 
-            decimal preis = Eingabepruefung.PreisParsen(PreisText);
+            decimal einkaufsPreis = Eingabepruefung.PreisParsen(EinkaufsPreisText);
+            decimal verkaufsPreis = Eingabepruefung.PreisParsen(VerkaufsPreisText);
             int ramSteckplaetze = Eingabepruefung.GanzzahlParsen(RamSteckplaetzeText);
 
             try
             {
-                var mainboard = new Mainboard(Hersteller.Trim(), Modell.Trim(), preis, Formfaktor, Sockel, RamTyp, ramSteckplaetze, bearbeiteterEintrag?.Id);
-                await MeldungZeigenAsync("Mainboard", $"Gespeichert:\nHersteller: {mainboard.Hersteller}\nModell: {mainboard.Modell}\nFormfaktor: {mainboard.Formfaktor}\nSockel: {mainboard.Sockel}\nRAM-Typ: {mainboard.RamTyp}\nRAM-Steckplätze: {mainboard.RamSteckplaetze}\nPreis: {mainboard.Preis:0.00} €");
+                var mainboard = new Mainboard(Hersteller.Trim(), Modell.Trim(), einkaufsPreis, verkaufsPreis, Formfaktor, Sockel, RamTyp, ramSteckplaetze, bearbeiteterEintrag?.Id);
+                await MeldungZeigenAsync("Mainboard", $"Gespeichert:\nHersteller: {mainboard.Hersteller}\nModell: {mainboard.Modell}\nFormfaktor: {mainboard.Formfaktor}\nSockel: {mainboard.Sockel}\nRAM-Typ: {mainboard.RamTyp}\nRAM-Steckplätze: {mainboard.RamSteckplaetze}\nEinkaufspreis: {mainboard.EinkaufsPreis:0.00} €\nVerkaufspreis: {mainboard.VerkaufsPreis:0.00} €");
                 Gespeichert?.Invoke(mainboard);
                 FelderZuruecksetzen();
             }
@@ -115,7 +122,8 @@ namespace PCVerwaltung.ViewModels
         {
             Hersteller = "";
             Modell = "";
-            PreisText = "";
+            EinkaufsPreisText = "";
+            VerkaufsPreisText = "";
             RamSteckplaetzeText = "";
             Formfaktor = Formfaktorliste[0];
             Sockel = Sockelliste[0];

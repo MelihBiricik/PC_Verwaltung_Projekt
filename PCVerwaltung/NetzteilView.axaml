@@ -5,7 +5,7 @@
              x:DataType="vm:NetzteilViewModel">
 
     <Grid Margin="12" MaxWidth="520" HorizontalAlignment="Left"
-          RowDefinitions="Auto,Auto,Auto,Auto,Auto,*" ColumnDefinitions="160,*">
+          RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,*" ColumnDefinitions="160,*">
 
         <!-- Hersteller -->
         <TextBlock Text="Hersteller:" VerticalAlignment="Center" Margin="0,6"/>
@@ -24,12 +24,16 @@
         <ComboBox ItemsSource="{Binding Zertifizierungsliste}" SelectedItem="{Binding Zertifizierung}" Grid.Row="3" Grid.Column="1" Margin="0,4"
                   HorizontalAlignment="Stretch"/>
 
-        <!-- Preis -->
-        <TextBlock Grid.Row="4" Text="Preis (€):" VerticalAlignment="Center" Margin="0,6"/>
-        <TextBox Text="{Binding PreisText}" Grid.Row="4" Grid.Column="1" Margin="0,4"/>
+        <!-- Einkaufspreis -->
+        <TextBlock Grid.Row="4" Text="Einkaufspreis (€):" VerticalAlignment="Center" Margin="0,6"/>
+        <TextBox Text="{Binding EinkaufsPreisText}" Grid.Row="4" Grid.Column="1" Margin="0,4"/>
+
+        <!-- Verkaufspreis -->
+        <TextBlock Grid.Row="5" Text="Verkaufspreis (€):" VerticalAlignment="Center" Margin="0,6"/>
+        <TextBox Text="{Binding VerkaufsPreisText}" Grid.Row="5" Grid.Column="1" Margin="0,4"/>
 
         <!-- Buttons -->
-        <StackPanel Grid.Row="5" Grid.ColumnSpan="2" Orientation="Horizontal"
+        <StackPanel Grid.Row="6" Grid.ColumnSpan="2" Orientation="Horizontal"
                     HorizontalAlignment="Right" Margin="0,12,0,0" Spacing="8">
             <Button Content="{Binding SpeichernText}" Command="{Binding SpeichernCommand}" MinWidth="110"/>
             <Button Content="Abbrechen" Command="{Binding AbbrechenCommand}" MinWidth="100"/>

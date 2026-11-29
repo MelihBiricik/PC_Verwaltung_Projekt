@@ -20,12 +20,12 @@ namespace PCVerwaltung.Tests.ViewModels
             var pcListe = new ObservableCollection<PC>();
             var meldungen = new List<(string Titel, string Text)>();
             var vm = new PcBuilderViewModel(
-                new ObservableCollection<Case> { new Case("Fractal", "Define", 100m, Formfaktor.ATX) },
-                new ObservableCollection<CPU> { new CPU("AMD", "Ryzen", 200m, 3.5, SockelTyp.AM5) },
-                new ObservableCollection<Mainboard> { new Mainboard("ASUS", "Prime", 150m, Formfaktor.ATX, SockelTyp.AM5, RamTyp.DDR5, 4) },
-                new ObservableCollection<Ram> { new Ram("G.Skill", "Trident", 50m, 32, RamTyp.DDR5, 6000, 2) },
-                new ObservableCollection<SSD> { new SSD("Samsung", "980", 80m, 1000, SsdSchnittstelle.NVMe) },
-                new ObservableCollection<Netzteil> { new Netzteil("Corsair", "RM750", 120m, 750, Effizienz.Gold) },
+                new ObservableCollection<Case> { new Case("Fractal", "Define", 0m, 100m, Formfaktor.ATX) },
+                new ObservableCollection<CPU> { new CPU("AMD", "Ryzen", 0m, 200m, 3.5, SockelTyp.AM5) },
+                new ObservableCollection<Mainboard> { new Mainboard("ASUS", "Prime", 0m, 150m, Formfaktor.ATX, SockelTyp.AM5, RamTyp.DDR5, 4) },
+                new ObservableCollection<Ram> { new Ram("G.Skill", "Trident", 0m, 50m, 32, RamTyp.DDR5, 6000, 2) },
+                new ObservableCollection<SSD> { new SSD("Samsung", "980", 0m, 80m, 1000, SsdSchnittstelle.NVMe) },
+                new ObservableCollection<Netzteil> { new Netzteil("Corsair", "RM750", 0m, 120m, 750, Effizienz.Gold) },
                 pcListe);
             vm.MeldungAnzeigen += (titel, text) =>
             {
@@ -117,7 +117,7 @@ namespace PCVerwaltung.Tests.ViewModels
         public async Task Speichern_MitInkompatiblerCpu_MeldetInkompatibel()
         {
             var a = NeuerAufbau();
-            a.Vm.AusgewaehlteCpu = new CPU("Intel", "i5", 150m, 3.0, SockelTyp.LGA1700);
+            a.Vm.AusgewaehlteCpu = new CPU("Intel", "i5", 0m, 150m, 3.0, SockelTyp.LGA1700);
 
             await a.Vm.SpeichernCommand.ExecuteAsync(null);
 

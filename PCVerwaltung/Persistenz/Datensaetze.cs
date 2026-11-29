@@ -1,53 +1,78 @@
 using System;
+using System.Text.Json.Serialization;
 using PCVerwaltung.Classes;
 
 namespace PCVerwaltung.Persistenz
 {
-    public sealed record GehaeuseDatensatz(Guid Id, string Hersteller, string Modell, decimal Preis, Formfaktor Formfaktor)
+    public sealed record GehaeuseDatensatz(Guid Id, string Hersteller, string Modell, decimal VerkaufsPreis, Formfaktor Formfaktor, decimal EinkaufsPreis = 0)
     {
-        public static GehaeuseDatensatz AusModell(Case m) => new(m.Id, m.Hersteller, m.Modell, m.Preis, m.Formfaktor);
-        public Case ZuModell() => new(Hersteller, Modell, Preis, Formfaktor, IdHilfe.IdOderNeu(Id));
+        /// <summary>Früheres Einzelpreis-Feld alter JSON-Dateien (gilt als Verkaufspreis).</summary>
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public decimal? Preis { get; init; }
+
+        public static GehaeuseDatensatz AusModell(Case m) => new(m.Id, m.Hersteller, m.Modell, m.VerkaufsPreis, m.Formfaktor, m.EinkaufsPreis);
+        public Case ZuModell() => new(Hersteller, Modell, EinkaufsPreis, PreisHilfe.Verkaufspreis(VerkaufsPreis, Preis), Formfaktor, IdHilfe.IdOderNeu(Id));
     }
 
-    public sealed record CpuDatensatz(Guid Id, string Hersteller, string Modell, decimal Preis, double Taktfrequenz, SockelTyp Sockel)
+    public sealed record CpuDatensatz(Guid Id, string Hersteller, string Modell, decimal VerkaufsPreis, double Taktfrequenz, SockelTyp Sockel, decimal EinkaufsPreis = 0)
     {
-        public static CpuDatensatz AusModell(CPU m) => new(m.Id, m.Hersteller, m.Modell, m.Preis, m.Taktfrequenz, m.Sockel);
-        public CPU ZuModell() => new(Hersteller, Modell, Preis, Taktfrequenz, Sockel, IdHilfe.IdOderNeu(Id));
+        /// <summary>Früheres Einzelpreis-Feld alter JSON-Dateien (gilt als Verkaufspreis).</summary>
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public decimal? Preis { get; init; }
+
+        public static CpuDatensatz AusModell(CPU m) => new(m.Id, m.Hersteller, m.Modell, m.VerkaufsPreis, m.Taktfrequenz, m.Sockel, m.EinkaufsPreis);
+        public CPU ZuModell() => new(Hersteller, Modell, EinkaufsPreis, PreisHilfe.Verkaufspreis(VerkaufsPreis, Preis), Taktfrequenz, Sockel, IdHilfe.IdOderNeu(Id));
     }
 
-    public sealed record MainboardDatensatz(Guid Id, string Hersteller, string Modell, decimal Preis, Formfaktor Formfaktor, SockelTyp Sockel, RamTyp RamTyp, int RamSteckplaetze)
+    public sealed record MainboardDatensatz(Guid Id, string Hersteller, string Modell, decimal VerkaufsPreis, Formfaktor Formfaktor, SockelTyp Sockel, RamTyp RamTyp, int RamSteckplaetze, decimal EinkaufsPreis = 0)
     {
+        /// <summary>Früheres Einzelpreis-Feld alter JSON-Dateien (gilt als Verkaufspreis).</summary>
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public decimal? Preis { get; init; }
+
         private const int StandardRamSteckplaetzeMiniItx = 2; // Fallback für alte JSON-Dateien
         private const int StandardRamSteckplaetzeAnderes = 4;
 
-        public static MainboardDatensatz AusModell(Mainboard m) => new(m.Id, m.Hersteller, m.Modell, m.Preis, m.Formfaktor, m.Sockel, m.RamTyp, m.RamSteckplaetze);
+        public static MainboardDatensatz AusModell(Mainboard m) => new(m.Id, m.Hersteller, m.Modell, m.VerkaufsPreis, m.Formfaktor, m.Sockel, m.RamTyp, m.RamSteckplaetze, m.EinkaufsPreis);
         public Mainboard ZuModell() 
         {
             int steckplaetze = RamSteckplaetze > 0 ? RamSteckplaetze : (Formfaktor == Formfaktor.MiniITX ? StandardRamSteckplaetzeMiniItx : StandardRamSteckplaetzeAnderes);
-            return new(Hersteller, Modell, Preis, Formfaktor, Sockel, RamTyp, steckplaetze, IdHilfe.IdOderNeu(Id));
+            return new(Hersteller, Modell, EinkaufsPreis, PreisHilfe.Verkaufspreis(VerkaufsPreis, Preis), Formfaktor, Sockel, RamTyp, steckplaetze, IdHilfe.IdOderNeu(Id));
         }
     }
 
-    public sealed record RamDatensatz(Guid Id, string Hersteller, string Modell, decimal Preis, int KapazitaetGb, RamTyp Typ, int TaktMhz, int AnzahlModule)
+    public sealed record RamDatensatz(Guid Id, string Hersteller, string Modell, decimal VerkaufsPreis, int KapazitaetGb, RamTyp Typ, int TaktMhz, int AnzahlModule, decimal EinkaufsPreis = 0)
     {
-        public static RamDatensatz AusModell(Ram m) => new(m.Id, m.Hersteller, m.Modell, m.Preis, m.KapazitaetGb, m.Typ, m.TaktMhz, m.AnzahlModule);
+        /// <summary>Früheres Einzelpreis-Feld alter JSON-Dateien (gilt als Verkaufspreis).</summary>
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public decimal? Preis { get; init; }
+
+        public static RamDatensatz AusModell(Ram m) => new(m.Id, m.Hersteller, m.Modell, m.VerkaufsPreis, m.KapazitaetGb, m.Typ, m.TaktMhz, m.AnzahlModule, m.EinkaufsPreis);
         public Ram ZuModell() 
         {
             int module = AnzahlModule > 0 ? AnzahlModule : 2;
-            return new(Hersteller, Modell, Preis, KapazitaetGb, Typ, TaktMhz, module, IdHilfe.IdOderNeu(Id));
+            return new(Hersteller, Modell, EinkaufsPreis, PreisHilfe.Verkaufspreis(VerkaufsPreis, Preis), KapazitaetGb, Typ, TaktMhz, module, IdHilfe.IdOderNeu(Id));
         }
     }
 
-    public sealed record SsdDatensatz(Guid Id, string Hersteller, string Modell, decimal Preis, int KapazitaetGb, SsdSchnittstelle Schnittstelle)
+    public sealed record SsdDatensatz(Guid Id, string Hersteller, string Modell, decimal VerkaufsPreis, int KapazitaetGb, SsdSchnittstelle Schnittstelle, decimal EinkaufsPreis = 0)
     {
-        public static SsdDatensatz AusModell(SSD m) => new(m.Id, m.Hersteller, m.Modell, m.Preis, m.KapazitaetGb, m.Schnittstelle);
-        public SSD ZuModell() => new(Hersteller, Modell, Preis, KapazitaetGb, Schnittstelle, IdHilfe.IdOderNeu(Id));
+        /// <summary>Früheres Einzelpreis-Feld alter JSON-Dateien (gilt als Verkaufspreis).</summary>
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public decimal? Preis { get; init; }
+
+        public static SsdDatensatz AusModell(SSD m) => new(m.Id, m.Hersteller, m.Modell, m.VerkaufsPreis, m.KapazitaetGb, m.Schnittstelle, m.EinkaufsPreis);
+        public SSD ZuModell() => new(Hersteller, Modell, EinkaufsPreis, PreisHilfe.Verkaufspreis(VerkaufsPreis, Preis), KapazitaetGb, Schnittstelle, IdHilfe.IdOderNeu(Id));
     }
 
-    public sealed record NetzteilDatensatz(Guid Id, string Hersteller, string Modell, decimal Preis, int LeistungWatt, Effizienz Zertifizierung)
+    public sealed record NetzteilDatensatz(Guid Id, string Hersteller, string Modell, decimal VerkaufsPreis, int LeistungWatt, Effizienz Zertifizierung, decimal EinkaufsPreis = 0)
     {
-        public static NetzteilDatensatz AusModell(Netzteil m) => new(m.Id, m.Hersteller, m.Modell, m.Preis, m.LeistungWatt, m.Zertifizierung);
-        public Netzteil ZuModell() => new(Hersteller, Modell, Preis, LeistungWatt, Zertifizierung, IdHilfe.IdOderNeu(Id));
+        /// <summary>Früheres Einzelpreis-Feld alter JSON-Dateien (gilt als Verkaufspreis).</summary>
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public decimal? Preis { get; init; }
+
+        public static NetzteilDatensatz AusModell(Netzteil m) => new(m.Id, m.Hersteller, m.Modell, m.VerkaufsPreis, m.LeistungWatt, m.Zertifizierung, m.EinkaufsPreis);
+        public Netzteil ZuModell() => new(Hersteller, Modell, EinkaufsPreis, PreisHilfe.Verkaufspreis(VerkaufsPreis, Preis), LeistungWatt, Zertifizierung, IdHilfe.IdOderNeu(Id));
     }
 
     public sealed record KundeDatensatz(Guid Id, string Vorname, string Nachname, string Strasse, string Plz, string Ort, string Email, string Telefon, Ranking Ranking = Ranking.STANDARD)
