@@ -60,7 +60,7 @@ namespace PCVerwaltung
                 {
                     spalte.Item().Text(angaben).FontSize(9).FontColor(Colors.Grey.Darken1);
                 }
-                if (_rechnung.Faellig.HasValue)
+                if (_rechnung.Finanzierung != Finanzierung.Bar && !_rechnung.IstStorno)
                 {
                     spalte.Item().Text($"Zahlbar innerhalb von {firma.ZahlungszielTage} Tagen.").FontSize(9).FontColor(Colors.Grey.Darken1);
                 }
