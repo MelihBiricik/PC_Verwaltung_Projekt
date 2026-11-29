@@ -28,6 +28,8 @@ Rule of thumb: if you can describe the change exactly in 3–5 sentences and poi
 ```bash
 python3 .claude/scripts/omniroute.py --models                       # what's available
 python3 .claude/scripts/omniroute.py "<task>" file1.cs file2.axaml  # get code back
+python3 .claude/scripts/omniroute.py --apply --out Foo.cs "<task>" ex.cs      # write one file (header optional)
+python3 .claude/scripts/omniroute.py --region Big.cs:120-160 "<task>" Other.cs:1-30  # edit part of a large file
 ```
 Output is `=== FILE: <path> ===` blocks. Always apply through an agent that reads, writes and builds — never trust it unchecked.
 

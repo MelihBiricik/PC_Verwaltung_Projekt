@@ -20,8 +20,13 @@ Code is German (identifiers, comments, UI). Commit messages and PR texts are Eng
    ```
    python3 .claude/scripts/omniroute.py --apply "<task + spec for THIS file, output path>" <target file> [example]
    ```
-   `--apply` writes the returned files itself (only under `PCVerwaltung/`, rejects "..." placeholders) and prints `omniroute: wrote <path>`. Then `git diff <path>` to check it. Note the model from `omniroute: answered by …`.
-   **File too large** (the script stops with `prompt is … chars, limit 6000` even with no example file and a short task): edit that file yourself with Edit, keeping the change minimal, and list it under hand fixes as `<file> (too large for free model)`. Keep using the free model for the other files.
+   `--apply` writes the returned files itself (under `PCVerwaltung/` **and `PCVerwaltung.Tests/`**, rejects "..." placeholders) and prints `omniroute: wrote <path>`. Then `git diff <path>` to check it. Note the model from `omniroute: answered by …`.
+   **Always add `--out <path>`** when the call produces one file: then an answer without the `=== FILE:` header is still applied (the single code block is written to `<path>`). New files work too: `--out` with a path that doesn't exist yet.
+   **File too large** (`prompt is … chars, limit 6000`): don't hand-edit — send only the part that changes. Find the line range with `grep -n`/Read, then
+   ```
+   python3 .claude/scripts/omniroute.py --region <file>:<start>-<end> "<task for these lines>" [context excerpts]
+   ```
+   The model returns the replacement for exactly those lines and the script splices it in (`omniroute: replaced …`). To add a member, pick a small range around the spot (e.g. the last method + closing brace). Context files may be excerpts too (`Other.cs:10-40`), so pass only the relevant parts. Several regions in one file → one call per region, **bottom-up** (later line numbers first, so earlier ones stay valid). Only when even one region doesn't fit, edit yourself and list it as (b).
 6. Build with `.claude/scripts/build.sh` and check the "0 Error(s)" line. On errors, send the errors plus the broken file to the free model again (at most 2 rounds). Then fix small things yourself and note them as hand fixes.
 7. Build green → `taskboard.py pr <n> "<English imperative subject>" --body "<what changed; code by <model>; hand fixes>"`. Build still red → `taskboard.py pr <n> "WIP: <subject>" --body "Blocked: <reason>"` and report `blocked`.
 

@@ -17,7 +17,7 @@ All new code is **German**: identifiers (classes, properties, methods, variables
    ```
    Never pass secrets, `.env` files or `settings.local.json`.
    **Prompt limit ~6000 characters** (system prompt + task + files; the free `cfp/` models reject more). For multi-file tasks: one output file per call, pass only that file plus at most one small example, and keep the task text short. The script stops with a clear message if you go over.
-3. `--apply` writes the returned files (only under `PCVerwaltung/`, placeholders rejected). Check them with `git diff`. Without `--apply` you get the raw `=== FILE: <path> ===` blocks.
+3. `--apply` writes the returned files (under `PCVerwaltung/` and `PCVerwaltung.Tests/`, placeholders rejected). Add `--out <path>` for single-file calls so an answer without the `=== FILE:` header still applies. Large files: `--region <file>:<start>-<end> "<task>"` sends only those lines and splices the model's replacement in (one region per call, bottom-up); context files may be `<path>:<start>-<end>` excerpts. Check results with `git diff`. Without `--apply` you get the raw `=== FILE: <path> ===` blocks.
 4. Build: `.claude/scripts/build.sh`. On errors, call the free model once more with the error output and the broken files. Repeat at most twice in total.
 5. If it still fails, fix it yourself minimally, or stop and report.
 
