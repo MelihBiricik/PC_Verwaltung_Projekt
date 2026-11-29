@@ -22,7 +22,8 @@ namespace PCVerwaltung.ViewModels
         Rechnung,
         Firmendaten,
         Umsatz,
-        KundeEinpflegen
+        KundeEinpflegen,
+        IpAdressen
     }
 
     /// <summary>

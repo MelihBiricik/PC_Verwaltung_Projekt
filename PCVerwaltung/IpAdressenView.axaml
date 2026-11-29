@@ -1,0 +1,31 @@
+<UserControl x:Class="PCVerwaltung.IpAdressenView"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:PCVerwaltung.ViewModels"
+             x:DataType="vm:IpAdressenViewModel">
+
+    <Grid Margin="12" MaxWidth="520" HorizontalAlignment="Left"
+          RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,*" ColumnDefinitions="160,*">
+
+        <!-- Router-IP -->
+        <TextBlock Text="Router-IP:" VerticalAlignment="Center" Margin="0,6"/>
+        <TextBox Grid.Column="1" Margin="0,4" MinWidth="300" Text="{Binding RouterAdresse}"/>
+
+        <!-- Präfix (8-30) -->
+        <TextBlock Grid.Row="1" Text="Präfix (8-30):" VerticalAlignment="Center" Margin="0,6"/>
+        <TextBox Grid.Row="1" Grid.Column="1" Margin="0,4" MinWidth="300" Text="{Binding PraefixText}"/>
+
+        <!-- Anzahl PCs -->
+        <TextBlock Grid.Row="2" Text="Anzahl PCs:" VerticalAlignment="Center" Margin="0,6"/>
+        <TextBox Grid.Row="2" Grid.Column="1" Margin="0,4" MinWidth="300" Text="{Binding AnzahlText}"/>
+
+        <!-- Berechnen Button -->
+        <Button Grid.Row="3" Grid.ColumnSpan="2" Content="Berechnen" MinWidth="110" Command="{Binding BerechnenCommand}" Margin="0,12"/>
+
+        <!-- Adressen ListBox -->
+        <ListBox Grid.Row="4" Grid.ColumnSpan="2" ItemsSource="{Binding Adressen}" Height="250" IsVisible="{Binding HatAdressen}" Margin="0,12"/>
+
+        <!-- In Zwischenablage kopieren Button -->
+        <Button Grid.Row="5" Grid.ColumnSpan="2" Content="In Zwischenablage kopieren" MinWidth="220" Command="{Binding KopierenCommand}" IsVisible="{Binding HatAdressen}" Margin="0,12"/>
+    </Grid>
+</UserControl>
