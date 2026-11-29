@@ -1,4 +1,3 @@
-using System.Globalization;
 using PCVerwaltung.Classes;
 using PCVerwaltung.ViewModels;
 using Xunit;
@@ -46,7 +45,7 @@ namespace PCVerwaltung.Tests.ViewModels
         }
 
         [Fact]
-        public async Task Speichern_PlzIstNichtZehnstelligHatFehler()
+        public async Task Speichern_PlzMitBuchstabenHatFehler()
         {
             var vm = NeuesViewModel();
             vm.Plz = "abc12";
@@ -85,8 +84,8 @@ namespace PCVerwaltung.Tests.ViewModels
 
             await vm.SpeichernCommand.ExecuteAsync(null);
 
-            var result = Assert.Single(empfangen);
-            Assert.Equal(kunde.Id, result.Id);
+            var ergebnis = Assert.Single(empfangen);
+            Assert.Equal(kunde.Id, ergebnis.Id);
         }
 
         [Fact]

@@ -11,7 +11,7 @@ namespace PCVerwaltung.Tests.ViewModels
     public class AlleListenViewModelTests : IDisposable
     {
         private readonly AlleListenViewModel _vm;
-        private readonly List<Case> _createdCases = new List<Case>();
+        private readonly List<Case> _erstellteGehaeuse = new List<Case>();
 
         public AlleListenViewModelTests()
         {
@@ -21,30 +21,30 @@ namespace PCVerwaltung.Tests.ViewModels
         public void Dispose()
         {
             // Alle erstellten Cases aus App.Cases entfernen
-            foreach (var c in _createdCases)
+            foreach (var c in _erstellteGehaeuse)
             {
                 App.Cases.Remove(c);
             }
-            _createdCases.Clear();
+            _erstellteGehaeuse.Clear();
 
             // Trennen() aufrufen
             _vm.Trennen();
         }
 
-        private Case CreateCase(string hersteller, string modell, decimal preis, Formfaktor formfaktor)
+        private Case GehaeuseErstellen(string hersteller, string modell, decimal preis, Formfaktor formfaktor)
         {
             var c = new Case(hersteller, modell, preis, formfaktor);
             App.Cases.Add(c);
-            _createdCases.Add(c);
+            _erstellteGehaeuse.Add(c);
             return c;
         }
 
         [Fact]
-        public async Task Suchtext_FiltertAnzeige()
+        public void Suchtext_FiltertAnzeige()
         {
             // Arrange
-            CreateCase("Alpha", "X1", 100m, Formfaktor.ATX);
-            CreateCase("Beta", "Y2", 200m, Formfaktor.MicroATX);
+            GehaeuseErstellen("Alpha", "X1", 100m, Formfaktor.ATX);
+            GehaeuseErstellen("Beta", "Y2", 200m, Formfaktor.MicroATX);
 
             // Act
             _vm.GehaeuseSuchtext = "alpha";
@@ -59,105 +59,105 @@ namespace PCVerwaltung.Tests.ViewModels
         public async Task Loeschen_OhneAuswahl_ZeigtMeldung()
         {
             // Arrange
-            var receivedTitle = string.Empty;
-            _vm.MeldungAnzeigen += async (t, m) => { receivedTitle = t; await Task.CompletedTask; };
+            var empfangenerTitel = string.Empty;
+            _vm.MeldungAnzeigen += (t, m) => { empfangenerTitel = t; return Task.CompletedTask; };
 
             // Act
             await _vm.LoeschenGehaeuseCommand.ExecuteAsync(null);
 
             // Assert
-            Assert.Equal("Löschen", receivedTitle);
+            Assert.Equal("Löschen", empfangenerTitel);
         }
 
         [Fact]
         public async Task Loeschen_MitBestaetigungNein_BehaeltEintrag()
         {
             // Arrange
-            var testCase = CreateCase("Test", "T1", 50m, Formfaktor.ATX);
-            _vm.AusgewaehltesGehaeuse = testCase;
+            var testGehaeuse = GehaeuseErstellen("Test", "T1", 50m, Formfaktor.ATX);
+            _vm.AusgewaehltesGehaeuse = testGehaeuse;
 
-            _vm.BestaetigungAnfordern += async (t, m) => await Task.FromResult(false);
+            _vm.BestaetigungAnfordern += (t, m) => Task.FromResult(false);
 
             // Act
             await _vm.LoeschenGehaeuseCommand.ExecuteAsync(null);
 
             // Assert
-            Assert.True(App.Cases.Contains(testCase));
+            Assert.Contains(testGehaeuse, App.Cases);
         }
 
         [Fact]
         public async Task Loeschen_MitBestaetigungJa_EntferntEintrag()
         {
             // Arrange
-            var testCase = CreateCase("Test", "T2", 60m, Formfaktor.MicroATX);
-            _vm.AusgewaehltesGehaeuse = testCase;
+            var testGehaeuse = GehaeuseErstellen("Test", "T2", 60m, Formfaktor.MicroATX);
+            _vm.AusgewaehltesGehaeuse = testGehaeuse;
 
-            _vm.BestaetigungAnfordern += async (t, m) => await Task.FromResult(true);
+            _vm.BestaetigungAnfordern += (t, m) => Task.FromResult(true);
 
             // Act
             await _vm.LoeschenGehaeuseCommand.ExecuteAsync(null);
 
             // Assert
-            Assert.False(App.Cases.Contains(testCase));
+            Assert.DoesNotContain(testGehaeuse, App.Cases);
         }
 
         [Fact]
         public async Task Bearbeiten_OhneAuswahl_ZeigtMeldung()
         {
             // Arrange
-            var receivedTitle = string.Empty;
-            _vm.MeldungAnzeigen += async (t, m) => { receivedTitle = t; await Task.CompletedTask; };
+            var empfangenerTitel = string.Empty;
+            _vm.MeldungAnzeigen += (t, m) => { empfangenerTitel = t; return Task.CompletedTask; };
 
             // Act
             await _vm.BearbeitenGehaeuseCommand.ExecuteAsync(null);
 
             // Assert
-            Assert.Equal("Bearbeiten", receivedTitle);
+            Assert.Equal("Bearbeiten", empfangenerTitel);
         }
 
         [Fact]
         public async Task Bearbeiten_MitAuswahl_LoestBearbeitenAngefordertAus()
         {
             // Arrange
-            var testCase = CreateCase("Test", "T3", 70m, Formfaktor.ATX);
-            _vm.AusgewaehltesGehaeuse = testCase;
+            var testGehaeuse = GehaeuseErstellen("Test", "T3", 70m, Formfaktor.ATX);
+            _vm.AusgewaehltesGehaeuse = testGehaeuse;
 
-            Case? replacementCase = null;
+            Case? ersatzGehaeuse = null;
             _vm.BearbeitenAngefordert += (entry, replaceAction) =>
             {
-                replacementCase = entry as Case;
-                var newCase = new Case("Neu", "N1", 80m, Formfaktor.MicroATX);
-                replaceAction(newCase);
-                _createdCases.Add(newCase); // Für Dispose tracken
+                ersatzGehaeuse = entry as Case;
+                var neuesGehaeuse = new Case("Neu", "N1", 80m, Formfaktor.MicroATX);
+                replaceAction(neuesGehaeuse);
+                _erstellteGehaeuse.Add(neuesGehaeuse); // Für Dispose tracken
             };
 
             // Act
             await _vm.BearbeitenGehaeuseCommand.ExecuteAsync(null);
 
             // Assert
-            Assert.NotNull(replacementCase);
-            Assert.Equal(testCase, replacementCase);
+            Assert.NotNull(ersatzGehaeuse);
+            Assert.Equal(testGehaeuse, ersatzGehaeuse);
             Assert.Contains(App.Cases, c => c.Hersteller == "Neu");
-            Assert.False(App.Cases.Contains(testCase));
+            Assert.DoesNotContain(testGehaeuse, App.Cases);
         }
 
         [Fact]
-        public async Task Trennen_HebtAbonnementAuf()
+        public void Trennen_HebtAbonnementAuf()
         {
             // Arrange
-            var testCase = CreateCase("Test", "T4", 90m, Formfaktor.ATX);
-            var originalCount = _vm.Gehaeuse.Count;
+            var testGehaeuse = GehaeuseErstellen("Test", "T4", 90m, Formfaktor.ATX);
+            var urspruenglicheAnzahl = _vm.Gehaeuse.Count;
 
             // Act
             _vm.Trennen();
 
             // Nach Trennen ein Case zu App.Cases hinzufügen
-            var newCase = new Case("New", "N2", 100m, Formfaktor.ATX);
-            App.Cases.Add(newCase);
-            _createdCases.Add(newCase);
+            var neuesGehaeuse = new Case("New", "N2", 100m, Formfaktor.ATX);
+            App.Cases.Add(neuesGehaeuse);
+            _erstellteGehaeuse.Add(neuesGehaeuse);
 
             // Assert
-            Assert.Equal(originalCount, _vm.Gehaeuse.Count);
+            Assert.Equal(urspruenglicheAnzahl, _vm.Gehaeuse.Count);
         }
     }
 }

@@ -99,7 +99,7 @@ namespace PCVerwaltung.Tests.ViewModels
             var empfangen = new List<Mainboard>();
             vm.Gespeichert += empfangen.Add;
             var id = Guid.NewGuid();
-            var mainboard = new Mainboard("ASUS","B650",120m, ErsterFormfaktor, ErsterSockel, ErsterRamTyp, 4, id);
+            var mainboard = new Mainboard("ASUS", "B650", 120m, ErsterFormfaktor, ErsterSockel, ErsterRamTyp, 4, id);
             vm.ZumBearbeitenLaden(mainboard);
 
             await vm.SpeichernCommand.ExecuteAsync(null);
