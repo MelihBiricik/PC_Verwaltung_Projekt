@@ -28,8 +28,8 @@
                     <TextBlock Text="{Binding KundeText}"/>
                     <DataGrid ItemsSource="{Binding Positionen}" AutoGenerateColumns="False" IsReadOnly="True" Height="260">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="Bezeichnung" Binding="{Binding Bezeichnung}" Width="*"/>
-                            <DataGridTextColumn Header="Preis" Binding="{Binding Preis, StringFormat='{}{0:0.00} €'}" Width="140"/>
+                            <DataGridTextColumn x:DataType="klassen:Rechnungsposition" Header="Bezeichnung" Binding="{Binding Bezeichnung}" Width="*"/>
+                            <DataGridTextColumn x:DataType="klassen:Rechnungsposition" Header="Preis" Binding="{Binding Preis, StringFormat='{}{0:0.00} €'}" Width="140"/>
                         </DataGrid.Columns>
                     </DataGrid>
                     <TextBlock Text="{Binding ZwischensummeText}"/>
