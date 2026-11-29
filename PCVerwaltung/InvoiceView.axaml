@@ -3,41 +3,42 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:local="using:PCVerwaltung"
              xmlns:klassen="using:PCVerwaltung.Classes"
-             x:DataType="local:AppData">
+             xmlns:vm="using:PCVerwaltung.ViewModels"
+             x:DataType="vm:RechnungViewModel">
     <ScrollViewer>
         <StackPanel Margin="16" Spacing="8">
             <StackPanel Orientation="Horizontal" Spacing="12">
-                <ComboBox x:Name="CmbKunde" ItemsSource="{Binding Kunden}" PlaceholderText="Kunde wählen" MinWidth="240"/>
-                <ComboBox x:Name="CmbPc" ItemsSource="{Binding PCs}" PlaceholderText="PC wählen" MinWidth="360"/>
-                <ComboBox x:Name="CmbZahlungsart" PlaceholderText="Zahlungsart" MinWidth="160"/>
+                <ComboBox ItemsSource="{Binding Kunden}" SelectedItem="{Binding AusgewaehlterKunde}" PlaceholderText="Kunde wählen" MinWidth="240"/>
+                <ComboBox ItemsSource="{Binding PCs}" SelectedItem="{Binding AusgewaehlterPc}" PlaceholderText="PC wählen" MinWidth="360"/>
+                <ComboBox ItemsSource="{Binding Zahlungsarten}" SelectedItem="{Binding AusgewaehlteZahlungsart}" PlaceholderText="Zahlungsart" MinWidth="160"/>
                 <TextBlock Text="Anzahl" VerticalAlignment="Center"/>
-                <NumericUpDown x:Name="NudAnzahl" Minimum="1" Maximum="1000" Value="1" Increment="1" FormatString="0" Width="120"/>
+                <NumericUpDown Value="{Binding Anzahl}" Minimum="1" Maximum="1000" Increment="1" FormatString="0" Width="120"/>
                 <TextBlock Text="Rabatt %" VerticalAlignment="Center"/>
-                <NumericUpDown x:Name="NudRabatt" Minimum="0" Maximum="100" Value="0" Increment="1" FormatString="0.##" Width="120"/>
-                <Button Content="Rechnung erstellen" Click="BeimErstellenKlick"/>
-                <Button x:Name="BtnPdf" Content="Als PDF speichern" Click="BeimPdfSpeichernKlick" IsEnabled="False"/>
-                <Button x:Name="BtnStornieren" Content="Stornieren" Click="BeimStornierenKlick" IsEnabled="False"/>
+                <NumericUpDown Value="{Binding Rabatt}" Minimum="0" Maximum="100" Increment="1" FormatString="0.##" Width="120"/>
+                <Button Content="Rechnung erstellen" Command="{Binding ErstellenCommand}"/>
+                <Button x:Name="BtnPdf" Content="Als PDF speichern" IsEnabled="{Binding KannPdfSpeichern}" Click="BeimPdfSpeichernKlick"/>
+                <Button Content="Stornieren" Command="{Binding StornierenCommand}" IsEnabled="{Binding KannStornieren}"/>
             </StackPanel>
-            <ListBox x:Name="LstRechnungen" Height="150" SelectionChanged="BeiRechnungAusgewaehlt"/>
-            <Border x:Name="RechnungsBereich" IsVisible="False" Padding="12">
+            <ListBox ItemsSource="{Binding Rechnungen}" SelectedItem="{Binding AusgewaehlteRechnung}" Height="150"/>
+            <Border IsVisible="{Binding RechnungSichtbar}" Padding="12">
                 <StackPanel Spacing="4">
-                    <TextBlock x:Name="TxtNummer"/>
-                    <TextBlock x:Name="TxtDatum"/>
-                    <TextBlock x:Name="TxtStornoHinweis" FontWeight="Bold"/>
-                    <TextBlock x:Name="TxtKunde"/>
-                    <DataGrid x:Name="DgPositionen" AutoGenerateColumns="False" IsReadOnly="True" Height="260">
+                    <TextBlock Text="{Binding NummerText}"/>
+                    <TextBlock Text="{Binding DatumText}"/>
+                    <TextBlock Text="{Binding StornoHinweis}" FontWeight="Bold" IsVisible="{Binding StornoHinweisSichtbar}"/>
+                    <TextBlock Text="{Binding KundeText}"/>
+                    <DataGrid ItemsSource="{Binding Positionen}" AutoGenerateColumns="False" IsReadOnly="True" Height="260">
                         <DataGrid.Columns>
                             <DataGridTextColumn x:DataType="klassen:Rechnungsposition" Header="Bezeichnung" Binding="{Binding Bezeichnung}" Width="*"/>
                             <DataGridTextColumn x:DataType="klassen:Rechnungsposition" Header="Preis" Binding="{Binding Preis, StringFormat='{}{0:0.00} €'}" Width="140"/>
                         </DataGrid.Columns>
                     </DataGrid>
-                    <TextBlock x:Name="TxtZwischensumme"/>
-                    <TextBlock x:Name="TxtRabatt"/>
-                    <TextBlock x:Name="TxtFaellig"/>
-                    <TextBlock x:Name="TxtNetto"/>
-                    <TextBlock x:Name="TxtMwst"/>
-                    <TextBlock x:Name="TxtBrutto"/>
-                    <TextBlock x:Name="TxtZahlungsart"/>
+                    <TextBlock Text="{Binding ZwischensummeText}"/>
+                    <TextBlock Text="{Binding RabattText}" IsVisible="{Binding RabattSichtbar}"/>
+                    <TextBlock Text="{Binding FaelligText}" IsVisible="{Binding FaelligSichtbar}"/>
+                    <TextBlock Text="{Binding NettoText}"/>
+                    <TextBlock Text="{Binding MwstText}"/>
+                    <TextBlock Text="{Binding BruttoText}"/>
+                    <TextBlock Text="{Binding ZahlungsartText}"/>
                 </StackPanel>
             </Border>
         </StackPanel>
