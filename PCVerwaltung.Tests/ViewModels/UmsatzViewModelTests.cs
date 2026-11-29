@@ -40,7 +40,7 @@ namespace PCVerwaltung.Tests.ViewModels
             var viewModel = new UmsatzViewModel(collection);
 
             Assert.True(viewModel.HatDaten);
-            Assert.Equal(1, viewModel.Monate.Count);
+            Assert.Single(viewModel.Monate);
             Assert.StartsWith("Gesamt: 1 Rechnung(en)", viewModel.GesamtText);
         }
 

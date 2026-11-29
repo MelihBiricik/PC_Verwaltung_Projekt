@@ -5,7 +5,7 @@ using Xunit;
 
 namespace PCVerwaltung.Tests.ViewModels
 {
-    public class MainViewModelTests : IDisposable
+    public class MainViewModelTests
     {
         private readonly MainViewModel _sut;
         private readonly Func<Ansicht, object> _factory = a => a;
@@ -13,11 +13,6 @@ namespace PCVerwaltung.Tests.ViewModels
         public MainViewModelTests()
         {
             _sut = new MainViewModel(_factory);
-        }
-
-        public void Dispose()
-        {
-            // Cleanup if necessary
         }
 
         [Fact]
@@ -73,10 +68,11 @@ namespace PCVerwaltung.Tests.ViewModels
         {
             // Arrange
             (string? title, string? message) = (null, null);
-            _sut.MeldungAnzeigen += async (t, m) =>
+            _sut.MeldungAnzeigen += (t, m) =>
             {
                 title = t;
                 message = m;
+                return Task.CompletedTask;
             };
 
             // Act
