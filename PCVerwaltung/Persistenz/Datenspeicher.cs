@@ -32,6 +32,7 @@ namespace PCVerwaltung.Persistenz
             LadenOderSpeichern<Kunde, KundeDatensatz>(App.Kunden, "kunden.json", d => d.ZuModell(), KundeDatensatz.AusModell);
             PcsLaden();
             RechnungenLaden();
+            FirmaLaden();
         }
 
         /// <summary>Speichert jede Collection bei jeder Änderung sofort in ihre Datei.</summary>

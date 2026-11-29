@@ -26,6 +26,9 @@
                 <MenuItem Header="_Einpflegen" Click="BeimMenueKundeEinpflegen"/>
                 <MenuItem Header="_Bearbeiten" Click="BeimMenueKundeBearbeiten"/>
             </MenuItem>
+            <MenuItem Header="Einstellungen">
+                <MenuItem Header="_Firmendaten" Click="BeimMenueFirmendaten"/>
+            </MenuItem>
         </Menu>
 
         <!-- Inhaltsbereich -->

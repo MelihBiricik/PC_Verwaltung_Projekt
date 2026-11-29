@@ -29,8 +29,39 @@ namespace PCVerwaltung
                 seite.Size(PageSizes.A4);
                 seite.Margin(40);
                 seite.DefaultTextStyle(stil => stil.FontSize(11));
+                seite.Header().Element(KopfBauen);
                 seite.Content().Column(InhaltBauen);
+                seite.Footer().Element(FussBauen);
             })).GeneratePdf(pfad);
+        }
+
+        private void KopfBauen(IContainer container)
+        {
+            var firma = App.Firma;
+            container.PaddingBottom(10).Column(spalte =>
+            {
+                spalte.Item().Text(firma.Name).Bold().FontSize(14);
+                spalte.Item().Text(ZeilenZusammenfuegen(firma.Strasse, $"{firma.Plz} {firma.Ort}", firma.Telefon, firma.Email));
+            });
+        }
+
+        private void FussBauen(IContainer container)
+        {
+            var firma = App.Firma;
+            var steuernummerZeile = string.IsNullOrEmpty(firma.Steuernummer) ? "" : $"Steuernummer: {firma.Steuernummer}";
+            var bankZeile = ZeilenZusammenfuegen(
+                string.IsNullOrEmpty(firma.Bank) ? "" : $"Bank: {firma.Bank}",
+                string.IsNullOrEmpty(firma.Iban) ? "" : $"IBAN: {firma.Iban}").Replace("\n", ", ");
+
+            container.BorderTop(1).BorderColor(Colors.Grey.Lighten1).PaddingTop(4).Column(spalte =>
+            {
+                var angaben = ZeilenZusammenfuegen(steuernummerZeile, bankZeile);
+                if (angaben.Length > 0)
+                {
+                    spalte.Item().Text(angaben).FontSize(9).FontColor(Colors.Grey.Darken1);
+                }
+                spalte.Item().Text($"Zahlbar innerhalb von {firma.ZahlungszielTage} Tagen.").FontSize(9).FontColor(Colors.Grey.Darken1);
+            });
         }
 
         private void InhaltBauen(ColumnDescriptor spalte)
@@ -79,6 +110,11 @@ namespace PCVerwaltung
         private static IContainer ZelleFormatieren(IContainer behaelter)
         {
             return behaelter.BorderBottom(1).BorderColor(Colors.Grey.Lighten1).PaddingVertical(4);
+        }
+
+        private static string ZeilenZusammenfuegen(params string[] zeilen)
+        {
+            return string.Join("\n", zeilen.Where(zeile => !string.IsNullOrEmpty(zeile)));
         }
     }
 }
