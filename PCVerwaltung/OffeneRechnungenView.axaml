@@ -1,0 +1,41 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="using:PCVerwaltung"
+             xmlns:vm="using:PCVerwaltung.ViewModels"
+             x:Class="PCVerwaltung.OffeneRechnungenView"
+             x:DataType="vm:OffeneRechnungenViewModel">
+    
+    <StackPanel Margin="16" Spacing="8">
+        <TextBlock Text="Offene Rechnungen" FontSize="20"/>
+        
+        <TextBlock Text="Keine offenen Rechnungen" IsVisible="{Binding HatKeineDaten}"/>
+        
+        <DataGrid AutoGenerateColumns="False" IsReadOnly="True" MaxHeight="400" ItemsSource="{Binding Zeilen}" SelectedItem="{Binding AusgewaehlteZeile}" IsVisible="{Binding HatDaten}">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Rechnungsnummer" Binding="{Binding Rechnungsnummer}" x:DataType="vm:OffeneRechnungZeile"/>
+                <DataGridTextColumn Header="Kunde" Binding="{Binding Kunde}" x:DataType="vm:OffeneRechnungZeile"/>
+                <DataGridTextColumn Header="Datum" Binding="{Binding DatumText}" x:DataType="vm:OffeneRechnungZeile"/>
+                <DataGridTextColumn Header="Fällig" Binding="{Binding FaelligText}" x:DataType="vm:OffeneRechnungZeile"/>
+                <DataGridTextColumn Header="Betrag" Binding="{Binding BetragText}" x:DataType="vm:OffeneRechnungZeile"/>
+                
+                <DataGridTemplateColumn Header="Status">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate x:DataType="vm:OffeneRechnungZeile">
+                            <TextBlock Text="{Binding Status}" 
+                                       Foreground="{Binding Farbe}" 
+                                       FontWeight="Bold" 
+                                       VerticalAlignment="Center" 
+                                       Margin="8,0"/>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+            </DataGrid.Columns>
+        </DataGrid>
+        
+        <TextBlock Text="{Binding SummeText}" FontWeight="Bold" IsVisible="{Binding HatDaten}"/>
+        <Button Content="Als bezahlt markieren" 
+                HorizontalAlignment="Left" 
+                Command="{Binding BezahltMarkierenCommand}" 
+                IsVisible="{Binding HatDaten}"/>
+    </StackPanel>
+</UserControl>

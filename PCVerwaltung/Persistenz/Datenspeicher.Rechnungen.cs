@@ -44,7 +44,12 @@ public static partial class Datenspeicher
         {
             throw new ArgumentException("Kunde oder PC nicht gefunden.");
         }
-        return new Rechnung(kunde, pc, d.Finanzierung, d.Rechnungsnummer, d.Datum, d.Anzahl < 1 ? 1 : d.Anzahl, d.RabattProzent, d.Faellig, d.StornoVon, jahreszins, laufzeit);
+        Rechnung rechnung = new Rechnung(kunde, pc, d.Finanzierung, d.Rechnungsnummer, d.Datum, d.Anzahl < 1 ? 1 : d.Anzahl, d.RabattProzent, d.Faellig, d.StornoVon, jahreszins, laufzeit);
+        if (d.BezahltAm.HasValue)
+        {
+            rechnung.AlsBezahltMarkieren(d.BezahltAm.Value);
+        }
+        return rechnung;
     }
 
     private static void RechnungszaehlerFortsetzen()
