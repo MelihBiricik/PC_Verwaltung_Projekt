@@ -80,6 +80,9 @@ namespace PCVerwaltung.ViewModels
         [NotifyPropertyChangedFor(nameof(GesamtpreisText))]
         private string _montagepauschaleText = "0";
 
+        [ObservableProperty]
+        private string _pcName = "";
+
         /// <summary>
         /// Gibt den Gesamtpreis der ausgewählten Komponenten inklusive Montagepauschale zurück.
         /// </summary>
@@ -149,6 +152,13 @@ namespace PCVerwaltung.ViewModels
                 return;
             }
 
+            // Prüfen des Namens
+            if (string.IsNullOrWhiteSpace(PcName))
+            {
+                await MeldungZeigenAsync("Name fehlt", "Bitte einen Namen für den PC eingeben.");
+                return;
+            }
+
             // Prüfen der Pauschale
             if (!PauschaleParsen(out decimal pauschale))
             {
@@ -166,7 +176,8 @@ namespace PCVerwaltung.ViewModels
                     AusgewaehlterRam,
                     AusgewaehlteSsd,
                     AusgewaehltesNetzteil,
-                    pauschale);
+                    pauschale,
+                    PcName);
 
                 PcListe.Add(pc);
                 await MeldungZeigenAsync("Gespeichert", "PC wurde erfolgreich hinzugefügt.");

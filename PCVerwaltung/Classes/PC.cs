@@ -6,6 +6,7 @@ namespace PCVerwaltung.Classes
     {
         // Eigenschaften
         public Guid Id { get; }
+        public string Name { get; }
         public Case Case { get; }
         public CPU Cpu { get; }
         public Mainboard Mainboard { get; }
@@ -15,9 +16,11 @@ namespace PCVerwaltung.Classes
         public decimal Montagepauschale { get; }
 
         // Konstruktor
-        public PC(Case @case, CPU cpu, Mainboard mainboard, Ram ram, SSD ssd, Netzteil netzteil, decimal montagepauschale = 0, Guid? id = null)
+        public PC(Case @case, CPU cpu, Mainboard mainboard, Ram ram, SSD ssd, Netzteil netzteil, decimal montagepauschale = 0, string name = "PC", Guid? id = null)
         {
             Id = id ?? Guid.NewGuid();
+            NamePruefen(name);
+            Name = name.Trim();
 
             Case = @case ?? throw new ArgumentNullException(nameof(@case));
             Cpu = cpu ?? throw new ArgumentNullException(nameof(cpu));
@@ -92,11 +95,19 @@ namespace PCVerwaltung.Classes
             }
         }
 
+        private static void NamePruefen(string name)
+        {
+            if (string.IsNullOrWhiteSpace(name))
+            {
+                throw new ArgumentException("Der Name darf nicht leer sein.");
+            }
+        }
+
         // Berechnete Eigenschaften
         public decimal Teilepreis => Case.VerkaufsPreis + Cpu.VerkaufsPreis + Mainboard.VerkaufsPreis + Ram.VerkaufsPreis + Ssd.VerkaufsPreis + Netzteil.VerkaufsPreis;
         public decimal Gesamtpreis => Teilepreis + Montagepauschale;
 
         // ToString Methode
-        public override string ToString() => $"{Cpu.Modell} | {Mainboard.Hersteller} {Mainboard.Modell} ({Mainboard.Formfaktor}) | {Case.Hersteller} {Case.Modell} – {Gesamtpreis:0.00} €";
+        public override string ToString() => $"{Name} | {Cpu.Modell} | {Mainboard.Hersteller} {Mainboard.Modell} ({Mainboard.Formfaktor}) | {Case.Hersteller} {Case.Modell} – {Gesamtpreis:0.00} €";
     }
 }
