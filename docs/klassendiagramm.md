@@ -1,6 +1,6 @@
 # Klassendiagramm
 
-Dieses Diagramm beschreibt das Domänenmodell in `PCVerwaltung/Classes/`. Es muss bei jeder Modelländerung (neue Klasse, Property oder Beziehung) mit aktualisiert werden.
+Dieses Diagramm beschreibt das Domänenmodell in `PCVerwaltung/Classes/`. Es muss bei jeder Modelländerung (neue Klasse, Property oder Beziehung) mit aktualisiert werden. Nullable-Typen (`DateTime?`, `string?`) stehen ohne `?`, weil Mermaid das Fragezeichen nicht zuverlässig verarbeitet: `Faellig`, `StornoVon` und `BezahltAm` dürfen leer sein.
 
 ## Modell
 
@@ -125,10 +125,12 @@ classDiagram
         +decimal RabattProzent
         +decimal Jahreszins
         +int LaufzeitMonate
-        +DateTime? Faellig
-        +string? StornoVon
-        +DateTime? BezahltAm
+        +DateTime Faellig
+        +string StornoVon
+        +DateTime BezahltAm
         +bool IstStorno
+        +bool IstFinanzierung
+        +string RabattText
         +decimal Zwischensumme
         +decimal Rabattbetrag
         +decimal Bruttosumme
@@ -137,10 +139,12 @@ classDiagram
         +decimal Zinsanteil
         +decimal Mehrwertsteuer
         +decimal Nettosumme
-        +Neu(Kunde, PC, Finanzierung, Firma, ...) Rechnung$
+        +Neu(kunde, pc, finanzierung, firma, anzahl, laufzeitMonate, faellig) Rechnung$
         +StornoErstellen(Rechnung) Rechnung$
         +StornoSuchen(Rechnung, alle) Rechnung$
         +KannStorniertWerden(Rechnung, alle) bool$
+        +AlsBezahltMarkieren(DateTime datum) void
+        +ZaehlerFortsetzen(int letzteNummer) void$
         +IstOffen(alle) bool
         +IstUeberfaellig(DateTime) bool
     }

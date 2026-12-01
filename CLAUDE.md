@@ -32,5 +32,6 @@ Avalonia 11 desktop app (.NET 8, Material.Avalonia) to manage PC hardware, assem
 - **`issue-runner` agent (sonnet):** for one issue it writes the spec, has the free models write the code (calls `omniroute.py` itself), builds and opens the PR. The main session only coordinates (agents stay one level deep, because nested agents' reports don't reach their parent).
 - **Automatic pipeline:** `/work-task` takes the next To Do issue → issue-runner (spec + free models) → build → review → PR → auto-merge → Done. `/loop /work-task` processes the whole queue. Issues labelled `needs-design` are skipped until a decision is made.
 - New component/entity → follow the `new-component` skill.
+- Model changes (new class, property or relationship in `Classes/`) → update the class diagram in `docs/klassendiagramm.md` in the same PR.
 
 Never send secrets to free models. `OMNIROUTE_API_KEY` lives only in `.claude/settings.local.json`.
