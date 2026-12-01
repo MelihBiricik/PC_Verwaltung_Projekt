@@ -75,6 +75,11 @@ namespace PCVerwaltung.Classes
         public string? StornoVon { get; }
 
         /// <summary>
+        /// Das Datum, an dem die Rechnung bezahlt wurde (null, solange offen).
+        /// </summary>
+        public DateTime? BezahltAm { get; private set; }
+
+        /// <summary>
         /// Gibt an, ob diese Rechnung eine Stornorechnung ist.
         /// </summary>
         public bool IstStorno => StornoVon != null;
@@ -196,6 +201,58 @@ namespace PCVerwaltung.Classes
         public static bool KannStorniertWerden(Rechnung rechnung, IEnumerable<Rechnung> alle)
         {
             return !rechnung.IstStorno && StornoSuchen(rechnung, alle) == null;
+        }
+
+        /// <summary>
+        /// Markiert die Rechnung als bezahlt.
+        /// </summary>
+        public void AlsBezahltMarkieren(DateTime datum)
+        {
+            if (BezahltAm != null)
+            {
+                throw new ArgumentException("Die Rechnung ist bereits bezahlt.");
+            }
+
+            if (IstStorno)
+            {
+                throw new ArgumentException("Eine Stornorechnung kann nicht als bezahlt markiert werden.");
+            }
+
+            if (datum.Date < Datum.Date)
+            {
+                throw new ArgumentException("Bezahldatum darf nicht vor dem Rechnungsdatum liegen.");
+            }
+
+            BezahltAm = datum.Date;
+        }
+
+        /// <summary>
+        /// Stellt das Bezahldatum beim Laden ohne Prüfung wieder her (Stornorechnungen bleiben unbezahlt).
+        /// </summary>
+        internal void BezahltAmWiederherstellen(DateTime datum)
+        {
+            if (IstStorno)
+            {
+                return;
+            }
+
+            BezahltAm = datum.Date;
+        }
+
+        /// <summary>
+        /// Prüft, ob die Rechnung offen ist.
+        /// </summary>
+        public bool IstOffen(IEnumerable<Rechnung> alle)
+        {
+            return BezahltAm == null && KannStorniertWerden(this, alle);
+        }
+
+        /// <summary>
+        /// Prüft, ob die Rechnung überfällig ist.
+        /// </summary>
+        public bool IstUeberfaellig(DateTime heute)
+        {
+            return Faellig.HasValue && BezahltAm == null && Faellig.Value.Date < heute.Date;
         }
 
         private static void PflichtfelderPruefen(Kunde kunde, PC pc)

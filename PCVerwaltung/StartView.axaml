@@ -37,6 +37,11 @@
             Tool für IP-Adresse
         </Button>
         
+        <Button Height="56" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" FontSize="18"
+                Command="{Binding OeffnenCommand}" CommandParameter="{x:Static vm:Ansicht.OffeneRechnungen}">
+            Offene Rechnungen
+        </Button>
+        
         <!-- Beenden Button -->
         <Button x:Name="BeendenButton" Height="56" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" FontSize="18"
                 Content="Beenden" Click="BeimBeendenKlicken" />

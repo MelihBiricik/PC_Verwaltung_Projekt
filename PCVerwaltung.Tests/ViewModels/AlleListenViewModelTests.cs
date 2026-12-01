@@ -7,6 +7,7 @@ using Xunit;
 
 namespace PCVerwaltung.Tests.ViewModels
 {
+    [Collection("Rechnungszaehler")]
     public class AlleListenViewModelTests : IDisposable
     {
         private readonly AlleListenViewModel _vm;
