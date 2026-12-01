@@ -16,7 +16,7 @@ public class UmsatzauswertungTests
         var ram = new Ram("Corsair", "Vengeance", 0m, 80m, 16, RamTyp.DDR4, 3200, 2);
         var ssd = new SSD("Samsung", "980", 0m, 70m, 1000, SsdSchnittstelle.NVMe);
         var netzteil = new Netzteil("be quiet!", "Pure Power", 0m, 90m, 650, Effizienz.Gold);
-        return new PC(gehaeuse, cpu, mainboard, ram, ssd, netzteil, 50m);
+        return new PC(gehaeuse, cpu, mainboard, ram, ssd, netzteil, 50m, "Test-PC");
     }
 
     private Rechnung RechnungAm(DateTime datum, string nummer)

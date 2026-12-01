@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text.Json;
+using System.Threading.Tasks;
 using PCVerwaltung.Classes;
 using PCVerwaltung.Persistenz;
 using Xunit;
@@ -18,7 +20,7 @@ public class OffeneRechnungenTests
         var ram = new Ram("Corsair", "Vengeance", 0m, 80m, 16, RamTyp.DDR4, 3200, 2);
         var ssd = new SSD("Samsung", "980", 0m, 70m, 1000, SsdSchnittstelle.NVMe);
         var netzteil = new Netzteil("be quiet!", "Pure Power", 0m, 90m, 650, Effizienz.Gold);
-        var pc = new PC(gehaeuse, cpu, mainboard, ram, ssd, netzteil, 50m);
+        var pc = new PC(gehaeuse, cpu, mainboard, ram, ssd, netzteil, 50m, "Test-PC");
         return new Rechnung(new Kunde("Muster", "12345", "Berlin"), pc, Finanzierung.Barkauf, 2, 10m, faellig: faellig);
     }
 
@@ -106,5 +108,24 @@ public class OffeneRechnungenTests
         """;
         var datensatz = JsonSerializer.Deserialize<RechnungDatensatz>(json)!;
         Assert.Null(datensatz.BezahltAm);
+    }
+
+    [Fact]
+    public async Task BezahltMarkieren_SchreibtBezahltAmInDatensatzJson()
+    {
+        // Rechnung markieren
+        var rechnung = NeueRechnung();
+        var rechnungen = new System.Collections.ObjectModel.ObservableCollection<Rechnung> { rechnung };
+        var vm = new PCVerwaltung.ViewModels.OffeneRechnungenViewModel(rechnungen);
+        vm.Verbinden();
+        vm.AusgewaehlteZeile = vm.Zeilen[0];
+        await vm.BezahltMarkierenCommand.ExecuteAsync(null);
+
+        // Prüfen, dass BezahltAm in den zu speichernden Datensätzen steht
+        var json = JsonSerializer.Serialize(rechnungen.Select(RechnungDatensatz.AusModell));
+        var gelesen = JsonSerializer.Deserialize<List<RechnungDatensatz>>(json)!;
+        Assert.Equal(DateTime.Today, gelesen[0].BezahltAm);
+        vm.Trennen();
+        Assert.Empty(vm.Zeilen);
     }
 }

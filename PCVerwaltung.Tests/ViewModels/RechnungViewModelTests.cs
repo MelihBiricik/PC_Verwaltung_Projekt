@@ -20,7 +20,8 @@ namespace PCVerwaltung.Tests.ViewModels
                 new Ram("Corsair", "Vengeance", 0m, 80m, 16, RamTyp.DDR4, 3200, 2),
                 new SSD("Samsung", "980", 0m, 70m, 1000, SsdSchnittstelle.NVMe),
                 new Netzteil("be quiet!", "Pure Power", 0m, 90m, 650, Effizienz.Gold),
-                50m
+                50m,
+                "Test-PC"
             );
         }
 

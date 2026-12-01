@@ -426,12 +426,27 @@ namespace PCVerwaltung.Classes
         /// <summary>
         /// Gibt die monatliche Rate zurück (0 bei Barkauf oder Bruttosumme == 0).
         /// </summary>
-        public decimal MonatlicheRate => IstFinanzierung ? (Bruttosumme == 0 ? 0m : Vorzeichen * Ratenrechner.MonatlicheRate(Math.Abs(Bruttosumme), Jahreszins, LaufzeitMonate)) : 0m;
+        public decimal MonatlicheRate
+        {
+            get
+            {
+                if (!IstFinanzierung || Bruttosumme == 0) return 0m;
+                return Vorzeichen * Ratenrechner.MonatlicheRate(Math.Abs(Bruttosumme), Jahreszins, LaufzeitMonate);
+            }
+        }
 
         /// <summary>
         /// Gibt den Endpreis inklusive Zinsen zurück (bei Barkauf die Bruttosumme oder 0 bei Bruttosumme == 0).
         /// </summary>
-        public decimal Endpreis => IstFinanzierung ? (Bruttosumme == 0 ? 0m : Vorzeichen * Ratenrechner.Endpreis(Math.Abs(Bruttosumme), Jahreszins, LaufzeitMonate)) : Bruttosumme;
+        public decimal Endpreis
+        {
+            get
+            {
+                if (!IstFinanzierung) return Bruttosumme;
+                if (Bruttosumme == 0) return 0m;
+                return Vorzeichen * Ratenrechner.Endpreis(Math.Abs(Bruttosumme), Jahreszins, LaufzeitMonate);
+            }
+        }
 
         /// <summary>
         /// Gibt den Zinsanteil des Endpreises zurück.

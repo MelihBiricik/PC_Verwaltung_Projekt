@@ -40,7 +40,7 @@ namespace PCVerwaltung.Persistenz
         /// <summary>
         /// Erstellt ein PC-Modell aus einem Datensatz.
         /// </summary>
-        private static PC PcAusDatensatz(PcDatensatz d)
+        internal static PC PcAusDatensatz(PcDatensatz d)
         {
             return new PC(
                 FindenOderFehler(App.Cases, t => t.Id == d.CaseId),

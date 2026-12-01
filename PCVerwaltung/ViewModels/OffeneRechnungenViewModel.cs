@@ -110,10 +110,9 @@ namespace PCVerwaltung.ViewModels
             int index = _rechnungen.IndexOf(rechnung);
             if (index >= 0)
             {
+                // Ersetzen löst CollectionChanged aus und aktualisiert die Liste.
                 _rechnungen[index] = rechnung;
             }
-
-            Aktualisieren();
         }
     }
 }

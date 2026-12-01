@@ -3,7 +3,7 @@
              xmlns:vm="using:PCVerwaltung.ViewModels"
              x:Class="PCVerwaltung.OffeneRechnungenView"
              x:DataType="vm:OffeneRechnungenViewModel">
-    
+
     <UserControl.Styles>
         <Style Selector="TextBlock.ueberfaellig">
             <Setter Property="Foreground" Value="Red"/>

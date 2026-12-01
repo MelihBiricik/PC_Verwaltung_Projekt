@@ -3,7 +3,7 @@ using System;
 namespace PCVerwaltung.Persistenz
 {
     /// <summary>
-    /// Hilfsklassen für Preisberechnungen.
+    /// Hilfsklasse für Preisberechnungen.
     /// </summary>
     internal static class PreisHilfe
     {

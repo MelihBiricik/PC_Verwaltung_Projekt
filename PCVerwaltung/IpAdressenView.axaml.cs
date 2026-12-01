@@ -1,7 +1,5 @@
-using Avalonia;
 using Avalonia.Controls;
 using PCVerwaltung.ViewModels;
-using System.Threading.Tasks;
 
 namespace PCVerwaltung
 {

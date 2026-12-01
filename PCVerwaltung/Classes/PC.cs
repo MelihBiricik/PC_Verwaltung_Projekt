@@ -16,7 +16,7 @@ namespace PCVerwaltung.Classes
         public decimal Montagepauschale { get; }
 
         // Konstruktor
-        public PC(Case @case, CPU cpu, Mainboard mainboard, Ram ram, SSD ssd, Netzteil netzteil, decimal montagepauschale = 0, string name = "PC", Guid? id = null)
+        public PC(Case @case, CPU cpu, Mainboard mainboard, Ram ram, SSD ssd, Netzteil netzteil, decimal montagepauschale, string name, Guid? id = null)
         {
             Id = id ?? Guid.NewGuid();
             NamePruefen(name);

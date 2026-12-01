@@ -36,20 +36,20 @@ namespace PCVerwaltung.Classes
                 throw new ArgumentException("Die Router-Adresse darf nicht leer sein.", nameof(routerAdresse));
             }
 
-            string trimmedAdresse = routerAdresse.Trim();
-            string[] parts = trimmedAdresse.Split('.');
-            if (parts.Length != 4)
+            string bereinigteAdresse = routerAdresse.Trim();
+            string[] teile = bereinigteAdresse.Split('.');
+            if (teile.Length != 4)
             {
                 throw new ArgumentException("Ungültige IP-Adresse: erwartet wird das Format a.b.c.d.", nameof(routerAdresse));
             }
 
-            byte a, b, c, d;
-            if (!byte.TryParse(parts[0], NumberStyles.None, CultureInfo.InvariantCulture, out a) ||
-                !byte.TryParse(parts[1], NumberStyles.None, CultureInfo.InvariantCulture, out b) ||
-                !byte.TryParse(parts[2], NumberStyles.None, CultureInfo.InvariantCulture, out c) ||
-                !byte.TryParse(parts[3], NumberStyles.None, CultureInfo.InvariantCulture, out d))
+            byte[] oktette = new byte[4];
+            for (int i = 0; i < 4; i++)
             {
-                throw new ArgumentException("Ungültige IP-Adresse: erwartet wird das Format a.b.c.d.", nameof(routerAdresse));
+                if (!TeilParsen(teile[i], out oktette[i]))
+                {
+                    throw new ArgumentException("Ungültige IP-Adresse: erwartet wird das Format a.b.c.d.", nameof(routerAdresse));
+                }
             }
 
             if (praefixLaenge < 8 || praefixLaenge > 30)
@@ -58,7 +58,7 @@ namespace PCVerwaltung.Classes
             }
 
             // Konvertierung IP->uint im Big-Endian-Format
-            _router = (uint)(a << 24 | b << 16 | c << 8 | d);
+            _router = (uint)(oktette[0] << 24 | oktette[1] << 16 | oktette[2] << 8 | oktette[3]);
 
             uint maske = uint.MaxValue << (32 - praefixLaenge);
             _netz = _router & maske;
@@ -69,8 +69,16 @@ namespace PCVerwaltung.Classes
                 throw new ArgumentException("Die Router-Adresse darf nicht Netz- oder Broadcast-Adresse sein.", nameof(routerAdresse));
             }
 
-            RouterAdresse = $"{a}.{b}.{c}.{d}";
+            RouterAdresse = string.Join('.', oktette);
             PraefixLaenge = praefixLaenge;
+        }
+
+        /// <summary>
+        /// Wandelt einen Adressteil in ein Byte um (nur Ziffern 0-9, Wert 0 bis 255).
+        /// </summary>
+        private static bool TeilParsen(string teil, out byte wert)
+        {
+            return byte.TryParse(teil, NumberStyles.None, CultureInfo.InvariantCulture, out wert);
         }
 
         /// <summary>
