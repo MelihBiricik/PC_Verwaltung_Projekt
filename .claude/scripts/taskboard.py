@@ -12,7 +12,9 @@ Usage:
   taskboard.py comment <n> "<text>"
   taskboard.py branch <n>                             # create/switch to feature/<n>-<slug> from up-to-date main
   taskboard.py pr <n> "<commit subject>" [--body B]   # commit all changes, push, open PR "Closes #n"
-  taskboard.py merge <n>                              # squash-merge the issue's PR, delete branch, back to main, card -> Done
+  taskboard.py merge <n> [--note N]                   # squash-merge the issue's PR, delete branch, back to main, card -> Done,
+                                                      # then post the done comment (with optional pipeline note)
+  taskboard.py done-comment <n> [--pr P] [--note N]   # post the done comment for an already merged PR (skips if present)
 """
 from __future__ import annotations
 import argparse
@@ -209,6 +211,53 @@ def cmd_pr(a):
     print(run("gh", "pr", "create", "-R", REPO, "--head", name, "--base", "main", "--title", a.subject, "--body", body))
 
 
+DONE_MARKER = "✅ **Erledigt**"
+
+
+def merged_pr_for(n: int) -> str:
+    """Number of the merged PR that closed issue #n, or '' if none."""
+    out = run("gh", "pr", "list", "-R", REPO, "--state", "merged", "--search", f"{n} in:body", "--limit", "50",
+              "--json", "number,closingIssuesReferences")
+    for pr in json.loads(out):
+        if any(i["number"] == n for i in pr["closingIssuesReferences"]):
+            return str(pr["number"])
+    return ""
+
+
+def done_comment_text(n: int, pr: str, note: str | None) -> str:
+    d = json.loads(run("gh", "pr", "view", pr, "-R", REPO, "--json",
+                       "title,url,body,mergeCommit,mergedAt,files,additions,deletions"))
+    body = d["body"] or ""
+    body = body.replace(PR_FOOTER, "")
+    body = re.sub(rf"(?im)^\s*(closes|refs) #{n}\s*$", "", body).strip()
+    files = "\n".join(f"- `{f['path']}` (+{f['additions']}/-{f['deletions']})" for f in d["files"])
+    sha = (d.get("mergeCommit") or {}).get("oid", "")[:7]
+    parts = [f"{DONE_MARKER} in {d['url']} — {d['title']}",
+             f"Merge-Commit `{sha}` am {d['mergedAt'][:10]}, +{d['additions']}/-{d['deletions']} Zeilen."]
+    if body:
+        parts.append("### Was wurde gemacht\n" + body)
+    parts.append(f"### Geänderte Dateien ({len(d['files'])})\n" + files)
+    if note:
+        parts.append("### Pipeline\n" + note)
+    return "\n\n".join(parts)
+
+
+def post_done_comment(n: int, pr: str, note: str | None) -> None:
+    existing = run("gh", "issue", "view", str(n), "-R", REPO, "--json", "comments", "--jq", ".comments[].body")
+    if DONE_MARKER in existing:
+        print(f"#{n}: done comment already present, skipped")
+        return
+    run("gh", "issue", "comment", str(n), "-R", REPO, "--body", done_comment_text(n, pr, note))
+    print(f"#{n}: done comment posted (PR #{pr})")
+
+
+def cmd_done_comment(a):
+    pr = a.pr or merged_pr_for(a.n)
+    if not pr:
+        sys.exit(f"taskboard: no merged PR closes #{a.n}")
+    post_done_comment(a.n, pr, a.note)
+
+
 def cmd_merge(a):
     name = branch_name(a.n)
     pr = run("gh", "pr", "list", "-R", REPO, "--head", name, "--json", "number", "--jq", ".[0].number")
@@ -224,6 +273,7 @@ def cmd_merge(a):
     run("git", "fetch", "--prune", check=False)  # drop stale origin/<branch> refs deleted by the merge
     set_field(item_for(a.n)["id"], "Status", "Done")
     print(f"PR #{pr} merged, #{a.n} -> Done")
+    post_done_comment(a.n, pr, a.note)
 
 
 def main():
@@ -245,7 +295,9 @@ def main():
     x = s.add_parser("branch"); x.add_argument("n", type=int); x.set_defaults(f=cmd_branch)
     x = s.add_parser("pr"); x.add_argument("n", type=int); x.add_argument("subject")
     x.add_argument("--body"); x.set_defaults(f=cmd_pr)
-    x = s.add_parser("merge"); x.add_argument("n", type=int); x.set_defaults(f=cmd_merge)
+    x = s.add_parser("merge"); x.add_argument("n", type=int); x.add_argument("--note"); x.set_defaults(f=cmd_merge)
+    x = s.add_parser("done-comment"); x.add_argument("n", type=int); x.add_argument("--pr")
+    x.add_argument("--note"); x.set_defaults(f=cmd_done_comment)
     a = p.parse_args()
     a.f(a)
 

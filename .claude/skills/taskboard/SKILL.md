@@ -22,7 +22,8 @@ python3 .claude/scripts/taskboard.py <command>
 | `comment <n> "<text>"` | Comment on the issue |
 | `branch <n>` | Fresh `feature/<n>-<slug>` from up-to-date `main` (needs a clean tree) |
 | `pr <n> "<subject>" [--body B]` | `git add -A` (never `settings.local.json`, `bin/`, `obj/`), commit with Co-Authored-By, push, open PR with `Closes #n` |
-| `merge <n>` | Squash-merge that PR, delete the branch, back to `main`, card → Done |
+| `merge <n> [--note N]` | Squash-merge that PR, delete the branch, back to `main`, card → Done, post the done comment on the issue |
+| `done-comment <n> [--pr P] [--note N]` | Post the done comment (PR link, commit, description, files) for an already merged PR; skips if one exists |
 
 Repo `MelihBiricik/PC_Verwaltung_Projekt`, project ID and field/option IDs live in the script. If an ID stops working: `gh project field-list 8 --owner MelihBiricik --format json` and update `FIELDS` in the script.
 

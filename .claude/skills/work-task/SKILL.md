@@ -26,7 +26,7 @@ The issue branch is checked out. Start `code-reviewer`: `Review the changes for 
 - `VERDICT: needs fixes` → start `issue-runner`: `Fix review findings for issue #<n>: <findings>`, wait, review again **once**. Still not OK → **Fail**.
 
 ## 3. Merge
-Run `.claude/scripts/build.sh` once yourself (it must report `0 Error(s)`), then `taskboard.py merge <n>`. That squash-merges, deletes the branch, returns to `main` and moves the card to **Done**.
+Run `.claude/scripts/build.sh` once yourself (it must report `0 Error(s)`), then `taskboard.py merge <n> --note "<pipeline note>"`. That squash-merges, deletes the branch, returns to `main`, moves the card to **Done** and posts the **done comment** on the issue (PR link, merge commit, PR description, changed files + your note). The note is one or two lines: code by <model(s)>, hand fixes, test result from build.sh (e.g. `build OK, 42 tests green`), review verdict and any open nits. If the merge printed no `done comment posted`, run `taskboard.py done-comment <n> --note "…"`.
 
 ## Fail
 `taskboard.py comment <n> "Pipeline stopped: <reason, build errors or review findings>"`, then `git checkout main`. The card stays **In progress** and the PR stays open for a human. In `/loop`, continue with the next issue.
