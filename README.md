@@ -45,6 +45,10 @@ Alternatively use the helper script, which also finds a .NET SDK installed in `~
 .claude/scripts/build.sh run    # build and start the app
 ```
 
+## Documentation
+
+- [Class diagram (UML, Mermaid)](docs/klassendiagramm.md) - domain model, persistence and ViewModels overview
+
 ## Project structure
 
 ```

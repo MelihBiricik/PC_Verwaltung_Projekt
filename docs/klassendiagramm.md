@@ -1,0 +1,229 @@
+# Klassendiagramm
+
+Dieses Diagramm beschreibt das Domänenmodell in `PCVerwaltung/Classes/`. Es muss bei jeder Modelländerung (neue Klasse, Property oder Beziehung) mit aktualisiert werden.
+
+## Modell
+
+```mermaid
+classDiagram
+    class Formfaktor {
+        <<enumeration>>
+        ATX
+        MicroATX
+        MiniITX
+    }
+    class RamTyp {
+        <<enumeration>>
+        DDR4
+        DDR5
+    }
+    class Ranking {
+        <<enumeration>>
+        PRIME
+        STANDARD
+        LOW
+    }
+    class SsdSchnittstelle {
+        <<enumeration>>
+        SATA
+        NVMe
+    }
+    class Effizienz {
+        <<enumeration>>
+        Bronze
+        Silber
+        Gold
+        Platin
+        Titan
+    }
+    class SockelTyp {
+        <<enumeration>>
+        AM4
+        AM5
+        LGA1200
+        LGA1700
+        LGA1151
+        TR4
+    }
+    class Finanzierung {
+        <<enumeration>>
+        Barkauf
+        Finanzierung
+    }
+    class Komponente {
+        <<abstract>>
+        +Guid Id
+        +string Hersteller
+        +string Modell
+        +decimal EinkaufsPreis
+        +decimal VerkaufsPreis
+    }
+    class CPU {
+        +double Taktfrequenz
+        +SockelTyp Sockel
+    }
+    class Case {
+        +Formfaktor Formfaktor
+    }
+    class Mainboard {
+        +Formfaktor Formfaktor
+        +SockelTyp Sockel
+        +RamTyp RamTyp
+        +int RamSteckplaetze
+    }
+    class Ram {
+        +int KapazitaetGb
+        +RamTyp Typ
+        +int TaktMhz
+        +int AnzahlModule
+        +int KapazitaetProModulGb
+    }
+    class SSD {
+        +int KapazitaetGb
+        +SsdSchnittstelle Schnittstelle
+    }
+    class Netzteil {
+        +int LeistungWatt
+        +Effizienz Zertifizierung
+    }
+    class PC {
+        +Guid Id
+        +string Name
+        +Case Case
+        +CPU Cpu
+        +Mainboard Mainboard
+        +Ram Ram
+        +SSD Ssd
+        +Netzteil Netzteil
+        +decimal Montagepauschale
+        +decimal Teilepreis
+        +decimal Gesamtpreis
+    }
+    class Kunde {
+        +Guid Id
+        +string Vorname
+        +string Nachname
+        +string Strasse
+        +string Plz
+        +string Ort
+        +string Email
+        +string Telefon
+        +Ranking Ranking
+    }
+    class Rechnungsposition {
+        +string Bezeichnung
+        +decimal Preis
+    }
+    class Rechnung {
+        +string Rechnungsnummer
+        +DateTime Datum
+        +Kunde Kunde
+        +PC PC
+        +Finanzierung Finanzierung
+        +IReadOnlyList~Rechnungsposition~ Positionen
+        +int Anzahl
+        +decimal RabattProzent
+        +decimal Jahreszins
+        +int LaufzeitMonate
+        +DateTime? Faellig
+        +string? StornoVon
+        +DateTime? BezahltAm
+        +bool IstStorno
+        +decimal Zwischensumme
+        +decimal Rabattbetrag
+        +decimal Bruttosumme
+        +decimal MonatlicheRate
+        +decimal Endpreis
+        +decimal Zinsanteil
+        +decimal Mehrwertsteuer
+        +decimal Nettosumme
+        +Neu(Kunde, PC, Finanzierung, Firma, ...) Rechnung$
+        +StornoErstellen(Rechnung) Rechnung$
+        +StornoSuchen(Rechnung, alle) Rechnung$
+        +KannStorniertWerden(Rechnung, alle) bool$
+        +IstOffen(alle) bool
+        +IstUeberfaellig(DateTime) bool
+    }
+    class Firma {
+        +string Name
+        +string Strasse
+        +string Plz
+        +string Ort
+        +string Steuernummer
+        +string Iban
+        +string Bank
+        +string Email
+        +string Telefon
+        +int ZahlungszielTage
+        +decimal RabattPrime
+        +decimal RabattStandard
+        +decimal RabattLow
+        +decimal Jahreszins
+        +int LaufzeitMonate
+        +RabattFuer(Ranking) decimal
+    }
+    class Ratenrechner {
+        <<static>>
+        +MonatlicheRate(betrag, jahreszinsProzent, laufzeitMonate) decimal$
+        +Endpreis(betrag, jahreszinsProzent, laufzeitMonate) decimal$
+        +Zinsanteil(betrag, jahreszinsProzent, laufzeitMonate) decimal$
+    }
+    class Netzwerk {
+        +string RouterAdresse
+        +int PraefixLaenge
+        +string Netz
+        +string Broadcast
+        +AdressenVergeben(int anzahlPcs) IReadOnlyList~string~
+    }
+    Komponente <|-- CPU
+    Komponente <|-- Case
+    Komponente <|-- Mainboard
+    Komponente <|-- Ram
+    Komponente <|-- SSD
+    Komponente <|-- Netzteil
+    PC "1" *-- "1" Case
+    PC "1" *-- "1" CPU
+    PC "1" *-- "1" Mainboard
+    PC "1" *-- "1" Ram
+    PC "1" *-- "1" SSD
+    PC "1" *-- "1" Netzteil
+    Rechnung "*" --> "1" Kunde
+    Rechnung "*" --> "1" PC
+    Rechnung "1" *-- "0..*" Rechnungsposition
+    Rechnung ..> Ratenrechner : nutzt
+    Rechnung ..> Firma : Neu() liest Konditionen
+    Kunde --> Ranking
+    Firma ..> Ranking
+    Rechnung --> Finanzierung
+    CPU --> SockelTyp
+    Mainboard --> SockelTyp
+    Mainboard --> RamTyp
+    Mainboard --> Formfaktor
+    Case --> Formfaktor
+    Ram --> RamTyp
+    SSD --> SsdSchnittstelle
+    Netzteil --> Effizienz
+```
+
+## Persistenz
+
+Gespeichert wird als JSON (`PCVerwaltung/Persistenz/`). Die Modellklassen werden dabei über Datensatz-DTOs (`AusModell`/`ZuModell`) abgebildet:
+
+- `JsonSpeicher` (static): liest und schreibt die JSON-Dateien.
+- `Datenspeicher` (static partial, `Datenspeicher*.cs`): lädt und speichert die Daten der statischen Listen in `App`.
+- Bauteile: `GehaeuseDatensatz`, `CpuDatensatz`, `MainboardDatensatz`, `RamDatensatz`, `SsdDatensatz`, `NetzteilDatensatz`.
+- `KundeDatensatz`, `FirmaDatensatz`.
+- `PcDatensatz` verweist per `Guid` auf die sechs Bauteile.
+- `RechnungDatensatz` verweist per `Guid` auf Kunde und PC.
+- Hilfsklassen: `FinanzierungJsonConverter`, `PreisHilfe`.
+
+## ViewModels
+
+`PCVerwaltung/ViewModels/` enthält pro Ansicht ein ViewModel (CommunityToolkit.Mvvm, `ObservableObject`/`ObservableValidator`) mit den Events `MeldungAnzeigen`, `Gespeichert` und `BestaetigungAnfordern`:
+
+- `MainViewModel` (Navigation)
+- Hardware: `CpuViewModel`, `GehaeuseViewModel`, `MainboardViewModel`, `RamViewModel`, `SsdViewModel`, `NetzteilViewModel`
+- `KundeViewModel`, `PcBuilderViewModel`, `RechnungViewModel`, `FirmendatenViewModel`
+- Listen und Auswertungen: `AlleListenViewModel`, `OffeneRechnungenViewModel` (mit `OffeneRechnungZeile`), `UmsatzViewModel`
+- `IpAdressenViewModel`
+- Hilfsklasse `Eingabepruefung` (static) für gemeinsame Eingabeprüfungen
