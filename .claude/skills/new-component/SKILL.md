@@ -21,7 +21,8 @@ All new code is German: class/property/method/variable/event names, `x:Name`, co
 3. **View** `PCVerwaltung/<Name>View.axaml` + `.axaml.cs` — structure of `GehaeuseView`: Grid form, `x:Name` fields, `public event Action<<Name>>? Gespeichert`, validation with `SetError/ClearError`, `Dialogs.ShowMessage` on save, reset. Enums into ComboBoxes via `Enum.GetValues<T>()`, numbers via `NumericUpDown`.
 4. **Menu** `PCVerwaltung/MainView.axaml` + `.axaml.cs` — `MenuItem` under "Hardware einpflegen" (or "Kunden"), handler like `OnMenuGehaeuse`: create the view, subscribe to `Gespeichert`, add to the `App` collection.
 5. **List** `PCVerwaltung/AllListsView.axaml` — add a section/DataGrid bound to `<Names>` with `x:DataType="klassen:<Name>"` on each `DataGridTextColumn` (compiled bindings are on — the build catches typos). New views that bind need `xmlns:local="using:PCVerwaltung"`, `xmlns:klassen="using:PCVerwaltung.Classes"` and `x:DataType="local:AppData"`.
-6. **Build** with the `build-check` skill.
+6. **Docs** `docs/klassendiagramm.md` — add the new class (properties, enums, relationships) to the Mermaid class diagram.
+7. **Build** with the `build-check` skill.
 
 ## Who does what
 - Main session decides properties/enums (step 1 design) and writes them into the issue.
