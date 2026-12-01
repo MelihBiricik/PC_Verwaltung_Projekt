@@ -31,8 +31,9 @@ namespace PCVerwaltung.Persistenz
             LadenOderSpeichern<Netzteil, NetzteilDatensatz>(App.Netzteile, "netzteile.json", d => d.ZuModell(), NetzteilDatensatz.AusModell);
             LadenOderSpeichern<Kunde, KundeDatensatz>(App.Kunden, "kunden.json", d => d.ZuModell(), KundeDatensatz.AusModell);
             PcsLaden();
-            RechnungenLaden();
+            // Firma muss vor Rechnungen geladen werden (Altdaten-Fallback)
             FirmaLaden();
+            RechnungenLaden();
         }
 
         /// <summary>Speichert jede Collection bei jeder Änderung sofort in ihre Datei.</summary>

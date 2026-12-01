@@ -14,12 +14,12 @@ namespace PCVerwaltung.Classes
         /// <param name="jahreszinsProzent">Jahreszinssatz in Prozent als Decimal</param>
         /// <param name="laufzeitMonate">Laufzeit in Monaten als Integer</param>
         /// <returns>Berechnete monatliche Rate gerundet auf zwei Dezimalstellen</returns>
-        /// <exception cref="ArgumentException">Wird geworfen, wenn Laufzeit kleiner 1 ist, Zins negativ ist oder Betrag nicht groesser als 0 ist.</exception>
+        /// <exception cref="ArgumentException">Wird geworfen, wenn Laufzeit kleiner 1 ist, Zins negativ ist oder Betrag nicht größer als 0 ist.</exception>
         public static decimal MonatlicheRate(decimal betrag, decimal jahreszinsProzent, int laufzeitMonate)
         {
             if (betrag <= 0)
             {
-                throw new ArgumentException("Der Betrag muss groesser als 0 sein.", nameof(betrag));
+                throw new ArgumentException("Der Betrag muss größer als 0 sein.", nameof(betrag));
             }
 
             if (laufzeitMonate < 1)
