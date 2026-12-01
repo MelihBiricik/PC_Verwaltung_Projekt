@@ -20,10 +20,10 @@ namespace PCVerwaltung.Tests
             var ram = new Ram("Corsair", "Vengeance", 0m, 80m, 16, RamTyp.DDR4, 3200, 2);
             var ssd = new SSD("Samsung", "980", 0m, 70m, 1000, SsdSchnittstelle.NVMe);
             var netzteil = new Netzteil("be quiet!", "Pure Power", 0m, 90m, 650, Effizienz.Gold);
-            return new PC(gehaeuse, cpu, mainboard, ram, ssd, netzteil, 50m);
+            return new PC(gehaeuse, cpu, mainboard, ram, ssd, netzteil, 50m, "Test-PC");
         }
 
-        private Rechnung Laden(Func<Guid, Guid, RechnungDatensatz> baue)
+        private Rechnung Laden(Func<Guid, Guid, RechnungDatensatz> erzeuge)
         {
             var kunde = new Kunde("Muster", "12345", "Berlin");
             var pc = NeuerPc();
@@ -33,7 +33,7 @@ namespace PCVerwaltung.Tests
 
             try
             {
-                return Datenspeicher.RechnungAusDatensatz(baue(kunde.Id, pc.Id));
+                return Datenspeicher.RechnungAusDatensatz(erzeuge(kunde.Id, pc.Id));
             }
             finally
             {
@@ -45,13 +45,13 @@ namespace PCVerwaltung.Tests
         [Fact]
         public void Laden_FinanzierungOhneLaufzeit_UebernimmtGespeicherteFirmenwerte()
         {
-            var oldFirma = PCVerwaltung.App.Firma;
+            var alteFirma = PCVerwaltung.App.Firma;
 
             try
             {
                 PCVerwaltung.App.FirmaOhneSpeichern(new Firma("Test GmbH", "Musterstrasse 1", "10115", "Berlin", jahreszins: 7.5m, laufzeitMonate: 36));
 
-                var result = Laden((kundeId, pcId) => new RechnungDatensatz(
+                var ergebnis = Laden((kundeId, pcId) => new RechnungDatensatz(
                     Rechnungsnummer: "R-1",
                     Datum: new DateTime(2026, 1, 1),
                     KundeId: kundeId,
@@ -66,12 +66,12 @@ namespace PCVerwaltung.Tests
                     BezahltAm: null
                 ));
 
-                Assert.Equal(7.5m, result.Jahreszins);
-                Assert.Equal(36, result.LaufzeitMonate);
+                Assert.Equal(7.5m, ergebnis.Jahreszins);
+                Assert.Equal(36, ergebnis.LaufzeitMonate);
             }
             finally
             {
-                PCVerwaltung.App.FirmaOhneSpeichern(oldFirma);
+                PCVerwaltung.App.FirmaOhneSpeichern(alteFirma);
             }
         }
 
@@ -81,11 +81,11 @@ namespace PCVerwaltung.Tests
             var kunde = new Kunde("Muster", "12345", "Berlin");
             var pc = NeuerPc();
 
-            var result = new Rechnung(kunde, pc, Finanzierung.Finanzierung, 1, 100m, null, 5.9m, 24);
+            var ergebnis = new Rechnung(kunde, pc, Finanzierung.Finanzierung, 1, 100m, null, 5.9m, 24);
 
-            Assert.Equal(0m, result.Bruttosumme);
-            Assert.Equal(0m, result.MonatlicheRate);
-            Assert.Equal(0m, result.Endpreis);
+            Assert.Equal(0m, ergebnis.Bruttosumme);
+            Assert.Equal(0m, ergebnis.MonatlicheRate);
+            Assert.Equal(0m, ergebnis.Endpreis);
         }
     }
 }

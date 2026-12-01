@@ -22,7 +22,7 @@ public class DatensatzTests
     private static Netzteil NeuesNetzteil() => new("be quiet!", "Pure Power", 72m, 90m, 650, Effizienz.Gold);
     private static Kunde NeuerKunde() => new("Muster", "12345", "Berlin", "Max", "Hauptstr. 1", "max@example.de", "0301234");
 
-    private static PC NeuerPc() => new(NeuesGehaeuse(), NeueCpu(), NeuesMainboard(), NeuerRam(), NeueSsd(), NeuesNetzteil(), 50m);
+    private static PC NeuerPc() => new(NeuesGehaeuse(), NeueCpu(), NeuesMainboard(), NeuerRam(), NeueSsd(), NeuesNetzteil(), 50m, "Test-PC");
 
     [Fact]
     public void Gehaeuse_Rundlauf_BehaeltIdUndWerte()
@@ -192,5 +192,34 @@ public class DatensatzTests
         Assert.NotNull(datensatz);
         var kunde = Rundlauf(datensatz).ZuModell();
         Assert.Equal(Ranking.STANDARD, kunde.Ranking);
+    }
+
+    [Fact]
+    public void Komponente_GeschriebeneJson_EnthaeltKeinFeldPreis()
+    {
+        // Serialisiere Gehaeuse
+        var jsonGehaeuse = System.Text.Json.JsonSerializer.Serialize(GehaeuseDatensatz.AusModell(NeuesGehaeuse()));
+        Assert.DoesNotContain("\"Preis\"", jsonGehaeuse);
+        Assert.Contains("VerkaufsPreis", jsonGehaeuse);
+
+        // Serialisiere Cpu
+        var jsonCpu = System.Text.Json.JsonSerializer.Serialize(CpuDatensatz.AusModell(NeueCpu()));
+        Assert.DoesNotContain("\"Preis\"", jsonCpu);
+
+        // Serialisiere Mainboard
+        var jsonMainboard = System.Text.Json.JsonSerializer.Serialize(MainboardDatensatz.AusModell(NeuesMainboard()));
+        Assert.DoesNotContain("\"Preis\"", jsonMainboard);
+
+        // Serialisiere Ram
+        var jsonRam = System.Text.Json.JsonSerializer.Serialize(RamDatensatz.AusModell(NeuerRam()));
+        Assert.DoesNotContain("\"Preis\"", jsonRam);
+
+        // Serialisiere Ssd
+        var jsonSsd = System.Text.Json.JsonSerializer.Serialize(SsdDatensatz.AusModell(NeueSsd()));
+        Assert.DoesNotContain("\"Preis\"", jsonSsd);
+
+        // Serialisiere Netzteil
+        var jsonNetzteil = System.Text.Json.JsonSerializer.Serialize(NetzteilDatensatz.AusModell(NeuesNetzteil()));
+        Assert.DoesNotContain("\"Preis\"", jsonNetzteil);
     }
 }

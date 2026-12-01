@@ -1,34 +1,34 @@
 using System;
 using System.Collections.ObjectModel;
-using System.Globalization;
+using System.ComponentModel.DataAnnotations;
+using System.Linq;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using PCVerwaltung.Classes;
 
 namespace PCVerwaltung.ViewModels
 {
     /// <summary>
     /// ViewModel zur Verwaltung von IP-Adressen.
     /// </summary>
-    public partial class IpAdressenViewModel : ObservableObject
+    public partial class IpAdressenViewModel : ObservableValidator
     {
         // Eigenschaften
         [ObservableProperty]
         private string _routerAdresse = "";
 
+        [ObservableProperty]
+        [NotifyDataErrorInfo]
+        [Display(Name = "ein Präfix")]
+        [CustomValidation(typeof(Eingabepruefung), nameof(Eingabepruefung.GanzzahlGroesserNullPruefen))]
         private string _praefixText = "24";
-        public string PraefixText
-        {
-            get => _praefixText;
-            set => SetProperty(ref _praefixText, value);
-        }
 
+        [ObservableProperty]
+        [NotifyDataErrorInfo]
+        [Display(Name = "eine Anzahl der PCs")]
+        [CustomValidation(typeof(Eingabepruefung), nameof(Eingabepruefung.GanzzahlGroesserNullPruefen))]
         private string _anzahlText = "";
-        public string AnzahlText
-        {
-            get => _anzahlText;
-            set => SetProperty(ref _anzahlText, value);
-        }
 
         public ObservableCollection<string> Adressen { get; } = new();
 
@@ -53,25 +53,27 @@ namespace PCVerwaltung.ViewModels
         [RelayCommand]
         private async Task Berechnen()
         {
-            // Parsen des Präfixes
-            if (!int.TryParse(PraefixText.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int praefix))
+            // Validierung aller Eigenschaften
+            ValidateAllProperties();
+            if (HasErrors)
             {
-                await MeldungZeigenAsync("Eingabefehler", "Bitte ein gültiges Präfix (Ganzzahl) angeben.");
+                Adressen.Clear();
+                HatAdressen = false;
+                await MeldungZeigenAsync("Eingabefehler", GetErrors().First().ErrorMessage ?? "Ungültige Eingabe.");
                 return;
             }
 
+            // Parsen des Präfixes
+            int praefix = Eingabepruefung.GanzzahlParsen(PraefixText);
+
             // Parsen der Anzahl der PCs
-            if (!int.TryParse(AnzahlText.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int anzahl))
-            {
-                await MeldungZeigenAsync("Eingabefehler", "Bitte eine gültige Anzahl der PCs (Ganzzahl) angeben.");
-                return;
-            }
+            int anzahl = Eingabepruefung.GanzzahlParsen(AnzahlText);
 
             try
             {
                 // Netzwerk-Objekt erstellen
-                var netzwerk = new PCVerwaltung.Classes.Netzwerk(RouterAdresse, praefix);
-                
+                var netzwerk = new Netzwerk(RouterAdresse, praefix);
+
                 // Adressen generieren
                 var liste = netzwerk.AdressenVergeben(anzahl);
 
@@ -84,14 +86,12 @@ namespace PCVerwaltung.ViewModels
 
                 // Status aktualisieren
                 HatAdressen = Adressen.Count > 0;
-                OnPropertyChanged(nameof(AdressenText));
             }
             catch (ArgumentException ex)
             {
                 // Fehlerbehandlung bei ungültigen Eingaben
                 Adressen.Clear();
                 HatAdressen = false;
-                OnPropertyChanged(nameof(AdressenText));
                 await MeldungZeigenAsync("Eingabefehler", ex.Message);
             }
         }

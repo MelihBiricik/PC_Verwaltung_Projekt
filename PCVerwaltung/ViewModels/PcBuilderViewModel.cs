@@ -180,6 +180,7 @@ namespace PCVerwaltung.ViewModels
                     PcName);
 
                 PcListe.Add(pc);
+                PcName = "";
                 await MeldungZeigenAsync("Gespeichert", "PC wurde erfolgreich hinzugefügt.");
             }
             catch (ArgumentException ex)

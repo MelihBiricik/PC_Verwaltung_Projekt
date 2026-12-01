@@ -17,7 +17,7 @@ namespace PCVerwaltung.Tests.ViewModels
             var ssd = new SSD("Samsung", "980", 0m, 70m, 1000, SsdSchnittstelle.NVMe);
             var netzteil = new Netzteil("be quiet!", "Pure Power", 0m, 90m, 650, Effizienz.Gold);
             var kunde = new Kunde("Muster", "12345", "Berlin");
-            return new PC(gehaeuse, cpu, mainboard, ram, ssd, netzteil, 50m);
+            return new PC(gehaeuse, cpu, mainboard, ram, ssd, netzteil, 50m, "Test-PC");
         }
 
         [Fact]

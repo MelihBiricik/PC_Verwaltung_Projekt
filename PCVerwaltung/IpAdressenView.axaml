@@ -5,7 +5,7 @@
              x:DataType="vm:IpAdressenViewModel">
 
     <Grid Margin="12" MaxWidth="520" HorizontalAlignment="Left"
-          RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,*" ColumnDefinitions="160,*">
+          RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" ColumnDefinitions="160,*">
 
         <!-- Router-IP -->
         <TextBlock Text="Router-IP:" VerticalAlignment="Center" Margin="0,6"/>

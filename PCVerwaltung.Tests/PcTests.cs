@@ -15,7 +15,7 @@ public class PcTests
         var ssd = new SSD("Festplatte", "SATA", 0m, 70m, 500, SsdSchnittstelle.SATA);
         var netzteil = new Netzteil("Netzteil", "Bronze", 0m, 90m, 550, Effizienz.Bronze);
 
-        return new PC(caseItem, cpu, mainboard, ram, ssd, netzteil, montagepauschale);
+        return new PC(caseItem, cpu, mainboard, ram, ssd, netzteil, montagepauschale, "Test-PC");
     }
 
     [Fact]
@@ -40,7 +40,7 @@ public class PcTests
         var netzteil = new Netzteil("Netzteil", "Bronze", 0m, 90m, 550, Effizienz.Bronze);
 
         // Act & Assert
-        Assert.Throws<ArgumentException>(() => new PC(caseItem, cpu, mainboard, ram, ssd, netzteil));
+        Assert.Throws<ArgumentException>(() => new PC(caseItem, cpu, mainboard, ram, ssd, netzteil, 0m, "Test-PC"));
     }
 
     [Fact]
@@ -55,7 +55,7 @@ public class PcTests
         var netzteil = new Netzteil("Netzteil", "Bronze", 0m, 90m, 550, Effizienz.Bronze);
 
         // Act & Assert
-        Assert.Throws<ArgumentException>(() => new PC(caseItem, cpu, mainboard, ram, ssd, netzteil));
+        Assert.Throws<ArgumentException>(() => new PC(caseItem, cpu, mainboard, ram, ssd, netzteil, 0m, "Test-PC"));
     }
 
     [Fact]
@@ -70,7 +70,7 @@ public class PcTests
         var netzteil = new Netzteil("Netzteil", "Bronze", 0m, 90m, 550, Effizienz.Bronze);
 
         // Act & Assert
-        Assert.Throws<ArgumentException>(() => new PC(caseItem, cpu, mainboard, ram, ssd, netzteil));
+        Assert.Throws<ArgumentException>(() => new PC(caseItem, cpu, mainboard, ram, ssd, netzteil, 0m, "Test-PC"));
     }
 
     [Fact]
@@ -85,7 +85,7 @@ public class PcTests
         var netzteil = new Netzteil("Netzteil", "Bronze", 0m, 90m, 550, Effizienz.Bronze);
 
         // Act & Assert
-        Assert.Throws<ArgumentException>(() => new PC(caseItem, cpu, mainboard, ram, ssd, netzteil));
+        Assert.Throws<ArgumentException>(() => new PC(caseItem, cpu, mainboard, ram, ssd, netzteil, 0m, "Test-PC"));
     }
 
     [Fact]
@@ -100,7 +100,7 @@ public class PcTests
         var netzteil = new Netzteil("Netzteil", "Bronze", 0m, 90m, 550, Effizienz.Bronze);
 
         // Act
-        var pc = new PC(caseItem, cpu, mainboard, ram, ssd, netzteil);
+        var pc = new PC(caseItem, cpu, mainboard, ram, ssd, netzteil, 0m, "Test-PC");
 
         // Assert
         Assert.NotNull(pc);
@@ -118,7 +118,7 @@ public class PcTests
         var netzteil = new Netzteil("Netzteil", "Bronze", 0m, 90m, 550, Effizienz.Bronze);
 
         // Act
-        var pc = new PC(caseItem, cpu, mainboard, ram, ssd, netzteil);
+        var pc = new PC(caseItem, cpu, mainboard, ram, ssd, netzteil, 0m, "Test-PC");
 
         // Assert
         Assert.Equal(690m, pc.Teilepreis);
@@ -149,6 +149,6 @@ public class PcTests
         var netzteil = new Netzteil("Netzteil", "Bronze", 0m, 90m, 550, Effizienz.Bronze);
 
         // Act & Assert
-        Assert.Throws<ArgumentException>(() => new PC(caseItem, cpu, mainboard, ram, ssd, netzteil, -50m));
+        Assert.Throws<ArgumentException>(() => new PC(caseItem, cpu, mainboard, ram, ssd, netzteil, -50m, "Test-PC"));
     }
 }

@@ -93,7 +93,7 @@ namespace PCVerwaltung.ViewModels
             }
         }
 
-        // Partial Methoden für Derived Properties
+        // Teilmethoden für abgeleitete Eigenschaften
         partial void OnAusgewaehlteRechnungChanged(Rechnung? value)
         {
             OnPropertyChanged(nameof(RechnungSichtbar));
@@ -191,7 +191,7 @@ namespace PCVerwaltung.ViewModels
             }
         }
 
-        // Flags für Finanzierungseinschränkungen
+        // Kennzeichen für Finanzierungseinschränkungen
         public bool FinanzierungGesperrt => AusgewaehlterKunde?.Ranking == Ranking.LOW;
         public string FinanzierungHinweis => "Kunden mit Ranking LOW dürfen nur bar zahlen.";
 
@@ -233,7 +233,7 @@ namespace PCVerwaltung.ViewModels
             OnPropertyChanged(nameof(VorschauEndpreisText));
         }
 
-        // Partial Methods für Observable Properties
+        // Teilmethoden für beobachtbare Eigenschaften
         partial void OnAusgewaehlterKundeChanged(Kunde? value)
         {
             VorschauAktualisieren();

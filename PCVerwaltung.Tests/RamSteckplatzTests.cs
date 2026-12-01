@@ -15,7 +15,7 @@ public class RamSteckplatzTests
         var ram = new Ram("Arbeitsspeicher", "DDR4", 0m, 80m, 32, RamTyp.DDR4, 3200, anzahlModule);
         var ssd = new SSD("Festplatte", "SATA", 0m, 70m, 500, SsdSchnittstelle.SATA);
         var netzteil = new Netzteil("Netzteil", "Bronze", 0m, 90m, 550, Effizienz.Bronze);
-        return new PC(gehaeuse, cpu, mainboard, ram, ssd, netzteil);
+        return new PC(gehaeuse, cpu, mainboard, ram, ssd, netzteil, 0m, "Test-PC");
     }
 
     [Fact]
