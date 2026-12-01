@@ -76,11 +76,11 @@ namespace PCVerwaltung
 
         public static ObservableCollection<PC> PCs { get; } = new()
         {
-            new PC(Cases[0], CPUs[0], Mainboards[0], Rams[2], SSDs[0], Netzteile[0], 49.90m),
-            new PC(Cases[1], CPUs[1], Mainboards[1], Rams[3], SSDs[1], Netzteile[1]),
-            new PC(Cases[2], CPUs[2], Mainboards[2], Rams[0], SSDs[2], Netzteile[2]),
-            new PC(Cases[3], CPUs[3], Mainboards[4], Rams[4], SSDs[3], Netzteile[3]),
-            new PC(Cases[4], CPUs[0], Mainboards[3], Rams[2], SSDs[4], Netzteile[4]),
+            new PC(Cases[0], CPUs[0], Mainboards[0], Rams[2], SSDs[0], Netzteile[0], 49.90m, name: "Büro-PC"),
+            new PC(Cases[1], CPUs[1], Mainboards[1], Rams[3], SSDs[1], Netzteile[1], 0m, name: "Gaming-PC"),
+            new PC(Cases[2], CPUs[2], Mainboards[2], Rams[0], SSDs[2], Netzteile[2], 0m, name: "Workstation"),
+            new PC(Cases[3], CPUs[3], Mainboards[4], Rams[4], SSDs[3], Netzteile[3], 0m, name: "Home-Office-PC"),
+            new PC(Cases[4], CPUs[0], Mainboards[3], Rams[2], SSDs[4], Netzteile[4], 0m, name: "Einsteiger-PC"),
         };
 
         public static ObservableCollection<Rechnung> Rechnungen { get; } = new();

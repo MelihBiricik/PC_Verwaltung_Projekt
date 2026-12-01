@@ -50,6 +50,7 @@ namespace PCVerwaltung.Persistenz
                 FindenOderFehler(App.SSDs, t => t.Id == d.SsdId),
                 FindenOderFehler(App.Netzteile, t => t.Id == d.NetzteilId),
                 d.Montagepauschale,
+                string.IsNullOrWhiteSpace(d.Name) ? "PC " + FindenOderFehler(App.CPUs, t => t.Id == d.CpuId).Modell : d.Name,
                 IdHilfe.IdOderNeu(d.Id)
             );
         }
@@ -85,7 +86,8 @@ namespace PCVerwaltung.Persistenz
                         FindenOderFehler(App.Rams, t => t.Hersteller == v.Ram.Hersteller && t.Modell == v.Ram.Modell),
                         FindenOderFehler(App.SSDs, t => t.Hersteller == v.Ssd.Hersteller && t.Modell == v.Ssd.Modell),
                         FindenOderFehler(App.Netzteile, t => t.Hersteller == v.Netzteil.Hersteller && t.Modell == v.Netzteil.Modell),
-                        v.Montagepauschale
+                        v.Montagepauschale,
+                        v.Name
                     ));
                 }
                 catch (ArgumentException)

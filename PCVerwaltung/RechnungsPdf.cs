@@ -80,7 +80,7 @@ namespace PCVerwaltung
             spalte.Item().PaddingVertical(8).Text(AdresseErmitteln());
             if (_rechnung.Anzahl > 1)
             {
-                spalte.Item().Text($"{_rechnung.Anzahl} × Konfiguration, Einzelpreis {_rechnung.PC.Gesamtpreis:0.00} €, Gesamt {_rechnung.Zwischensumme:0.00} €");
+                spalte.Item().Text($"{_rechnung.Anzahl} × Konfiguration {_rechnung.PC.Name}, Einzelpreis {_rechnung.PC.Gesamtpreis:0.00} €, Gesamt {_rechnung.Zwischensumme:0.00} €");
             }
             spalte.Item().Element(PositionenTabelle);
             if (_rechnung.RabattProzent > 0)

@@ -81,9 +81,9 @@ namespace PCVerwaltung.Persistenz
         public Kunde ZuModell() => new(Nachname, Plz, Ort, Vorname, Strasse, Email, Telefon, Ranking, IdHilfe.IdOderNeu(Id));
     }
 
-    public sealed record PcDatensatz(Guid Id, Guid CaseId, Guid CpuId, Guid MainboardId, Guid RamId, Guid SsdId, Guid NetzteilId, decimal Montagepauschale)
+    public sealed record PcDatensatz(Guid Id, Guid CaseId, Guid CpuId, Guid MainboardId, Guid RamId, Guid SsdId, Guid NetzteilId, decimal Montagepauschale, string? Name = null)
     {
-        public static PcDatensatz AusModell(PC p) => new(p.Id, p.Case.Id, p.Cpu.Id, p.Mainboard.Id, p.Ram.Id, p.Ssd.Id, p.Netzteil.Id, p.Montagepauschale);
+        public static PcDatensatz AusModell(PC p) => new(p.Id, p.Case.Id, p.Cpu.Id, p.Mainboard.Id, p.Ram.Id, p.Ssd.Id, p.Netzteil.Id, p.Montagepauschale, p.Name);
     }
 
     public sealed record RechnungDatensatz(string Rechnungsnummer, DateTime Datum, Guid KundeId, Guid PcId, [property: System.Text.Json.Serialization.JsonConverter(typeof(FinanzierungJsonConverter))] Finanzierung Finanzierung, int Anzahl = 1, decimal RabattProzent = 0, DateTime? Faellig = null, string? StornoVon = null, decimal Jahreszins = 0, int LaufzeitMonate = 0, DateTime? BezahltAm = null)

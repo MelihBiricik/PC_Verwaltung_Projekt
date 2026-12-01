@@ -27,6 +27,7 @@ namespace PCVerwaltung.Tests.ViewModels
                 new ObservableCollection<SSD> { new SSD("Samsung", "980", 0m, 80m, 1000, SsdSchnittstelle.NVMe) },
                 new ObservableCollection<Netzteil> { new Netzteil("Corsair", "RM750", 0m, 120m, 750, Effizienz.Gold) },
                 pcListe);
+            vm.PcName = "Test-PC";
             vm.MeldungAnzeigen += (titel, text) =>
             {
                 meldungen.Add((titel, text));
@@ -87,6 +88,17 @@ namespace PCVerwaltung.Tests.ViewModels
 
             Assert.Single(a.PcListe);
             Assert.Equal("Gespeichert", Assert.Single(a.Meldungen).Titel);
+        }
+
+        [Fact]
+        public async Task Speichern_OhneName_MeldetNameFehlt()
+        {
+            var a = NeuerAufbau();
+            a.Vm.PcName = "  ";
+            await a.Vm.SpeichernCommand.ExecuteAsync(null);
+
+            Assert.Empty(a.PcListe);
+            Assert.Equal("Name fehlt", Assert.Single(a.Meldungen).Titel);
         }
 
         [Fact]
