@@ -1,10 +1,15 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:local="using:PCVerwaltung"
              xmlns:vm="using:PCVerwaltung.ViewModels"
              x:Class="PCVerwaltung.OffeneRechnungenView"
              x:DataType="vm:OffeneRechnungenViewModel">
     
+    <UserControl.Styles>
+        <Style Selector="TextBlock.ueberfaellig">
+            <Setter Property="Foreground" Value="Red"/>
+        </Style>
+    </UserControl.Styles>
+
     <StackPanel Margin="16" Spacing="8">
         <TextBlock Text="Offene Rechnungen" FontSize="20"/>
         
@@ -22,7 +27,7 @@
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate x:DataType="vm:OffeneRechnungZeile">
                             <TextBlock Text="{Binding Status}" 
-                                       Foreground="{Binding Farbe}" 
+                                       Classes.ueberfaellig="{Binding IstUeberfaellig}"
                                        FontWeight="Bold" 
                                        VerticalAlignment="Center" 
                                        Margin="8,0"/>

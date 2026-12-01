@@ -208,6 +208,11 @@ namespace PCVerwaltung.Classes
         /// </summary>
         public void AlsBezahltMarkieren(DateTime datum)
         {
+            if (BezahltAm != null)
+            {
+                throw new ArgumentException("Die Rechnung ist bereits bezahlt.");
+            }
+
             if (IstStorno)
             {
                 throw new ArgumentException("Eine Stornorechnung kann nicht als bezahlt markiert werden.");
@@ -216,6 +221,19 @@ namespace PCVerwaltung.Classes
             if (datum.Date < Datum.Date)
             {
                 throw new ArgumentException("Bezahldatum darf nicht vor dem Rechnungsdatum liegen.");
+            }
+
+            BezahltAm = datum.Date;
+        }
+
+        /// <summary>
+        /// Stellt das Bezahldatum beim Laden ohne Prüfung wieder her (Stornorechnungen bleiben unbezahlt).
+        /// </summary>
+        internal void BezahltAmWiederherstellen(DateTime datum)
+        {
+            if (IstStorno)
+            {
+                return;
             }
 
             BezahltAm = datum.Date;

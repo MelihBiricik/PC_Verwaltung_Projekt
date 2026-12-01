@@ -32,7 +32,7 @@ public static partial class Datenspeicher
         }
     }
 
-    private static Rechnung RechnungAusDatensatz(RechnungDatensatz d)
+    internal static Rechnung RechnungAusDatensatz(RechnungDatensatz d)
     {
         // Altdaten ohne gespeicherte Laufzeit: Vorgabe der Firma
         bool laufzeitFehlt = d.LaufzeitMonate <= 0;
@@ -47,7 +47,7 @@ public static partial class Datenspeicher
         Rechnung rechnung = new Rechnung(kunde, pc, d.Finanzierung, d.Rechnungsnummer, d.Datum, d.Anzahl < 1 ? 1 : d.Anzahl, d.RabattProzent, d.Faellig, d.StornoVon, jahreszins, laufzeit);
         if (d.BezahltAm.HasValue)
         {
-            rechnung.AlsBezahltMarkieren(d.BezahltAm.Value);
+            rechnung.BezahltAmWiederherstellen(d.BezahltAm.Value);
         }
         return rechnung;
     }

@@ -21,7 +21,7 @@ namespace PCVerwaltung.ViewModels
 
         public string Rechnungsnummer => _rechnung.Rechnungsnummer;
 
-        public string Kunde => _rechnung.Kunde.Nachname;
+        public string Kunde => _rechnung.Kunde.ToString();
 
         public string DatumText => _rechnung.Datum.ToString("dd.MM.yyyy");
 
@@ -34,7 +34,5 @@ namespace PCVerwaltung.ViewModels
         public bool IstUeberfaellig => _rechnung.IstUeberfaellig(_heute);
 
         public string Status => IstUeberfaellig ? "Überfällig" : "Offen";
-
-        public string Farbe => IstUeberfaellig ? "Red" : "Gray";
     }
 }

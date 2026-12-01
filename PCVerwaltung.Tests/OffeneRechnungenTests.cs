@@ -1,9 +1,9 @@
-using PCVerwaltung.Classes;
-using PCVerwaltung.Persistenz;
-using Xunit;
 using System;
 using System.Collections.Generic;
 using System.Text.Json;
+using PCVerwaltung.Classes;
+using PCVerwaltung.Persistenz;
+using Xunit;
 
 namespace PCVerwaltung.Tests;
 
@@ -75,12 +75,12 @@ public class OffeneRechnungenTests
     {
         var bezahlt = NeueRechnung();
         bezahlt.AlsBezahltMarkieren(DateTime.Today);
-        var noFaellig = NeueRechnung();
-        var future = NeueRechnung(faellig: DateTime.Today.AddDays(1));
+        var ohneFaelligkeit = NeueRechnung();
+        var zukunft = NeueRechnung(faellig: DateTime.Today.AddDays(1));
         
         Assert.False(bezahlt.IstUeberfaellig(DateTime.Today));
-        Assert.False(noFaellig.IstUeberfaellig(DateTime.Today));
-        Assert.False(future.IstUeberfaellig(DateTime.Today));
+        Assert.False(ohneFaelligkeit.IstUeberfaellig(DateTime.Today));
+        Assert.False(zukunft.IstUeberfaellig(DateTime.Today));
     }
 
     [Fact]

@@ -16,24 +16,23 @@ namespace PCVerwaltung.ViewModels
         public OffeneRechnungenViewModel(ObservableCollection<Rechnung> rechnungen)
         {
             _rechnungen = rechnungen;
-            Verbinden();
         }
 
         public void Verbinden()
         {
-            _rechnungen.CollectionChanged -= OnCollectionChanged;
-            _rechnungen.CollectionChanged += OnCollectionChanged;
+            _rechnungen.CollectionChanged -= BeiSammlungGeaendert;
+            _rechnungen.CollectionChanged += BeiSammlungGeaendert;
             Aktualisieren();
         }
 
-        private void OnCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
+        private void BeiSammlungGeaendert(object? sender, NotifyCollectionChangedEventArgs e)
         {
             Aktualisieren();
         }
 
         public void Trennen()
         {
-            _rechnungen.CollectionChanged -= OnCollectionChanged;
+            _rechnungen.CollectionChanged -= BeiSammlungGeaendert;
         }
 
         private void Aktualisieren()
