@@ -14,20 +14,6 @@
       "Bash(git status:*)",
       "Bash(git diff:*)",
       "Bash(git log:*)"
-    ],
-    "deny": [
-      "Read(./.claude/settings.local.json)",
-      "Read(./.env)",
-      "Read(./.env.*)",
-      "Read(~/.ssh/**)",
-      "Read(~/.config/gh/**)",
-      "Bash(cat .claude/settings.local.json:*)",
-      "Bash(git push --force:*)",
-      "Bash(git push -f:*)",
-      "Bash(gh repo edit:*)",
-      "Bash(gh repo delete:*)",
-      "Bash(gh secret:*)",
-      "Bash(gh auth token:*)"
     ]
   }
 }

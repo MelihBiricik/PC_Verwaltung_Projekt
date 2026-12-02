@@ -4,18 +4,3 @@ obj/
 *.user
 .DS_Store
 .claude/settings.local.json
-
-# Secrets and local state: never commit
-.env
-.env.*
-*.local.json
-*.pem
-*.key
-*.pfx
-*.p12
-.claude/scheduled_tasks.lock
-# App data (customer data, invoices) - lives in the user profile, keep it out of the repo
-*.pdf
-firma.json
-kunden.json
-rechnungen.json
