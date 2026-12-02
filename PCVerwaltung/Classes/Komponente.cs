@@ -38,6 +38,16 @@ namespace PCVerwaltung.Classes
         public int Bestand { get; private set; }
 
         /// <summary>
+        /// Mindestbestand; 0 = keine Warnung
+        /// </summary>
+        public int Mindestbestand { get; }
+
+        /// <summary>
+        /// True, wenn der aktuelle Bestand unter dem Mindestbestand liegt (und Mindestbestand > 0).
+        /// </summary>
+        public bool UnterMindestbestand => Mindestbestand > 0 && Bestand < Mindestbestand;
+
+        /// <summary>
         /// Initialisiert eine neue Instanz der Komponenten-Klasse.
         /// </summary>
         /// <param name="hersteller">Der Hersteller der Komponente.</param>
@@ -46,8 +56,9 @@ namespace PCVerwaltung.Classes
         /// <param name="verkaufsPreis">Der Verkaufspreis der Komponente.</param>
         /// <param name="id">Optionale Kennung (beim Laden aus einer Datei), sonst wird eine neue erzeugt.</param>
         /// <param name="bestand">Der anfängliche Bestand (Standardwert 0).</param>
-        /// <exception cref="ArgumentException">Wird ausgelöst, wenn Hersteller oder Modell leer sind, Einkaufspreis oder Verkaufspreis ungültig ist oder Bestand negativ ist.</exception>
-        protected Komponente(string hersteller, string modell, decimal einkaufsPreis, decimal verkaufsPreis, Guid? id = null, int bestand = 0)
+        /// <param name="mindestbestand">Der Mindestbestand (Standardwert 0).</param>
+        /// <exception cref="ArgumentException">Wird ausgelöst, wenn Hersteller oder Modell leer sind, Einkaufspreis oder Verkaufspreis ungültig ist, Bestand negativ ist oder Mindestbestand negativ ist.</exception>
+        protected Komponente(string hersteller, string modell, decimal einkaufsPreis, decimal verkaufsPreis, Guid? id = null, int bestand = 0, int mindestbestand = 0)
         {
             if (string.IsNullOrWhiteSpace(hersteller))
             {
@@ -74,12 +85,18 @@ namespace PCVerwaltung.Classes
                 throw new ArgumentException("Bestand darf nicht negativ sein.");
             }
 
+            if (mindestbestand < 0)
+            {
+                throw new ArgumentException("Mindestbestand darf nicht negativ sein.");
+            }
+
             Id = id ?? Guid.NewGuid();
             Hersteller = hersteller.Trim();
             Modell = modell.Trim();
             EinkaufsPreis = einkaufsPreis;
             VerkaufsPreis = verkaufsPreis;
             Bestand = bestand;
+            Mindestbestand = mindestbestand;
         }
 
         /// <summary>

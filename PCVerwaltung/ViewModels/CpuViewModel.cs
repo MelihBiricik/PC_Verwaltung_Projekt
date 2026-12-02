@@ -38,6 +38,11 @@ namespace PCVerwaltung.ViewModels
 
         [ObservableProperty]
         [NotifyDataErrorInfo]
+        [CustomValidation(typeof(Eingabepruefung), nameof(Eingabepruefung.BestandPruefen))]
+        private string mindestbestandText = "0";
+
+        [ObservableProperty]
+        [NotifyDataErrorInfo]
         [CustomValidation(typeof(CpuViewModel), nameof(TaktfrequenzPruefen))]
         private decimal? taktfrequenz = 0;
 
@@ -75,6 +80,7 @@ namespace PCVerwaltung.ViewModels
             Taktfrequenz = (decimal)eintrag.Taktfrequenz;
             Sockel = eintrag.Sockel;
             BestandText = eintrag.Bestand.ToString();
+            MindestbestandText = eintrag.Mindestbestand.ToString();
             OnPropertyChanged(nameof(SpeichernText));
         }
 
@@ -92,7 +98,7 @@ namespace PCVerwaltung.ViewModels
 
             try
             {
-                var cpu = new CPU(Hersteller.Trim(), Modell.Trim(), einkaufsPreis, verkaufsPreis, (double)Taktfrequenz!.Value, Sockel, bearbeiteterEintrag?.Id, Eingabepruefung.GanzzahlParsen(BestandText));
+                var cpu = new CPU(Hersteller.Trim(), Modell.Trim(), einkaufsPreis, verkaufsPreis, (double)Taktfrequenz!.Value, Sockel, bearbeiteterEintrag?.Id, Eingabepruefung.GanzzahlParsen(BestandText), Eingabepruefung.GanzzahlParsen(MindestbestandText));
                 await MeldungZeigenAsync("CPU", $"Gespeichert:\nHersteller: {cpu.Hersteller}\nModell: {cpu.Modell}\nEinkaufspreis: {cpu.EinkaufsPreis:0.00} €\nVerkaufspreis: {cpu.VerkaufsPreis:0.00} €\nTaktfrequenz: {cpu.Taktfrequenz:0.##} GHz\nSockel: {cpu.Sockel}");
                 Lagerbuchung.BestandImFormularProtokollieren(cpu, bearbeiteterEintrag?.Bestand);
                 Gespeichert?.Invoke(cpu);
@@ -119,6 +125,7 @@ namespace PCVerwaltung.ViewModels
             Taktfrequenz = 0;
             Sockel = Sockelliste[0];
             BestandText = "0";
+            MindestbestandText = "0";
             bearbeiteterEintrag = null;
             ClearErrors();
             OnPropertyChanged(nameof(SpeichernText));

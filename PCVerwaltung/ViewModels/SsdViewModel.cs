@@ -38,6 +38,11 @@ namespace PCVerwaltung.ViewModels
 
         [ObservableProperty]
         [NotifyDataErrorInfo]
+        [CustomValidation(typeof(Eingabepruefung), nameof(Eingabepruefung.BestandPruefen))]
+        private string mindestbestandText = "0";
+
+        [ObservableProperty]
+        [NotifyDataErrorInfo]
         [Display(Name = "Kapazität (GB)")]
         [CustomValidation(typeof(Eingabepruefung), nameof(Eingabepruefung.GanzzahlGroesserNullPruefen))]
         private string kapazitaetGbText = "";
@@ -76,6 +81,7 @@ namespace PCVerwaltung.ViewModels
             KapazitaetGbText = eintrag.KapazitaetGb.ToString();
             Schnittstelle = eintrag.Schnittstelle;
             BestandText = eintrag.Bestand.ToString();
+            MindestbestandText = eintrag.Mindestbestand.ToString();
             OnPropertyChanged(nameof(SpeichernText));
         }
 
@@ -94,7 +100,7 @@ namespace PCVerwaltung.ViewModels
 
             try
             {
-                var ssd = new SSD(Hersteller.Trim(), Modell.Trim(), einkaufsPreis, verkaufsPreis, kapazitaet, Schnittstelle, bearbeiteterEintrag?.Id, Eingabepruefung.GanzzahlParsen(BestandText));
+                var ssd = new SSD(Hersteller.Trim(), Modell.Trim(), einkaufsPreis, verkaufsPreis, kapazitaet, Schnittstelle, bearbeiteterEintrag?.Id, Eingabepruefung.GanzzahlParsen(BestandText), Eingabepruefung.GanzzahlParsen(MindestbestandText));
                 await MeldungZeigenAsync("SSD", $"Gespeichert:\nHersteller: {ssd.Hersteller}\nModell: {ssd.Modell}\nEinkaufspreis: {ssd.EinkaufsPreis:0.00} €\nVerkaufspreis: {ssd.VerkaufsPreis:0.00} €\nKapazität: {ssd.KapazitaetGb} GB\nSchnittstelle: {ssd.Schnittstelle}");
                 Lagerbuchung.BestandImFormularProtokollieren(ssd, bearbeiteterEintrag?.Bestand);
                 Gespeichert?.Invoke(ssd);
@@ -122,6 +128,7 @@ namespace PCVerwaltung.ViewModels
             Schnittstelle = Schnittstellenliste[0];
             ClearErrors();
             BestandText = "0";
+            MindestbestandText = "0";
             bearbeiteterEintrag = null;
             OnPropertyChanged(nameof(SpeichernText));
         }

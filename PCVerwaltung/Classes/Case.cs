@@ -10,7 +10,7 @@ namespace PCVerwaltung.Classes
     {
         public Formfaktor Formfaktor { get; }
 
-        public Case(string hersteller, string modell, decimal einkaufsPreis, decimal verkaufsPreis, Formfaktor formfaktor, Guid? id = null, int bestand = 0) : base(hersteller, modell, einkaufsPreis, verkaufsPreis, id, bestand)
+        public Case(string hersteller, string modell, decimal einkaufsPreis, decimal verkaufsPreis, Formfaktor formfaktor, Guid? id = null, int bestand = 0, int mindestbestand = 0) : base(hersteller, modell, einkaufsPreis, verkaufsPreis, id, bestand, mindestbestand)
         {
             Formfaktor = formfaktor;
         }

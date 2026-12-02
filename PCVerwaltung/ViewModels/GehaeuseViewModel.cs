@@ -38,6 +38,11 @@ namespace PCVerwaltung.ViewModels
         private string bestandText = "0";
 
         [ObservableProperty]
+        [NotifyDataErrorInfo]
+        [CustomValidation(typeof(Eingabepruefung), nameof(Eingabepruefung.BestandPruefen))]
+        private string mindestbestandText = "0";
+
+        [ObservableProperty]
         private Formfaktor formfaktor;
 
         public Formfaktor[] Formfaktorliste { get; } = Enum.GetValues<Formfaktor>();
@@ -70,6 +75,7 @@ namespace PCVerwaltung.ViewModels
             VerkaufsPreisText = eintrag.VerkaufsPreis.ToString(CultureInfo.CurrentCulture);
             Formfaktor = eintrag.Formfaktor;
             BestandText = eintrag.Bestand.ToString();
+            MindestbestandText = eintrag.Mindestbestand.ToString();
             OnPropertyChanged(nameof(SpeichernText));
         }
 
@@ -87,7 +93,7 @@ namespace PCVerwaltung.ViewModels
 
             try
             {
-                var gehaeuse = new Case(Hersteller.Trim(), Modell.Trim(), einkaufsPreis, verkaufsPreis, Formfaktor, bearbeiteterEintrag?.Id, Eingabepruefung.GanzzahlParsen(BestandText));
+                var gehaeuse = new Case(Hersteller.Trim(), Modell.Trim(), einkaufsPreis, verkaufsPreis, Formfaktor, bearbeiteterEintrag?.Id, Eingabepruefung.GanzzahlParsen(BestandText), Eingabepruefung.GanzzahlParsen(MindestbestandText));
                 await MeldungZeigenAsync("Gehäuse", $"Gespeichert:\nHersteller: {gehaeuse.Hersteller}\nModell: {gehaeuse.Modell}\nFormfaktor: {gehaeuse.Formfaktor}\nEinkaufspreis: {gehaeuse.EinkaufsPreis:0.00} €\nVerkaufspreis: {gehaeuse.VerkaufsPreis:0.00} €");
                 Lagerbuchung.BestandImFormularProtokollieren(gehaeuse, bearbeiteterEintrag?.Bestand);
                 Gespeichert?.Invoke(gehaeuse);
@@ -113,6 +119,7 @@ namespace PCVerwaltung.ViewModels
             VerkaufsPreisText = "";
             Formfaktor = Formfaktorliste[0];
             BestandText = "0";
+            MindestbestandText = "0";
             bearbeiteterEintrag = null;
             ClearErrors();
             OnPropertyChanged(nameof(SpeichernText));

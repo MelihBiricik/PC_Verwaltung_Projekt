@@ -7,8 +7,8 @@ namespace PCVerwaltung.Classes
         public double Taktfrequenz { get; }
         public SockelTyp Sockel { get; }
 
-        public CPU(string hersteller, string modell, decimal einkaufsPreis, decimal verkaufsPreis, double taktfrequenz, SockelTyp sockel, Guid? id = null, int bestand = 0) 
-            : base(hersteller, modell, einkaufsPreis, verkaufsPreis, id, bestand)
+        public CPU(string hersteller, string modell, decimal einkaufsPreis, decimal verkaufsPreis, double taktfrequenz, SockelTyp sockel, Guid? id = null, int bestand = 0, int mindestbestand = 0) 
+            : base(hersteller, modell, einkaufsPreis, verkaufsPreis, id, bestand, mindestbestand)
         {
             if (taktfrequenz <= 0)
             {

@@ -38,6 +38,11 @@ namespace PCVerwaltung.ViewModels
 
         [ObservableProperty]
         [NotifyDataErrorInfo]
+        [CustomValidation(typeof(Eingabepruefung), nameof(Eingabepruefung.BestandPruefen))]
+        private string mindestbestandText = "0";
+
+        [ObservableProperty]
+        [NotifyDataErrorInfo]
         [Display(Name = "Leistung (Watt)")]
         [CustomValidation(typeof(Eingabepruefung), nameof(Eingabepruefung.GanzzahlGroesserNullPruefen))]
         private string leistungWattText = "";
@@ -76,6 +81,7 @@ namespace PCVerwaltung.ViewModels
             LeistungWattText = eintrag.LeistungWatt.ToString(CultureInfo.CurrentCulture);
             Zertifizierung = eintrag.Zertifizierung;
             BestandText = eintrag.Bestand.ToString();
+            MindestbestandText = eintrag.Mindestbestand.ToString();
             OnPropertyChanged(nameof(SpeichernText));
         }
 
@@ -94,7 +100,7 @@ namespace PCVerwaltung.ViewModels
 
             try
             {
-                var netzteil = new Netzteil(Hersteller.Trim(), Modell.Trim(), einkaufsPreis, verkaufsPreis, leistungWatt, Zertifizierung, bearbeiteterEintrag?.Id, Eingabepruefung.GanzzahlParsen(BestandText));
+                var netzteil = new Netzteil(Hersteller.Trim(), Modell.Trim(), einkaufsPreis, verkaufsPreis, leistungWatt, Zertifizierung, bearbeiteterEintrag?.Id, Eingabepruefung.GanzzahlParsen(BestandText), Eingabepruefung.GanzzahlParsen(MindestbestandText));
                 await MeldungZeigenAsync("Netzteil", $"Gespeichert:\nHersteller: {netzteil.Hersteller}\nModell: {netzteil.Modell}\nEinkaufspreis: {netzteil.EinkaufsPreis:0.00} €\nVerkaufspreis: {netzteil.VerkaufsPreis:0.00} €\nLeistung: {netzteil.LeistungWatt} W\nZertifizierung: {netzteil.Zertifizierung}");
                 Lagerbuchung.BestandImFormularProtokollieren(netzteil, bearbeiteterEintrag?.Bestand);
                 Gespeichert?.Invoke(netzteil);
@@ -122,6 +128,7 @@ namespace PCVerwaltung.ViewModels
             Zertifizierung = Zertifizierungsliste[0];
             ClearErrors();
             BestandText = "0";
+            MindestbestandText = "0";
             bearbeiteterEintrag = null;
             OnPropertyChanged(nameof(SpeichernText));
         }
