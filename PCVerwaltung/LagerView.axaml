@@ -9,7 +9,7 @@
         <TabItem Header="Bestand">
             <Grid RowDefinitions="Auto,Auto,*,Auto" Margin="16">
                 <!-- Row 0: Title -->
-        <TextBlock Grid.Row="0" Text="Lager" FontSize="20" FontWeight="SemiBold"/>
+        <TextBlock Grid.Row="0" Text="Lager" Classes="Ueberschrift"/>
 
         <!-- Row 1: Controls -->
         <WrapPanel Grid.Row="1" Orientation="Horizontal" ItemSpacing="8" LineSpacing="8">
