@@ -34,6 +34,8 @@
                 <MenuItem Header="_Bearbeiten" Command="{Binding OeffnenCommand}" CommandParameter="{x:Static vm:Ansicht.KundenListe}"/>
             </MenuItem>
             <MenuItem Header="Einkauf">
+                <MenuItem Header="_Neue Bestellung" Command="{Binding OeffnenCommand}" CommandParameter="{x:Static vm:Ansicht.Bestellung}"/>
+                <MenuItem Header="_Bestellungen" Command="{Binding OeffnenCommand}" CommandParameter="{x:Static vm:Ansicht.BestellungenListe}"/>
                 <MenuItem Header="_Lieferanten" Command="{Binding OeffnenCommand}" CommandParameter="{x:Static vm:Ansicht.LieferantenListe}"/>
             </MenuItem>
             <MenuItem Header="Werkzeuge">

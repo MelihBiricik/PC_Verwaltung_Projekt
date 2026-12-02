@@ -81,6 +81,12 @@ namespace PCVerwaltung
                     var lieferant = new LieferantView();
                     lieferant.Gespeichert += daten => App.Lieferanten.Add(daten);
                     return lieferant;
+                case Ansicht.Bestellung:
+                    var bestellung = new BestellungView();
+                    bestellung.Gespeichert += daten => App.Bestellungen.Add(daten);
+                    return bestellung;
+                case Ansicht.BestellungenListe:
+                    return new BestellungenListeView();
                 default: return new AllListsView();
             }
         }
