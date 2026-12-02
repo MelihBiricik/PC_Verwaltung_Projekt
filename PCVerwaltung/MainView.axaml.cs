@@ -30,6 +30,11 @@ namespace PCVerwaltung
         /// </summary>
         public void KundenListeOeffnen() => _vm.KundenListeOeffnen();
 
+        /// <summary>
+        /// Öffnet die Lieferantenliste.
+        /// </summary>
+        public void LieferantenListeOeffnen() => _vm.LieferantenListeOeffnen();
+
         private object AnsichtErstellen(Ansicht ansicht)
         {
             switch (ansicht)
@@ -71,6 +76,11 @@ namespace PCVerwaltung
                 case Ansicht.IpAdressen: return new IpAdressenView();
                 case Ansicht.OffeneRechnungen: return new OffeneRechnungenView();
                 case Ansicht.Lager: return new LagerView();
+                case Ansicht.LieferantenListe: return new LieferantenListeView();
+                case Ansicht.LieferantEinpflegen:
+                    var lieferant = new LieferantView();
+                    lieferant.Gespeichert += daten => App.Lieferanten.Add(daten);
+                    return lieferant;
                 default: return new AllListsView();
             }
         }

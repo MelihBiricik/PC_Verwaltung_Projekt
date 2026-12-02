@@ -33,6 +33,9 @@
                 <MenuItem Header="_Einpflegen" Command="{Binding OeffnenCommand}" CommandParameter="{x:Static vm:Ansicht.KundeEinpflegen}"/>
                 <MenuItem Header="_Bearbeiten" Command="{Binding OeffnenCommand}" CommandParameter="{x:Static vm:Ansicht.KundenListe}"/>
             </MenuItem>
+            <MenuItem Header="Einkauf">
+                <MenuItem Header="_Lieferanten" Command="{Binding OeffnenCommand}" CommandParameter="{x:Static vm:Ansicht.LieferantenListe}"/>
+            </MenuItem>
             <MenuItem Header="Werkzeuge">
                 <MenuItem Header="_IP-Adressen" Command="{Binding OeffnenCommand}" CommandParameter="{x:Static vm:Ansicht.IpAdressen}"/>
             </MenuItem>
