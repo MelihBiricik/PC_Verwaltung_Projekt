@@ -1,11 +1,14 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:PCVerwaltung.ViewModels"
+             xmlns:cl="using:PCVerwaltung.Classes"
              x:Class="PCVerwaltung.LagerView"
              x:DataType="vm:LagerViewModel">
 
-    <Grid RowDefinitions="Auto,Auto,*,Auto" Margin="16">
-        <!-- Row 0: Title -->
+    <TabControl>
+        <TabItem Header="Bestand">
+            <Grid RowDefinitions="Auto,Auto,*,Auto" Margin="16">
+                <!-- Row 0: Title -->
         <TextBlock Grid.Row="0" Text="Lager" FontSize="20" FontWeight="SemiBold"/>
 
         <!-- Row 1: Controls -->
@@ -61,5 +64,38 @@
             </ItemsControl>
             <TextBlock Text="{Binding GesamtLagerwertText}" FontWeight="Bold" Margin="16,0,0,0"/>
         </WrapPanel>
-    </Grid>
+            </Grid>
+        </TabItem>
+        <TabItem Header="Bewegungen">
+            <Grid RowDefinitions="Auto,*" Margin="16">
+                <WrapPanel Orientation="Horizontal" ItemSpacing="8" LineSpacing="8" Grid.Row="0">
+                    <TextBox Watermark="Teil suchen..." Text="{Binding BewegungsSuchtext}" Width="220"/>
+                    <ComboBox ItemsSource="{x:Static vm:LagerViewModel.BewegungsTypen}" SelectedItem="{Binding BewegungsTyp}" Width="120"/>
+                    <ComboBox ItemsSource="{x:Static vm:LagerViewModel.BewegungsGruende}" SelectedItem="{Binding BewegungsGrund}" Width="160"/>
+                    <TextBlock Text="Von" VerticalAlignment="Center"/>
+                    <CalendarDatePicker SelectedDate="{Binding BewegungenVon}"/>
+                    <TextBlock Text="Bis" VerticalAlignment="Center"/>
+                    <CalendarDatePicker SelectedDate="{Binding BewegungenBis}"/>
+                </WrapPanel>
+                <DataGrid x:Name="BewegungenTabelle" AutoGenerateColumns="False" IsReadOnly="True" ItemsSource="{Binding Bewegungen}" Margin="0,8" Grid.Row="1">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Datum" Binding="{Binding Datum, StringFormat='{}{0:dd.MM.yyyy HH:mm}'}" x:DataType="cl:Lagerbewegung"/>
+                        <DataGridTextColumn Header="Teil" Binding="{Binding Teilbezeichnung}" Width="2*" x:DataType="cl:Lagerbewegung"/>
+                        <DataGridTextColumn Header="Menge" Binding="{Binding Menge, StringFormat='{}{0:+#;-#}'}" x:DataType="cl:Lagerbewegung"/>
+                        <DataGridTextColumn Header="Grund" Binding="{Binding Grund}" x:DataType="cl:Lagerbewegung"/>
+                        <DataGridTextColumn Header="Referenz" Binding="{Binding Referenz}" x:DataType="cl:Lagerbewegung"/>
+                        <DataGridTextColumn Header="Bemerkung" Binding="{Binding Bemerkung}" Width="2*" x:DataType="cl:Lagerbewegung"/>
+                    </DataGrid.Columns>
+                    <DataGrid.Styles>
+                        <Style Selector="DataGridRow.zugang">
+                            <Setter Property="Foreground" Value="{DynamicResource ZugangBrush}"/>
+                        </Style>
+                        <Style Selector="DataGridRow.abgang">
+                            <Setter Property="Foreground" Value="{DynamicResource AbgangBrush}"/>
+                        </Style>
+                    </DataGrid.Styles>
+                </DataGrid>
+            </Grid>
+        </TabItem>
+    </TabControl>
 </UserControl>

@@ -38,6 +38,7 @@ namespace PCVerwaltung.ViewModels
 
             // Initialisierung durchführen
             Aktualisieren();
+            BewegungenVerbinden(App.Lagerbewegungen);
         }
 
         // Parameterloser Konstruktor
@@ -50,6 +51,7 @@ namespace PCVerwaltung.ViewModels
         // Methode zum Trennen der Abonnements
         public void Trennen()
         {
+            BewegungenTrennen();
             if (_cases != null) _cases.CollectionChanged -= BeiSammlungGeaendert;
             if (_cpus != null) _cpus.CollectionChanged -= BeiSammlungGeaendert;
             if (_mainboards != null) _mainboards.CollectionChanged -= BeiSammlungGeaendert;
