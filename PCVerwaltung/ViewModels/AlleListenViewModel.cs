@@ -154,14 +154,45 @@ namespace PCVerwaltung.ViewModels
                 return;
             }
 
-            var verwendung = Verwendungspruefung.WoVerwendet(eintrag);
-            if (verwendung.Count > 0)
+            // Prüfung der Verwendung basierend auf dem Typ des Eintrags
+            if (eintrag is Komponente k)
             {
-                await MeldungZeigenAsync("Bearbeiten", "Kann nicht bearbeitet werden, wird verwendet in:" + Environment.NewLine + string.Join(Environment.NewLine, verwendung));
-                return;
+                var rechnungen = Verwendungspruefung.RechnungenMitKomponente(k);
+                if (rechnungen.Count > 0)
+                {
+                    await MeldungZeigenAsync("Bearbeiten", "Kann nicht bearbeitet werden, Teil ist in PCs verbaut, die in Rechnungen stehen:" + Environment.NewLine + string.Join(Environment.NewLine, rechnungen));
+                    return;
+                }
+            }
+            else
+            {
+                var verwendung = Verwendungspruefung.WoVerwendet(eintrag);
+                if (verwendung.Count > 0)
+                {
+                    await MeldungZeigenAsync("Bearbeiten", "Kann nicht bearbeitet werden, wird verwendet in:" + Environment.NewLine + string.Join(Environment.NewLine, verwendung));
+                    return;
+                }
             }
 
-            BearbeitenAngefordert?.Invoke(eintrag, neu => Listenhelfer.Ersetzen(sammlung, eintrag, (T)neu));
+            // Callback für die eigentliche Bearbeitung
+            Action<object> bearbeitenCallback = neu =>
+            {
+                if (eintrag is Komponente alt)
+                {
+                    try
+                    {
+                        PcAktualisierung.KomponenteErsetzen(alt, (Komponente)neu);
+                    }
+                    catch (ArgumentException ex)
+                    {
+                        _ = MeldungZeigenAsync("Bearbeiten", "PCs konnten nicht aktualisiert werden: " + ex.Message);
+                        return;
+                    }
+                }
+                Listenhelfer.Ersetzen(sammlung, eintrag, (T)neu);
+            };
+
+            BearbeitenAngefordert?.Invoke(eintrag, bearbeitenCallback);
         }
 
         #endregion
