@@ -125,4 +125,38 @@ public class RechnungTeileTests
 
         Assert.Empty(fehlmengen);
     }
+
+    [Fact]
+    public void Lagerpruefung_Fehlmengen_GleichesTeilInZweiPositionen_SummiertMengen()
+    {
+        var cpu = NeueCpu(3);
+        var fehlmengen = Lagerpruefung.Fehlmengen(new[] { new Artikelposition(cpu, 2, 200m), new Artikelposition(cpu, 2, 200m) });
+
+        Assert.Single(fehlmengen);
+        Assert.Contains("benötigt 4, vorhanden 3", fehlmengen.Single());
+    }
+
+    [Fact]
+    public void Datenspeicher_AltdatensatzOhneArtikelpositionen_LiefertPcRechnung()
+    {
+        var kunde = NeuerKunde();
+        var pc = NeuerPc();
+        App.Kunden.Add(kunde);
+        App.PCs.Add(pc);
+        try
+        {
+            var json = $"{{\"Rechnungsnummer\":\"RE-2020-0001\",\"Datum\":\"2020-01-01T00:00:00\",\"KundeId\":\"{kunde.Id}\",\"PcId\":\"{pc.Id}\",\"Finanzierung\":0}}";
+            var datensatz = System.Text.Json.JsonSerializer.Deserialize<PCVerwaltung.Persistenz.RechnungDatensatz>(json)!;
+            var rechnung = PCVerwaltung.Persistenz.Datenspeicher.RechnungAusDatensatz(datensatz);
+
+            Assert.False(rechnung.IstTeileRechnung);
+            Assert.Same(pc, rechnung.PC);
+            Assert.Empty(rechnung.Artikelpositionen);
+        }
+        finally
+        {
+            App.Kunden.Remove(kunde);
+            App.PCs.Remove(pc);
+        }
+    }
 }

@@ -325,7 +325,7 @@ namespace PCVerwaltung.ViewModels
                 var liste = positionen.ToList();
                 var fehlmengen = Lagerpruefung.Fehlmengen(liste);
 
-                // Erstellt die Rechnung, bevor geprüft wird, ob Bestand reicht
+                // Berechnet die Fehlmengen und baut die Rechnung auf; gebucht wird erst nach der Bestandsprüfung
                 DateTime? faellig = AusgewaehlteZahlungsart == Finanzierung.Barkauf ? null : DateTime.Today.AddDays(_zahlungszielTage());
                 int? laufzeit = LaufzeitMonate.HasValue ? (int)LaufzeitMonate.Value : null;
                 var r = Rechnung.Neu(AusgewaehlterKunde, null, AusgewaehlteZahlungsart, _firma(), 1, laufzeit, faellig, liste);

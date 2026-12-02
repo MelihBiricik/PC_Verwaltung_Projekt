@@ -31,12 +31,24 @@ namespace PCVerwaltung.Tests.ViewModels
             return (vm, rechnungen, kunden, zaehler);
         }
 
+        private static void Wiederherstellen(List<Lagerbewegung> sicherung)
+        {
+            PCVerwaltung.App.Lagerbewegungen.Clear();
+            foreach (var b in sicherung)
+            {
+                PCVerwaltung.App.Lagerbewegungen.Add(b);
+            }
+        }
+
         [Fact]
         public async Task Erstellen_MitAnzahl3_Bestand10_ErwartetBestand7_ZaehlerEins_EineRechnung_Lagerbewegung()
         {
             var (vm, rechnungen, kunden, zaehler) = CreateVmContext();
             var cpu = NeueCpu(10);
+            var sicherung = PCVerwaltung.App.Lagerbewegungen.ToList();
 
+            try
+            {
             await vm.TeileRechnungErstellen(new[] { new Artikelposition(cpu, 3, 200m) });
 
             Assert.Equal(7, cpu.Bestand);
@@ -44,6 +56,11 @@ namespace PCVerwaltung.Tests.ViewModels
             Assert.Single(rechnungen);
             var rechnung = rechnungen[0];
             Assert.True(PCVerwaltung.App.Lagerbewegungen.Any(b => b.Referenz == rechnung.Rechnungsnummer));
+            }
+            finally
+            {
+                Wiederherstellen(sicherung);
+            }
         }
 
         [Fact]
@@ -68,7 +85,10 @@ namespace PCVerwaltung.Tests.ViewModels
         {
             var (vm, rechnungen, kunden, zaehler) = CreateVmContext();
             var cpu = NeueCpu(10);
+            var sicherung = PCVerwaltung.App.Lagerbewegungen.ToList();
 
+            try
+            {
             await vm.TeileRechnungErstellen(new[] { new Artikelposition(cpu, 3, 200m) });
 
             Assert.Single(rechnungen);
@@ -79,10 +99,70 @@ namespace PCVerwaltung.Tests.ViewModels
             Assert.Equal(10, cpu.Bestand);
             Assert.Equal(2, zaehler.Anzahl);
             Assert.Equal(2, rechnungen.Count);
+            }
+            finally
+            {
+                Wiederherstellen(sicherung);
+            }
         }
 
         [Fact]
-        public async Task Persistence_Roundtrip_RechnungDatensatz_AusModell_AusDatensatz_IstTeileRechnung_Artikelpositionen()
+        public async Task Erstellen_ZweiPositionenGleichesTeil_UeberBestand_Blockiert()
+        {
+            var (vm, rechnungen, kunden, zaehler) = CreateVmContext();
+            var cpu = NeueCpu(3);
+            var sicherung = PCVerwaltung.App.Lagerbewegungen.ToList();
+            vm.MeldungAnzeigen += (t, x) => Task.CompletedTask;
+
+            try
+            {
+                await vm.TeileRechnungErstellen(new[] { new Artikelposition(cpu, 2, 200m), new Artikelposition(cpu, 2, 200m) });
+
+                Assert.Equal(3, cpu.Bestand);
+                Assert.Empty(rechnungen);
+                Assert.Equal(0, zaehler.Anzahl);
+                Assert.Equal(sicherung.Count, PCVerwaltung.App.Lagerbewegungen.Count);
+            }
+            finally
+            {
+                Wiederherstellen(sicherung);
+            }
+        }
+
+        [Fact]
+        public async Task Storno_ZweiPositionen_BuchtJedeExaktZurueck()
+        {
+            var (vm, rechnungen, kunden, zaehler) = CreateVmContext();
+            var cpu1 = NeueCpu(10);
+            var cpu2 = NeueCpu(10);
+            var sicherung = PCVerwaltung.App.Lagerbewegungen.ToList();
+
+            try
+            {
+                await vm.TeileRechnungErstellen(new[] { new Artikelposition(cpu1, 3, 200m), new Artikelposition(cpu2, 2, 200m) });
+                Assert.Equal(7, cpu1.Bestand);
+                Assert.Equal(8, cpu2.Bestand);
+
+                vm.AusgewaehlteRechnung = rechnungen[0];
+                vm.BestaetigungAnfordern += (t, x) => Task.FromResult(true);
+                await vm.StornierenCommand.ExecuteAsync(null);
+
+                Assert.Equal(10, cpu1.Bestand);
+                Assert.Equal(10, cpu2.Bestand);
+                var stornoNummer = rechnungen[1].Rechnungsnummer;
+                var stornos = PCVerwaltung.App.Lagerbewegungen.Where(b => b.Grund == Lagergrund.Storno && b.Referenz == stornoNummer).ToList();
+                Assert.Equal(2, stornos.Count);
+                Assert.Contains(stornos, b => b.KomponenteId == cpu1.Id && b.Menge == 3);
+                Assert.Contains(stornos, b => b.KomponenteId == cpu2.Id && b.Menge == 2);
+            }
+            finally
+            {
+                Wiederherstellen(sicherung);
+            }
+        }
+
+        [Fact]
+        public void Persistence_Roundtrip_RechnungDatensatz_AusModell_AusDatensatz_IstTeileRechnung_Artikelpositionen()
         {
             var kunde = new Kunde("Muster", "12345", "Berlin");
             var cpu = NeueCpu(10);
@@ -109,7 +189,7 @@ namespace PCVerwaltung.Tests.ViewModels
         }
 
         [Fact]
-        public async Task Verwendungspruefung_WoVerwendet_EnthaeltRechnungsnummer()
+        public void Verwendungspruefung_WoVerwendet_EnthaeltRechnungsnummer()
         {
             var kunde = new Kunde("Muster", "12345", "Berlin");
             var cpu = NeueCpu(10);

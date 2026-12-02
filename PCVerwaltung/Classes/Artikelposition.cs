@@ -3,7 +3,7 @@ using System;
 namespace PCVerwaltung.Classes
 {
     /// <summary>
-    /// Stellt eine Position in einer Rechnung dar.
+    /// Stellt eine Position einer Teile-Rechnung dar (Einzelteil mit Menge und Einzelpreis).
     /// </summary>
     public class Artikelposition
     {
