@@ -3,48 +3,50 @@
              xmlns:vm="using:PCVerwaltung.ViewModels"
              x:Class="PCVerwaltung.StartView"
              x:DataType="vm:MainViewModel">
+    <ScrollViewer>
     
     <!-- DataContext wird von der übergeordneten View/ViewModel geerbt -->
     
-    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="400" Spacing="12">
+    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="400" Spacing="8">
         
         <!-- Titel -->
         <TextBlock Text="PC-Verwaltung" FontSize="28" HorizontalAlignment="Center" />
         
         <!-- Buttons -->
-        <Button Height="56" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" FontSize="18"
+        <Button Height="44" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" FontSize="18"
                 Command="{Binding OeffnenCommand}" CommandParameter="{x:Static vm:Ansicht.KundeEinpflegen}">
             Kunden pflegen
         </Button>
         
-        <Button Height="56" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" FontSize="18"
+        <Button Height="44" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" FontSize="18"
                 Command="{Binding OeffnenCommand}" CommandParameter="{x:Static vm:Ansicht.Rechnung}">
             Rechnungen pflegen
         </Button>
         
-        <Button Height="56" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" FontSize="18"
+        <Button Height="44" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" FontSize="18"
                 Command="{Binding OeffnenCommand}" CommandParameter="{x:Static vm:Ansicht.AlleListen}">
             Hardware pflegen
         </Button>
         
-        <Button Height="56" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" FontSize="18"
+        <Button Height="44" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" FontSize="18"
                 Command="{Binding OeffnenCommand}" CommandParameter="{x:Static vm:Ansicht.PcZusammenstellen}">
             PC zusammenstellen
         </Button>
         
-        <Button Height="56" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" FontSize="18"
+        <Button Height="44" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" FontSize="18"
                 Command="{Binding OeffnenCommand}" CommandParameter="{x:Static vm:Ansicht.IpAdressen}">
             Tool für IP-Adresse
         </Button>
         
-        <Button Height="56" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" FontSize="18"
+        <Button Height="44" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" FontSize="18"
                 Command="{Binding OeffnenCommand}" CommandParameter="{x:Static vm:Ansicht.OffeneRechnungen}">
             Offene Rechnungen
         </Button>
         
         <!-- Beenden Button -->
-        <Button x:Name="BeendenButton" Height="56" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" FontSize="18"
+        <Button x:Name="BeendenButton" Height="44" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" FontSize="18"
                 Content="Beenden" Click="BeimBeendenKlicken" />
         
     </StackPanel>
+</ScrollViewer>
 </UserControl>

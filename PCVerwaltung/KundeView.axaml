@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:PCVerwaltung.ViewModels"
              x:DataType="vm:KundeViewModel">
+    <ScrollViewer>
 
     <Grid Margin="12" MaxWidth="520" HorizontalAlignment="Left"
           RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,*" ColumnDefinitions="160,*">
@@ -46,4 +47,5 @@
             <Button Content="Abbrechen" MinWidth="100" Command="{Binding AbbrechenCommand}"/>
         </StackPanel>
     </Grid>
+</ScrollViewer>
 </UserControl>

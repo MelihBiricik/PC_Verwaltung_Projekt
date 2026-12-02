@@ -14,10 +14,10 @@
                 <DockPanel>
                     <TextBox x:Name="GehaeuseSuche" DockPanel.Dock="Top" Watermark="Suchen..." Margin="4" Text="{Binding GehaeuseSuchtext}"/>
                     <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="8" Margin="4">
-                        <Button Content="Bearbeiten"
+                        <Button Content="Bearbeiten" ToolTip.Tip="Erst einen Eintrag auswählen" ToolTip.ShowOnDisabled="True"
                                 IsEnabled="{Binding SelectedItem, ElementName=GehaeuseTabelle, Converter={x:Static ObjectConverters.IsNotNull}}"
                                 Command="{Binding BearbeitenGehaeuseCommand}"/>
-                        <Button Content="Löschen"
+                        <Button Content="Löschen" ToolTip.Tip="Erst einen Eintrag auswählen" ToolTip.ShowOnDisabled="True"
                                 IsEnabled="{Binding SelectedItem, ElementName=GehaeuseTabelle, Converter={x:Static ObjectConverters.IsNotNull}}"
                                 Command="{Binding LoeschenGehaeuseCommand}"/>
                     </StackPanel>
@@ -40,10 +40,10 @@
                 <DockPanel>
                     <TextBox x:Name="RamSuche" DockPanel.Dock="Top" Watermark="Suchen..." Margin="4" Text="{Binding RamSuchtext}"/>
                     <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="8" Margin="4">
-                        <Button Content="Bearbeiten"
+                        <Button Content="Bearbeiten" ToolTip.Tip="Erst einen Eintrag auswählen" ToolTip.ShowOnDisabled="True"
                                 IsEnabled="{Binding SelectedItem, ElementName=RamTabelle, Converter={x:Static ObjectConverters.IsNotNull}}"
                                 Command="{Binding BearbeitenRamCommand}"/>
-                        <Button Content="Löschen"
+                        <Button Content="Löschen" ToolTip.Tip="Erst einen Eintrag auswählen" ToolTip.ShowOnDisabled="True"
                                 IsEnabled="{Binding SelectedItem, ElementName=RamTabelle, Converter={x:Static ObjectConverters.IsNotNull}}"
                                 Command="{Binding LoeschenRamCommand}"/>
                     </StackPanel>
@@ -69,10 +69,10 @@
                 <DockPanel>
                     <TextBox x:Name="SsdSuche" DockPanel.Dock="Top" Watermark="Suchen..." Margin="4" Text="{Binding SsdSuchtext}"/>
                     <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="8" Margin="4">
-                        <Button Content="Bearbeiten"
+                        <Button Content="Bearbeiten" ToolTip.Tip="Erst einen Eintrag auswählen" ToolTip.ShowOnDisabled="True"
                                 IsEnabled="{Binding SelectedItem, ElementName=SsdTabelle, Converter={x:Static ObjectConverters.IsNotNull}}"
                                 Command="{Binding BearbeitenSsdCommand}"/>
-                        <Button Content="Löschen"
+                        <Button Content="Löschen" ToolTip.Tip="Erst einen Eintrag auswählen" ToolTip.ShowOnDisabled="True"
                                 IsEnabled="{Binding SelectedItem, ElementName=SsdTabelle, Converter={x:Static ObjectConverters.IsNotNull}}"
                                 Command="{Binding LoeschenSsdCommand}"/>
                     </StackPanel>
@@ -96,10 +96,10 @@
                 <DockPanel>
                     <TextBox x:Name="NetzteilSuche" DockPanel.Dock="Top" Watermark="Suchen..." Margin="4" Text="{Binding NetzteilSuchtext}"/>
                     <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="8" Margin="4">
-                        <Button Content="Bearbeiten"
+                        <Button Content="Bearbeiten" ToolTip.Tip="Erst einen Eintrag auswählen" ToolTip.ShowOnDisabled="True"
                                 IsEnabled="{Binding SelectedItem, ElementName=NetzteilTabelle, Converter={x:Static ObjectConverters.IsNotNull}}"
                                 Command="{Binding BearbeitenNetzteilCommand}"/>
-                        <Button Content="Löschen"
+                        <Button Content="Löschen" ToolTip.Tip="Erst einen Eintrag auswählen" ToolTip.ShowOnDisabled="True"
                                 IsEnabled="{Binding SelectedItem, ElementName=NetzteilTabelle, Converter={x:Static ObjectConverters.IsNotNull}}"
                                 Command="{Binding LoeschenNetzteilCommand}"/>
                     </StackPanel>
@@ -123,10 +123,10 @@
                 <DockPanel>
                     <TextBox x:Name="MainboardSuche" DockPanel.Dock="Top" Watermark="Suchen..." Margin="4" Text="{Binding MainboardSuchtext}"/>
                     <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="8" Margin="4">
-                        <Button Content="Bearbeiten"
+                        <Button Content="Bearbeiten" ToolTip.Tip="Erst einen Eintrag auswählen" ToolTip.ShowOnDisabled="True"
                                 IsEnabled="{Binding SelectedItem, ElementName=MainboardTabelle, Converter={x:Static ObjectConverters.IsNotNull}}"
                                 Command="{Binding BearbeitenMainboardCommand}"/>
-                        <Button Content="Löschen"
+                        <Button Content="Löschen" ToolTip.Tip="Erst einen Eintrag auswählen" ToolTip.ShowOnDisabled="True"
                                 IsEnabled="{Binding SelectedItem, ElementName=MainboardTabelle, Converter={x:Static ObjectConverters.IsNotNull}}"
                                 Command="{Binding LoeschenMainboardCommand}"/>
                     </StackPanel>
@@ -152,10 +152,10 @@
                 <DockPanel>
                     <TextBox x:Name="CpuSuche" DockPanel.Dock="Top" Watermark="Suchen..." Margin="4" Text="{Binding CpuSuchtext}"/>
                     <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="8" Margin="4">
-                        <Button Content="Bearbeiten"
+                        <Button Content="Bearbeiten" ToolTip.Tip="Erst einen Eintrag auswählen" ToolTip.ShowOnDisabled="True"
                                 IsEnabled="{Binding SelectedItem, ElementName=CpuTabelle, Converter={x:Static ObjectConverters.IsNotNull}}"
                                 Command="{Binding BearbeitenCpuCommand}"/>
-                        <Button Content="Löschen"
+                        <Button Content="Löschen" ToolTip.Tip="Erst einen Eintrag auswählen" ToolTip.ShowOnDisabled="True"
                                 IsEnabled="{Binding SelectedItem, ElementName=CpuTabelle, Converter={x:Static ObjectConverters.IsNotNull}}"
                                 Command="{Binding LoeschenCpuCommand}"/>
                     </StackPanel>
@@ -179,10 +179,10 @@
                 <DockPanel>
                     <TextBox x:Name="KundenSuche" DockPanel.Dock="Top" Watermark="Suchen..." Margin="4" Text="{Binding KundenSuchtext}"/>
                     <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="8" Margin="4">
-                        <Button Content="Bearbeiten"
+                        <Button Content="Bearbeiten" ToolTip.Tip="Erst einen Eintrag auswählen" ToolTip.ShowOnDisabled="True"
                                 IsEnabled="{Binding SelectedItem, ElementName=KundenTabelle, Converter={x:Static ObjectConverters.IsNotNull}}"
                                 Command="{Binding BearbeitenKundeCommand}"/>
-                        <Button Content="Löschen"
+                        <Button Content="Löschen" ToolTip.Tip="Erst einen Eintrag auswählen" ToolTip.ShowOnDisabled="True"
                                 IsEnabled="{Binding SelectedItem, ElementName=KundenTabelle, Converter={x:Static ObjectConverters.IsNotNull}}"
                                 Command="{Binding LoeschenKundeCommand}"/>
                     </StackPanel>
@@ -207,7 +207,7 @@
             <TabItem Header="PCs">
                 <DockPanel>
                     <TextBox x:Name="PcSuche" DockPanel.Dock="Top" Watermark="Suchen..." Margin="4" Text="{Binding PcSuchtext}"/>
-                    <Button DockPanel.Dock="Bottom" Content="Löschen" Margin="4" HorizontalAlignment="Left"
+                    <Button DockPanel.Dock="Bottom" Content="Löschen" ToolTip.Tip="Erst einen Eintrag auswählen" ToolTip.ShowOnDisabled="True" Margin="4" HorizontalAlignment="Left"
                             IsEnabled="{Binding SelectedItem, ElementName=PcTabelle, Converter={x:Static ObjectConverters.IsNotNull}}"
                             Command="{Binding LoeschenPcCommand}"/>
                     <DataGrid x:Name="PcTabelle" ItemsSource="{Binding Pcs}" SelectedItem="{Binding AusgewaehlterPc, Mode=TwoWay}" CanUserSortColumns="True"

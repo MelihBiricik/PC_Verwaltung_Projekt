@@ -9,6 +9,7 @@
             <Setter Property="Foreground" Value="Red"/>
         </Style>
     </UserControl.Styles>
+    <ScrollViewer>
 
     <StackPanel Margin="16" Spacing="8">
         <TextBlock Text="Offene Rechnungen" FontSize="20"/>
@@ -38,9 +39,10 @@
         </DataGrid>
         
         <TextBlock Text="{Binding SummeText}" FontWeight="Bold" IsVisible="{Binding HatDaten}"/>
-        <Button Content="Als bezahlt markieren" 
+        <Button Content="Als bezahlt markieren" ToolTip.Tip="Erst eine Rechnung auswählen" ToolTip.ShowOnDisabled="True" 
                 HorizontalAlignment="Left" 
                 Command="{Binding BezahltMarkierenCommand}" 
                 IsVisible="{Binding HatDaten}"/>
     </StackPanel>
+</ScrollViewer>
 </UserControl>

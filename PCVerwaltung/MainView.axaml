@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:PCVerwaltung.ViewModels"
         x:DataType="vm:MainViewModel"
-        Title="HardwareView" Height="600" Width="1000">
+        Title="PC-Verwaltung" Height="600" Width="1000" MinWidth="900" MinHeight="600">
     <DockPanel>
         <!-- Menü oben -->
         <Menu DockPanel.Dock="Top">
