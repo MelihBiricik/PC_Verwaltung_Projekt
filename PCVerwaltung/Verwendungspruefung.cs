@@ -18,7 +18,9 @@ namespace PCVerwaltung
         {
             if (eintrag is Komponente komponente)
             {
-                return PcsMitKomponente(komponente);
+                var verwendung = PcsMitKomponente(komponente);
+                verwendung.AddRange(BestellungenMitKomponente(komponente));
+                return verwendung;
             }
             else if (eintrag is PC pc)
             {
@@ -75,11 +77,22 @@ namespace PCVerwaltung
         }
 
         /// <summary>
-        /// Ermittelt alle Bestellungen eines Lieferanten. Bestellungen gibt es noch nicht, daher ist ein Lieferant bisher immer frei.
+        /// Ermittelt alle Bestellungen, die eine bestimmte Komponente enthalten.
+        /// </summary>
+        private static List<string> BestellungenMitKomponente(Komponente komponente)
+        {
+            return App.Bestellungen
+                .Where(b => b.Positionen.Any(p => p.Komponente.Id == komponente.Id))
+                .Select(b => "Bestellung " + b.Nummer)
+                .ToList();
+        }
+
+        /// <summary>
+        /// Ermittelt alle Bestellungen eines Lieferanten.
         /// </summary>
         private static List<string> BestellungenZuLieferant(Lieferant lieferant)
         {
-            return new List<string>();
+            return App.Bestellungen.Where(b => b.Lieferant.Id == lieferant.Id).Select(b => "Bestellung " + b.Nummer).ToList();
         }
 
         /// <summary>

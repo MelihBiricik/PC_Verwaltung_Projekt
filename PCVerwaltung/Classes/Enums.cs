@@ -28,6 +28,16 @@ namespace PCVerwaltung.Classes
     }
 
     /// <summary>
+    /// Bestellstatus.
+    /// </summary>
+    public enum Bestellstatus
+    {
+        Bestellt,
+        Geliefert,
+        Storniert
+    }
+
+    /// <summary>
     /// Grund für die Lagerbuchung.
     /// </summary>
     public enum Lagergrund

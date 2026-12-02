@@ -50,6 +50,12 @@ classDiagram
         Barkauf
         Finanzierung
     }
+    class Bestellstatus {
+        <<enumeration>>
+        Bestellt
+        Geliefert
+        Storniert
+    }
     class Lagergrund {
         <<enumeration>>
         Anfangsbestand
@@ -80,6 +86,7 @@ classDiagram
         +bool UnterMindestbestand
         +Entnehmen(int menge) void
         +Zubuchen(int menge) void
+        +EinkaufspreisAendern(decimal neuerPreis) void
     }
     class CPU {
         +double Taktfrequenz
@@ -142,6 +149,23 @@ classDiagram
         +string Email
         +string Telefon
         +IstGueltigeEmail(email) bool$
+    }
+    class Bestellposition {
+        +Komponente Komponente
+        +int Menge
+        +decimal Einkaufspreis
+        +decimal Summe
+    }
+    class Bestellung {
+        +string Nummer
+        +DateTime Datum
+        +Lieferant Lieferant
+        +Bestellstatus Status
+        +DateTime? GeliefertAm
+        +decimal Gesamtbetrag
+        +Liefern()
+        +Stornieren()
+        +ZaehlerFortsetzen(letzteNummer)$
     }
     class Rechnungsposition {
         +string Bezeichnung
@@ -225,6 +249,10 @@ classDiagram
     PC "1" *-- "1" SSD
     PC "1" *-- "1" Netzteil
     Lagerbewegung "*" --> "1" Lagergrund
+    Bestellung "*" --> "1" Lieferant
+    Bestellung "1" *-- "1..*" Bestellposition
+    Bestellposition "*" --> "1" Komponente
+    Bestellung --> Bestellstatus
     Rechnung "*" --> "1" Kunde
     Rechnung "*" --> "1" PC
     Rechnung "1" *-- "0..*" Rechnungsposition
@@ -250,7 +278,7 @@ Gespeichert wird als JSON (`PCVerwaltung/Persistenz/`). Die Modellklassen werden
 - `JsonSpeicher` (static): liest und schreibt die JSON-Dateien.
 - `Datenspeicher` (static partial, `Datenspeicher*.cs`): lädt und speichert die Daten der statischen Listen in `App`.
 - Bauteile: `GehaeuseDatensatz`, `CpuDatensatz`, `MainboardDatensatz`, `RamDatensatz`, `SsdDatensatz`, `NetzteilDatensatz`.
-- `KundeDatensatz`, `LieferantDatensatz` (`lieferanten.json`), `FirmaDatensatz`.
+- `KundeDatensatz`, `LieferantDatensatz` (`lieferanten.json`), `BestellungDatensatz`/`BestellpositionDatensatz` (`bestellungen.json`, Teile per Id), `FirmaDatensatz`.
 - `PcDatensatz` verweist per `Guid` auf die sechs Bauteile.
 - `RechnungDatensatz` verweist per `Guid` auf Kunde und PC.
 - Hilfsklassen: `FinanzierungJsonConverter`, `PreisHilfe`.

@@ -25,7 +25,7 @@ namespace PCVerwaltung.Classes
         /// <summary>
         /// Einkaufspreis der Komponente.
         /// </summary>
-        public decimal EinkaufsPreis { get; }
+        public decimal EinkaufsPreis { get; private set; }
 
         /// <summary>
         /// Verkaufspreis der Komponente.
@@ -117,6 +117,21 @@ namespace PCVerwaltung.Classes
             }
 
             Bestand -= menge;
+        }
+
+        /// <summary>
+        /// Ändert den Einkaufspreis der Komponente.
+        /// </summary>
+        /// <param name="neuerPreis">Der neue Einkaufspreis.</param>
+        /// <exception cref="ArgumentException">Wird ausgelöst, wenn der Preis ungültig ist.</exception>
+        public void EinkaufspreisAendern(decimal neuerPreis)
+        {
+            if (neuerPreis <= 0)
+            {
+                throw new ArgumentException("Einkaufspreis muss größer als 0 sein.");
+            }
+
+            EinkaufsPreis = neuerPreis;
         }
 
         /// <summary>
