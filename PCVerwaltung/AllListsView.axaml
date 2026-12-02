@@ -127,6 +127,7 @@
                             <DataGridTextColumn x:DataType="klassen:Netzteil" Header="Leistung (W)" Binding="{Binding LeistungWatt}" Width="*" />
                             <DataGridTextColumn x:DataType="klassen:Netzteil" Header="Zertifizierung" Binding="{Binding Zertifizierung}" Width="*" />
                             <DataGridTextColumn x:DataType="klassen:Netzteil" Header="EK (€)" Binding="{Binding EinkaufsPreis, StringFormat={}{0:0.00}}" Width="*" />
+                            <DataGridTextColumn x:DataType="klassen:Netzteil" Header="VK (€)" Binding="{Binding VerkaufsPreis, StringFormat={}{0:0.00}}" Width="*" />
                             <DataGridTextColumn x:DataType="klassen:Netzteil" Header="Bestand" Binding="{Binding Bestand}" Width="*" />
                         </DataGrid.Columns>
                     </DataGrid>

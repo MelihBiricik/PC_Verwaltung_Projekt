@@ -31,7 +31,6 @@ namespace PCVerwaltung.ViewModels
         [NotifyDataErrorInfo]
         [CustomValidation(typeof(Eingabepruefung), nameof(Eingabepruefung.PreisPruefen))]
         private string verkaufsPreisText = "";
-        
         [ObservableProperty]
         [NotifyDataErrorInfo]
         [CustomValidation(typeof(Eingabepruefung), nameof(Eingabepruefung.BestandPruefen))]

@@ -30,7 +30,7 @@
                   HorizontalAlignment="Stretch"/>
 
         <!-- Bestand -->
-        <TextBlock Text="Bestand:" VerticalAlignment="Center" Margin="0,6"/>
+        <TextBlock Grid.Row="5" Text="Bestand:" VerticalAlignment="Center" Margin="0,6"/>
         <TextBox Text="{Binding BestandText}" Grid.Row="5" Grid.Column="1" Margin="0,4"/>
 
         <!-- Buttons -->

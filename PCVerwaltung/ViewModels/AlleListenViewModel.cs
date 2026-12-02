@@ -289,12 +289,12 @@ namespace PCVerwaltung.ViewModels
             }
 
             Datenspeicher.KomponentenSpeichern();
-            _caseListe.Neuladen();
-            _cpuListe.Neuladen();
-            _mainboardListe.Neuladen();
-            _ramListe.Neuladen();
-            _ssdListe.Neuladen();
-            _netzteilListe.Neuladen();
+            _caseListe.Aktualisieren();
+            _cpuListe.Aktualisieren();
+            _mainboardListe.Aktualisieren();
+            _ramListe.Aktualisieren();
+            _ssdListe.Aktualisieren();
+            _netzteilListe.Aktualisieren();
         }
 
         #endregion

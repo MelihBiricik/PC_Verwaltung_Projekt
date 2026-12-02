@@ -30,7 +30,7 @@ namespace PCVerwaltung
             _suchtext = string.Empty;
 
             _quelle.CollectionChanged += BeiQuelleGeaendert;
-            Neuladen();
+            Aktualisieren();
         }
 
         public ObservableCollection<T> Anzeige => _anzeige;
@@ -41,14 +41,14 @@ namespace PCVerwaltung
             set
             {
                 _suchtext = value ?? string.Empty;
-                Neuladen();
+                Aktualisieren();
             }
         }
 
         /// <summary>
         /// Baut die Anzeige neu auf (z. B. nach Änderung eines Eintrags ohne Änderung der Sammlung).
         /// </summary>
-        public void Neuladen()
+        public void Aktualisieren()
         {
             _anzeige.Clear();
 
@@ -66,7 +66,7 @@ namespace PCVerwaltung
 
         private void BeiQuelleGeaendert(object? sender, NotifyCollectionChangedEventArgs e)
         {
-            Neuladen();
+            Aktualisieren();
         }
 
         private static bool Passt(string? text, string? suchtext)
