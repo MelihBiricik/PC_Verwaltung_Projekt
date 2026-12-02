@@ -20,6 +20,7 @@ namespace PCVerwaltung
             {
                 var verwendung = PcsMitKomponente(komponente);
                 verwendung.AddRange(BestellungenMitKomponente(komponente));
+                verwendung.AddRange(RechnungenMitArtikelposition(komponente));
                 return verwendung;
             }
             else if (eintrag is PC pc)
@@ -60,7 +61,7 @@ namespace PCVerwaltung
         private static List<string> RechnungenZuPc(PC pc)
         {
             return App.Rechnungen
-                .Where(r => r.PC.Id == pc.Id)
+                .Where(r => r.PC != null && r.PC.Id == pc.Id)
                 .Select(r => "Rechnung " + r.Rechnungsnummer)
                 .ToList();
         }
@@ -72,6 +73,17 @@ namespace PCVerwaltung
         {
             return App.Rechnungen
                 .Where(r => r.Kunde.Id == kunde.Id)
+                .Select(r => "Rechnung " + r.Rechnungsnummer)
+                .ToList();
+        }
+
+        /// <summary>
+        /// Ermittelt alle Teile-Rechnungen, die eine bestimmte Komponente als Artikelposition enthalten.
+        /// </summary>
+        private static List<string> RechnungenMitArtikelposition(Komponente komponente)
+        {
+            return App.Rechnungen
+                .Where(r => r.Artikelpositionen.Any(p => p.Komponente.Id == komponente.Id))
                 .Select(r => "Rechnung " + r.Rechnungsnummer)
                 .ToList();
         }
@@ -103,12 +115,7 @@ namespace PCVerwaltung
         public static IReadOnlyList<string> RechnungenMitKomponente(Komponente komponente)
         {
             return App.Rechnungen
-                .Where(r => r.PC.Case.Id == komponente.Id ||
-                             r.PC.Cpu.Id == komponente.Id ||
-                             r.PC.Mainboard.Id == komponente.Id ||
-                             r.PC.Ram.Id == komponente.Id ||
-                             r.PC.Ssd.Id == komponente.Id ||
-                             r.PC.Netzteil.Id == komponente.Id)
+                .Where(r => (r.PC != null && (r.PC.Case.Id == komponente.Id || r.PC.Cpu.Id == komponente.Id || r.PC.Mainboard.Id == komponente.Id || r.PC.Ram.Id == komponente.Id || r.PC.Ssd.Id == komponente.Id || r.PC.Netzteil.Id == komponente.Id)) || r.Artikelpositionen.Any(p => p.Komponente.Id == komponente.Id))
                 .Select(r => "Rechnung " + r.Rechnungsnummer)
                 .ToList();
         }
