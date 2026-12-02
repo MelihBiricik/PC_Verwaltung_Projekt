@@ -69,5 +69,23 @@ namespace PCVerwaltung
                 .Select(r => "Rechnung " + r.Rechnungsnummer)
                 .ToList();
         }
+
+        /// <summary>
+        /// Ermittelt alle Rechnungen, die eine bestimmte Komponente enthalten.
+        /// </summary>
+        /// <param name="komponente">Die zu prüfende Komponente.</param>
+        /// <returns>Eine Liste von Strings, die die Rechnungen beschreiben.</returns>
+        public static IReadOnlyList<string> RechnungenMitKomponente(Komponente komponente)
+        {
+            return App.Rechnungen
+                .Where(r => r.PC.Case.Id == komponente.Id ||
+                             r.PC.Cpu.Id == komponente.Id ||
+                             r.PC.Mainboard.Id == komponente.Id ||
+                             r.PC.Ram.Id == komponente.Id ||
+                             r.PC.Ssd.Id == komponente.Id ||
+                             r.PC.Netzteil.Id == komponente.Id)
+                .Select(r => "Rechnung " + r.Rechnungsnummer)
+                .ToList();
+        }
     }
 }
