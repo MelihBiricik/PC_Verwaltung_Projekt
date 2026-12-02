@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -25,5 +25,18 @@ namespace PCVerwaltung.Classes
     {
         Barkauf,
         Finanzierung
+    }
+
+    /// <summary>
+    /// Grund für die Lagerbuchung.
+    /// </summary>
+    public enum Lagergrund
+    {
+        Anfangsbestand,
+        Zubuchung,
+        Wareneingang,
+        Rechnung,
+        Storno,
+        Korrektur
     }
 }

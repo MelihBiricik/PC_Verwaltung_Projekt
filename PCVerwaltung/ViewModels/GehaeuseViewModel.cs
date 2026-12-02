@@ -89,6 +89,7 @@ namespace PCVerwaltung.ViewModels
             {
                 var gehaeuse = new Case(Hersteller.Trim(), Modell.Trim(), einkaufsPreis, verkaufsPreis, Formfaktor, bearbeiteterEintrag?.Id, Eingabepruefung.GanzzahlParsen(BestandText));
                 await MeldungZeigenAsync("Gehäuse", $"Gespeichert:\nHersteller: {gehaeuse.Hersteller}\nModell: {gehaeuse.Modell}\nFormfaktor: {gehaeuse.Formfaktor}\nEinkaufspreis: {gehaeuse.EinkaufsPreis:0.00} €\nVerkaufspreis: {gehaeuse.VerkaufsPreis:0.00} €");
+                Lagerbuchung.BestandImFormularProtokollieren(gehaeuse, bearbeiteterEintrag?.Bestand);
                 Gespeichert?.Invoke(gehaeuse);
                 FelderZuruecksetzen();
             }

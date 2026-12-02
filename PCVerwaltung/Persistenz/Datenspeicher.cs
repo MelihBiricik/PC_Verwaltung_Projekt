@@ -34,6 +34,7 @@ namespace PCVerwaltung.Persistenz
             // Firma muss vor Rechnungen geladen werden (Altdaten-Fallback)
             FirmaLaden();
             RechnungenLaden();
+            LagerbewegungenLaden();
         }
 
         /// <summary>Speichert jede Collection bei jeder Änderung sofort in ihre Datei.</summary>
@@ -48,6 +49,7 @@ namespace PCVerwaltung.Persistenz
             VerbindeSpeichern(App.Kunden, "kunden.json", KundeDatensatz.AusModell);
             VerbindeSpeichern(App.PCs, "pcs.json", PcDatensatz.AusModell);
             VerbindeSpeichern(App.Rechnungen, "rechnungen.json", RechnungDatensatz.AusModell);
+            VerbindeSpeichern(App.Lagerbewegungen, "lagerbewegungen.json", LagerbewegungDatensatz.AusModell);
         }
 
         /// <summary>

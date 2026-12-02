@@ -108,6 +108,7 @@ namespace PCVerwaltung.ViewModels
             {
                 var mainboard = new Mainboard(Hersteller.Trim(), Modell.Trim(), einkaufsPreis, verkaufsPreis, Formfaktor, Sockel, RamTyp, ramSteckplaetze, bearbeiteterEintrag?.Id, Eingabepruefung.GanzzahlParsen(BestandText));
                 await MeldungZeigenAsync("Mainboard", $"Gespeichert:\nHersteller: {mainboard.Hersteller}\nModell: {mainboard.Modell}\nFormfaktor: {mainboard.Formfaktor}\nSockel: {mainboard.Sockel}\nRAM-Typ: {mainboard.RamTyp}\nRAM-Steckplätze: {mainboard.RamSteckplaetze}\nEinkaufspreis: {mainboard.EinkaufsPreis:0.00} €\nVerkaufspreis: {mainboard.VerkaufsPreis:0.00} €");
+                Lagerbuchung.BestandImFormularProtokollieren(mainboard, bearbeiteterEintrag?.Bestand);
                 Gespeichert?.Invoke(mainboard);
                 FelderZuruecksetzen();
             }

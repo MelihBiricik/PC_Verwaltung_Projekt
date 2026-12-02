@@ -262,7 +262,7 @@ namespace PCVerwaltung.ViewModels
         [RelayCommand]
         private async Task BestandBuchenNetzteil() => await BestandBuchenAsync(AusgewaehltesNetzteil);
 
-        /// <summary>Bucht Bestand: positive Zahl = zubuchen, negative = entnehmen.</summary>
+        /// <summary>Bucht Bestand zu (nur positive Zahlen).</summary>
         private async Task BestandBuchenAsync(Komponente? teil)
         {
             if (teil is null)
@@ -271,16 +271,19 @@ namespace PCVerwaltung.ViewModels
                 return;
             }
 
-            var menge = ZahlAbfragen == null ? null : await ZahlAbfragen("Bestand buchen", $"{teil}\nAktueller Bestand: {teil.Bestand}\nPositive Zahl = zubuchen, negative Zahl = entnehmen.");
+            var menge = ZahlAbfragen == null ? null : await ZahlAbfragen("Bestand buchen", $"{teil}\nAktueller Bestand: {teil.Bestand}\nMenge, die zugebucht werden soll (positive Zahl).");
 
             if (menge is null) return;
 
+            if (menge <= 0)
+            {
+                await MeldungZeigenAsync("Bestand buchen", "Bitte eine positive Menge angeben. Entnommen wird nur über Rechnungen.");
+                return;
+            }
+
             try
             {
-                if (menge > 0)
-                    teil.Zubuchen(menge.Value);
-                else
-                    teil.Entnehmen(-menge.Value);
+                Lagerbuchung.Zubuchen(teil, menge.Value, Lagergrund.Zubuchung);
             }
             catch (ArgumentException ex)
             {

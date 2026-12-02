@@ -96,6 +96,7 @@ namespace PCVerwaltung.ViewModels
             {
                 var netzteil = new Netzteil(Hersteller.Trim(), Modell.Trim(), einkaufsPreis, verkaufsPreis, leistungWatt, Zertifizierung, bearbeiteterEintrag?.Id, Eingabepruefung.GanzzahlParsen(BestandText));
                 await MeldungZeigenAsync("Netzteil", $"Gespeichert:\nHersteller: {netzteil.Hersteller}\nModell: {netzteil.Modell}\nEinkaufspreis: {netzteil.EinkaufsPreis:0.00} €\nVerkaufspreis: {netzteil.VerkaufsPreis:0.00} €\nLeistung: {netzteil.LeistungWatt} W\nZertifizierung: {netzteil.Zertifizierung}");
+                Lagerbuchung.BestandImFormularProtokollieren(netzteil, bearbeiteterEintrag?.Bestand);
                 Gespeichert?.Invoke(netzteil);
                 FelderZuruecksetzen();
             }

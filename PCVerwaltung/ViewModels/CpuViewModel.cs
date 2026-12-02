@@ -94,6 +94,7 @@ namespace PCVerwaltung.ViewModels
             {
                 var cpu = new CPU(Hersteller.Trim(), Modell.Trim(), einkaufsPreis, verkaufsPreis, (double)Taktfrequenz!.Value, Sockel, bearbeiteterEintrag?.Id, Eingabepruefung.GanzzahlParsen(BestandText));
                 await MeldungZeigenAsync("CPU", $"Gespeichert:\nHersteller: {cpu.Hersteller}\nModell: {cpu.Modell}\nEinkaufspreis: {cpu.EinkaufsPreis:0.00} €\nVerkaufspreis: {cpu.VerkaufsPreis:0.00} €\nTaktfrequenz: {cpu.Taktfrequenz:0.##} GHz\nSockel: {cpu.Sockel}");
+                Lagerbuchung.BestandImFormularProtokollieren(cpu, bearbeiteterEintrag?.Bestand);
                 Gespeichert?.Invoke(cpu);
                 FelderZuruecksetzen();
             }
