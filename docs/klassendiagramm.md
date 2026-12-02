@@ -50,6 +50,24 @@ classDiagram
         Barkauf
         Finanzierung
     }
+    class Lagergrund {
+        <<enumeration>>
+        Anfangsbestand
+        Zubuchung
+        Wareneingang
+        Rechnung
+        Storno
+        Korrektur
+    }
+    class Lagerbewegung {
+        +DateTime Datum
+        +Guid KomponenteId
+        +string Teilbezeichnung
+        +int Menge
+        +Lagergrund Grund
+        +string Referenz
+        +string Bemerkung
+    }
     class Komponente {
         <<abstract>>
         +Guid Id
@@ -194,6 +212,7 @@ classDiagram
     PC "1" *-- "1" Ram
     PC "1" *-- "1" SSD
     PC "1" *-- "1" Netzteil
+    Lagerbewegung "*" --> "1" Lagergrund
     Rechnung "*" --> "1" Kunde
     Rechnung "*" --> "1" PC
     Rechnung "1" *-- "0..*" Rechnungsposition

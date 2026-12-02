@@ -85,6 +85,8 @@ namespace PCVerwaltung
 
         public static ObservableCollection<Rechnung> Rechnungen { get; } = new();
 
+        public static ObservableCollection<Lagerbewegung> Lagerbewegungen { get; } = new();
+
         private static Firma _firma = new("PC-Verwaltung GmbH", "Musterstraße 1", "10115", "Berlin", 14);
 
         /// <summary>Die eigenen Firmendaten (Rechnungskopf); Setzen speichert in firma.json.</summary>

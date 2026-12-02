@@ -113,6 +113,7 @@ namespace PCVerwaltung.ViewModels
             {
                 var ram = new Ram(Hersteller.Trim(), Modell.Trim(), einkaufsPreis, verkaufsPreis, kapazitaetGb, Typ, taktMhz, anzahlModule, bearbeiteterEintrag?.Id, Eingabepruefung.GanzzahlParsen(BestandText));
                 await MeldungZeigenAsync("RAM", $"Gespeichert:\nHersteller: {ram.Hersteller}\nModell: {ram.Modell}\nEinkaufspreis: {ram.EinkaufsPreis:0.00} €\nVerkaufspreis: {ram.VerkaufsPreis:0.00} €\nKapazität: {ram.KapazitaetGb} GB\nTyp: {ram.Typ}\nTakt: {ram.TaktMhz} MHz\nModule: {ram.AnzahlModule}");
+                Lagerbuchung.BestandImFormularProtokollieren(ram, bearbeiteterEintrag?.Bestand);
                 Gespeichert?.Invoke(ram);
                 FelderZuruecksetzen();
             }

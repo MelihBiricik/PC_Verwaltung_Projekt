@@ -8,7 +8,7 @@ using CommunityToolkit.Mvvm.Input;
 using PCVerwaltung.Classes;
 
 namespace PCVerwaltung.ViewModels
-{
+                {
     public partial class RechnungViewModel : ObservableObject
     {
         // Felder
@@ -297,7 +297,9 @@ namespace PCVerwaltung.ViewModels
                 _quelle.Add(r);
 
                 foreach (var teil in Lagerpruefung.Teile(AusgewaehlterPc))
-                    teil.Entnehmen(anzahl);
+                {
+                    Lagerbuchung.Entnehmen(teil, anzahl, Lagergrund.Rechnung, r.Rechnungsnummer, null, false);
+                }
                 _komponentenSpeichern();
 
                 ListeAktualisieren();
@@ -324,7 +326,10 @@ namespace PCVerwaltung.ViewModels
             {
                 var storno = Rechnung.StornoErstellen(AusgewaehlteRechnung);
                 _quelle.Add(storno);
-                foreach (var teil in Lagerpruefung.Teile(AusgewaehlteRechnung.PC)) teil.Zubuchen(AusgewaehlteRechnung.Anzahl);
+                foreach (var teil in Lagerpruefung.Teile(AusgewaehlteRechnung.PC))
+                {
+                    Lagerbuchung.Zubuchen(teil, AusgewaehlteRechnung.Anzahl, Lagergrund.Storno, storno.Rechnungsnummer, null, false);
+                }
                 _komponentenSpeichern();
                 ListeAktualisieren();
                 AusgewaehlteRechnung = storno;
@@ -335,4 +340,4 @@ namespace PCVerwaltung.ViewModels
             }
         }
     }
-}
+                }

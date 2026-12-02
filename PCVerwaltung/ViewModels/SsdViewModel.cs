@@ -96,6 +96,7 @@ namespace PCVerwaltung.ViewModels
             {
                 var ssd = new SSD(Hersteller.Trim(), Modell.Trim(), einkaufsPreis, verkaufsPreis, kapazitaet, Schnittstelle, bearbeiteterEintrag?.Id, Eingabepruefung.GanzzahlParsen(BestandText));
                 await MeldungZeigenAsync("SSD", $"Gespeichert:\nHersteller: {ssd.Hersteller}\nModell: {ssd.Modell}\nEinkaufspreis: {ssd.EinkaufsPreis:0.00} €\nVerkaufspreis: {ssd.VerkaufsPreis:0.00} €\nKapazität: {ssd.KapazitaetGb} GB\nSchnittstelle: {ssd.Schnittstelle}");
+                Lagerbuchung.BestandImFormularProtokollieren(ssd, bearbeiteterEintrag?.Bestand);
                 Gespeichert?.Invoke(ssd);
                 FelderZuruecksetzen();
             }
