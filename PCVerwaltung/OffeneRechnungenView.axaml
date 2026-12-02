@@ -20,6 +20,7 @@
             <DataGrid.Columns>
                 <DataGridTextColumn Header="Rechnungsnummer" Binding="{Binding Rechnungsnummer}" x:DataType="vm:OffeneRechnungZeile"/>
                 <DataGridTextColumn Header="Kunde" Binding="{Binding Kunde}" x:DataType="vm:OffeneRechnungZeile"/>
+                <DataGridTextColumn Header="Art" Binding="{Binding Art}" x:DataType="vm:OffeneRechnungZeile"/>
                 <DataGridTextColumn Header="Datum" Binding="{Binding DatumText}" x:DataType="vm:OffeneRechnungZeile"/>
                 <DataGridTextColumn Header="Fällig" Binding="{Binding FaelligText}" x:DataType="vm:OffeneRechnungZeile"/>
                 <DataGridTextColumn Header="Betrag" Binding="{Binding BetragText}" x:DataType="vm:OffeneRechnungZeile"/>

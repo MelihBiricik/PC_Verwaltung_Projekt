@@ -23,6 +23,9 @@ namespace PCVerwaltung.ViewModels
 
         public string Kunde => _rechnung.Kunde.ToString();
 
+        // Art der Rechnung (Teile oder PC)
+        public string Art => _rechnung.IstTeileRechnung ? "Teile" : "PC";
+
         public string DatumText => _rechnung.Datum.ToString("dd.MM.yyyy");
 
         public string FaelligText => _rechnung.Faellig?.ToString("dd.MM.yyyy") ?? "-";

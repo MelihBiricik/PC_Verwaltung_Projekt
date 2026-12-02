@@ -127,6 +127,12 @@ namespace PCVerwaltung
 
         private void PositionenTabelle(IContainer behaelter)
         {
+            if (_rechnung.IstTeileRechnung)
+            {
+                TeilePositionenTabelle(behaelter);
+                return;
+            }
+
             behaelter.Table(tabelle =>
             {
                 tabelle.ColumnsDefinition(spalten =>
@@ -150,6 +156,44 @@ namespace PCVerwaltung
         private static IContainer ZelleFormatieren(IContainer behaelter)
         {
             return behaelter.BorderBottom(1).BorderColor(Colors.Grey.Lighten1).PaddingVertical(4);
+        }
+
+        // Tabelle einer Teile-Rechnung: Pos., Bezeichnung, Menge, Einzelpreis, Summe
+        private void TeilePositionenTabelle(IContainer behaelter)
+        {
+            // Bei Stornorechnungen sind Einzelpreis und Summe negativ
+            decimal vorzeichen = _rechnung.IstStorno ? -1m : 1m;
+
+            behaelter.Table(tabelle =>
+            {
+                tabelle.ColumnsDefinition(spalten =>
+                {
+                    spalten.RelativeColumn(1);
+                    spalten.RelativeColumn(5);
+                    spalten.RelativeColumn(1);
+                    spalten.RelativeColumn(2);
+                    spalten.RelativeColumn(2);
+                });
+                tabelle.Header(kopf =>
+                {
+                    kopf.Cell().Element(ZelleFormatieren).Text("Pos.").Bold();
+                    kopf.Cell().Element(ZelleFormatieren).Text("Bezeichnung").Bold();
+                    kopf.Cell().Element(ZelleFormatieren).AlignRight().Text("Menge").Bold();
+                    kopf.Cell().Element(ZelleFormatieren).AlignRight().Text("Einzelpreis").Bold();
+                    kopf.Cell().Element(ZelleFormatieren).AlignRight().Text("Summe").Bold();
+                });
+
+                int laufendeNummer = 1;
+                foreach (var position in _rechnung.Artikelpositionen)
+                {
+                    tabelle.Cell().Element(ZelleFormatieren).Text(laufendeNummer.ToString());
+                    tabelle.Cell().Element(ZelleFormatieren).Text($"{position.Komponente.Hersteller} {position.Komponente.Modell}");
+                    tabelle.Cell().Element(ZelleFormatieren).AlignRight().Text(position.Menge.ToString());
+                    tabelle.Cell().Element(ZelleFormatieren).AlignRight().Text($"{position.Einzelpreis * vorzeichen:0.00} €");
+                    tabelle.Cell().Element(ZelleFormatieren).AlignRight().Text($"{position.Summe * vorzeichen:0.00} €");
+                    laufendeNummer++;
+                }
+            });
         }
 
         private static string ZeilenZusammenfuegen(params string[] zeilen)

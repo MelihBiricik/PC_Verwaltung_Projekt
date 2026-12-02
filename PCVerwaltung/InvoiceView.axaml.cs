@@ -2,6 +2,7 @@ using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
 using System;
+using System.Linq;
 using PCVerwaltung.Classes;
 using PCVerwaltung.ViewModels;
 
@@ -16,6 +17,8 @@ namespace PCVerwaltung
             InitializeComponent();
             _viewModel = new RechnungViewModel(App.Rechnungen, App.Kunden, App.PCs, () => App.Firma.ZahlungszielTage);
             DataContext = _viewModel;
+            // Alle Teile-Typen für die Teile-Rechnung bereitstellen
+            _viewModel.TeileQuelleSetzen(() => App.Cases.Cast<Komponente>().Concat(App.CPUs).Concat(App.Mainboards).Concat(App.Rams).Concat(App.SSDs).Concat(App.Netzteile));
             _viewModel.MeldungAnzeigen += (titel, text) => Dialogs.ShowMessage(this, titel, text);
             _viewModel.BestaetigungAnfordern += (titel, text) => Dialogs.Bestaetigen(this, titel, text);
         }
