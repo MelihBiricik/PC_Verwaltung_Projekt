@@ -6,7 +6,7 @@
 
     <UserControl.Styles>
         <Style Selector="TextBlock.ueberfaellig">
-            <Setter Property="Foreground" Value="Red"/>
+            <Setter Property="Foreground" Value="{DynamicResource FehlerBrush}"/>
         </Style>
     </UserControl.Styles>
     <ScrollViewer>

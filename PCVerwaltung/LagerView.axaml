@@ -33,7 +33,7 @@
                   x:Name="LagerTabelle">
             <DataGrid.Styles>
                 <Style Selector="DataGridRow.unter">
-                    <Setter Property="Background" Value="{DynamicResource SystemAccentColorLight3}"/>
+                    <Setter Property="Background" Value="{DynamicResource AuswahlHintergrundBrush}"/>
                 </Style>
             </DataGrid.Styles>
 
