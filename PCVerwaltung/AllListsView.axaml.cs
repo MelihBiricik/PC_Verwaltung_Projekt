@@ -58,9 +58,6 @@ namespace PCVerwaltung
                 case Netzteil netzteil:
                     formular = NetzteilFormularErstellen(netzteil, neu => ersetzen(neu), hauptfenster);
                     break;
-                case Kunde kunde:
-                    formular = KundeFormularErstellen(kunde, neu => ersetzen(neu), hauptfenster);
-                    break;
             }
 
             if (formular != null)
@@ -132,18 +129,6 @@ namespace PCVerwaltung
         private UserControl NetzteilFormularErstellen(Netzteil eintrag, Action<object> ersetzen, MainView hauptfenster)
         {
             var ansicht = new NetzteilView();
-            ansicht.ZumBearbeitenLaden(eintrag);
-            ansicht.Gespeichert += neu =>
-            {
-                ersetzen(neu);
-                hauptfenster.AlleListenOeffnen();
-            };
-            return ansicht;
-        }
-
-        private UserControl KundeFormularErstellen(Kunde eintrag, Action<object> ersetzen, MainView hauptfenster)
-        {
-            var ansicht = new KundeView();
             ansicht.ZumBearbeitenLaden(eintrag);
             ansicht.Gespeichert += neu =>
             {
