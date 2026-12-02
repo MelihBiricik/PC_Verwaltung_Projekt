@@ -20,9 +20,6 @@
                         <Button Content="Löschen" ToolTip.Tip="Erst einen Eintrag auswählen" ToolTip.ShowOnDisabled="True"
                                 IsEnabled="{Binding SelectedItem, ElementName=GehaeuseTabelle, Converter={x:Static ObjectConverters.IsNotNull}}"
                                 Command="{Binding LoeschenGehaeuseCommand}"/>
-                        <Button Content="Bestand buchen" ToolTip.Tip="Erst einen Eintrag auswählen" ToolTip.ShowOnDisabled="True"
-                                IsEnabled="{Binding SelectedItem, ElementName=GehaeuseTabelle, Converter={x:Static ObjectConverters.IsNotNull}}"
-                                Command="{Binding BestandBuchenGehaeuseCommand}"/>
                     </StackPanel>
                     <DataGrid x:Name="GehaeuseTabelle" ItemsSource="{Binding Gehaeuse}" SelectedItem="{Binding AusgewaehltesGehaeuse, Mode=TwoWay}" CanUserSortColumns="True"
                               AutoGenerateColumns="False" IsReadOnly="True"
@@ -51,9 +48,6 @@
                         <Button Content="Löschen" ToolTip.Tip="Erst einen Eintrag auswählen" ToolTip.ShowOnDisabled="True"
                                 IsEnabled="{Binding SelectedItem, ElementName=RamTabelle, Converter={x:Static ObjectConverters.IsNotNull}}"
                                 Command="{Binding LoeschenRamCommand}"/>
-                        <Button Content="Bestand buchen" ToolTip.Tip="Erst einen Eintrag auswählen" ToolTip.ShowOnDisabled="True"
-                                IsEnabled="{Binding SelectedItem, ElementName=RamTabelle, Converter={x:Static ObjectConverters.IsNotNull}}"
-                                Command="{Binding BestandBuchenRamCommand}"/>
                     </StackPanel>
                     <DataGrid x:Name="RamTabelle" ItemsSource="{Binding Rams}" SelectedItem="{Binding AusgewaehlterRam, Mode=TwoWay}" CanUserSortColumns="True"
                               AutoGenerateColumns="False" IsReadOnly="True"
@@ -85,9 +79,6 @@
                         <Button Content="Löschen" ToolTip.Tip="Erst einen Eintrag auswählen" ToolTip.ShowOnDisabled="True"
                                 IsEnabled="{Binding SelectedItem, ElementName=SsdTabelle, Converter={x:Static ObjectConverters.IsNotNull}}"
                                 Command="{Binding LoeschenSsdCommand}"/>
-                        <Button Content="Bestand buchen" ToolTip.Tip="Erst einen Eintrag auswählen" ToolTip.ShowOnDisabled="True"
-                                IsEnabled="{Binding SelectedItem, ElementName=SsdTabelle, Converter={x:Static ObjectConverters.IsNotNull}}"
-                                Command="{Binding BestandBuchenSsdCommand}"/>
                     </StackPanel>
                     <DataGrid x:Name="SsdTabelle" ItemsSource="{Binding Ssds}" SelectedItem="{Binding AusgewaehlteSsd, Mode=TwoWay}" CanUserSortColumns="True"
                               AutoGenerateColumns="False" IsReadOnly="True"
@@ -117,9 +108,6 @@
                         <Button Content="Löschen" ToolTip.Tip="Erst einen Eintrag auswählen" ToolTip.ShowOnDisabled="True"
                                 IsEnabled="{Binding SelectedItem, ElementName=NetzteilTabelle, Converter={x:Static ObjectConverters.IsNotNull}}"
                                 Command="{Binding LoeschenNetzteilCommand}"/>
-                        <Button Content="Bestand buchen" ToolTip.Tip="Erst einen Eintrag auswählen" ToolTip.ShowOnDisabled="True"
-                                IsEnabled="{Binding SelectedItem, ElementName=NetzteilTabelle, Converter={x:Static ObjectConverters.IsNotNull}}"
-                                Command="{Binding BestandBuchenNetzteilCommand}"/>
                     </StackPanel>
                     <DataGrid x:Name="NetzteilTabelle" ItemsSource="{Binding Netzteile}" SelectedItem="{Binding AusgewaehltesNetzteil, Mode=TwoWay}" CanUserSortColumns="True"
                               AutoGenerateColumns="False" IsReadOnly="True"
@@ -149,9 +137,6 @@
                         <Button Content="Löschen" ToolTip.Tip="Erst einen Eintrag auswählen" ToolTip.ShowOnDisabled="True"
                                 IsEnabled="{Binding SelectedItem, ElementName=MainboardTabelle, Converter={x:Static ObjectConverters.IsNotNull}}"
                                 Command="{Binding LoeschenMainboardCommand}"/>
-                        <Button Content="Bestand buchen" ToolTip.Tip="Erst einen Eintrag auswählen" ToolTip.ShowOnDisabled="True"
-                                IsEnabled="{Binding SelectedItem, ElementName=MainboardTabelle, Converter={x:Static ObjectConverters.IsNotNull}}"
-                                Command="{Binding BestandBuchenMainboardCommand}"/>
                     </StackPanel>
                     <DataGrid x:Name="MainboardTabelle" ItemsSource="{Binding Mainboards}" SelectedItem="{Binding AusgewaehltesMainboard, Mode=TwoWay}" CanUserSortColumns="True"
                               AutoGenerateColumns="False" IsReadOnly="True"
@@ -183,9 +168,6 @@
                         <Button Content="Löschen" ToolTip.Tip="Erst einen Eintrag auswählen" ToolTip.ShowOnDisabled="True"
                                 IsEnabled="{Binding SelectedItem, ElementName=CpuTabelle, Converter={x:Static ObjectConverters.IsNotNull}}"
                                 Command="{Binding LoeschenCpuCommand}"/>
-                        <Button Content="Bestand buchen" ToolTip.Tip="Erst einen Eintrag auswählen" ToolTip.ShowOnDisabled="True"
-                                IsEnabled="{Binding SelectedItem, ElementName=CpuTabelle, Converter={x:Static ObjectConverters.IsNotNull}}"
-                                Command="{Binding BestandBuchenCpuCommand}"/>
                     </StackPanel>
                     <DataGrid x:Name="CpuTabelle" ItemsSource="{Binding Cpus}" SelectedItem="{Binding AusgewaehlteCpu, Mode=TwoWay}" CanUserSortColumns="True"
                               AutoGenerateColumns="False" IsReadOnly="True"

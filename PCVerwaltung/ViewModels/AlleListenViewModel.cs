@@ -104,7 +104,6 @@ namespace PCVerwaltung.ViewModels
         public event Func<string, string, Task>? MeldungAnzeigen;
         public event Func<string, string, Task<bool>>? BestaetigungAnfordern;
         public event Action<object, Action<object>>? BearbeitenAngefordert;
-        public event Func<string, string, Task<int?>>? ZahlAbfragen;
 
         #endregion
 
@@ -243,62 +242,6 @@ namespace PCVerwaltung.ViewModels
 
         [RelayCommand]
         private async Task BearbeitenNetzteil() => await EintragBearbeitenAsync(App.Netzteile, AusgewaehltesNetzteil);
-
-        [RelayCommand]
-        private async Task BestandBuchenGehaeuse() => await BestandBuchenAsync(AusgewaehltesGehaeuse);
-
-        [RelayCommand]
-        private async Task BestandBuchenCpu() => await BestandBuchenAsync(AusgewaehlteCpu);
-
-        [RelayCommand]
-        private async Task BestandBuchenMainboard() => await BestandBuchenAsync(AusgewaehltesMainboard);
-
-        [RelayCommand]
-        private async Task BestandBuchenRam() => await BestandBuchenAsync(AusgewaehlterRam);
-
-        [RelayCommand]
-        private async Task BestandBuchenSsd() => await BestandBuchenAsync(AusgewaehlteSsd);
-
-        [RelayCommand]
-        private async Task BestandBuchenNetzteil() => await BestandBuchenAsync(AusgewaehltesNetzteil);
-
-        /// <summary>Bucht Bestand zu (nur positive Zahlen).</summary>
-        private async Task BestandBuchenAsync(Komponente? teil)
-        {
-            if (teil is null)
-            {
-                await MeldungZeigenAsync("Bestand buchen", "Bitte zuerst einen Eintrag auswählen.");
-                return;
-            }
-
-            var menge = ZahlAbfragen == null ? null : await ZahlAbfragen("Bestand buchen", $"{teil}\nAktueller Bestand: {teil.Bestand}\nMenge, die zugebucht werden soll (positive Zahl).");
-
-            if (menge is null) return;
-
-            if (menge <= 0)
-            {
-                await MeldungZeigenAsync("Bestand buchen", "Bitte eine positive Menge angeben. Entnommen wird nur über Rechnungen.");
-                return;
-            }
-
-            try
-            {
-                Lagerbuchung.Zubuchen(teil, menge.Value, Lagergrund.Zubuchung);
-            }
-            catch (ArgumentException ex)
-            {
-                await MeldungZeigenAsync("Bestand buchen", ex.Message);
-                return;
-            }
-
-            Datenspeicher.KomponentenSpeichern();
-            _caseListe.Aktualisieren();
-            _cpuListe.Aktualisieren();
-            _mainboardListe.Aktualisieren();
-            _ramListe.Aktualisieren();
-            _ssdListe.Aktualisieren();
-            _netzteilListe.Aktualisieren();
-        }
 
         #endregion
 

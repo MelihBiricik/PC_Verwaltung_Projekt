@@ -43,6 +43,11 @@
             Offene Rechnungen
         </Button>
         
+        <Button Height="44" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" FontSize="18"
+                Command="{Binding OeffnenCommand}" CommandParameter="{x:Static vm:Ansicht.Lager}">
+            Lager
+        </Button>
+        
         <!-- Beenden Button -->
         <Button x:Name="BeendenButton" Height="44" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" FontSize="18"
                 Content="Beenden" Click="BeimBeendenKlicken" />

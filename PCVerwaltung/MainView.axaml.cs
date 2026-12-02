@@ -70,6 +70,7 @@ namespace PCVerwaltung
                 case Ansicht.Umsatz: return new UmsatzView();
                 case Ansicht.IpAdressen: return new IpAdressenView();
                 case Ansicht.OffeneRechnungen: return new OffeneRechnungenView();
+                case Ansicht.Lager: return new LagerView();
                 default: return new AllListsView();
             }
         }
