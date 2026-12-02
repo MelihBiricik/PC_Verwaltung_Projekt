@@ -9,15 +9,23 @@ using Xunit;
 namespace PCVerwaltung.Tests.ViewModels
 {
     [Collection("Lagerbuch")]
-    public class BestellungenListeViewModelTests
+    public class BestellungenListeViewModelTests : IDisposable
     {
+        private readonly Action _urspruenglicheSpeicheraktion;
+        private int _speicherAufrufe;
+        private int _teileSpeicherAufrufe;
+
         public BestellungenListeViewModelTests()
         {
             App.Bestellungen.Clear();
-            Lagerbuchung.Speicheraktion = () => { };
+            _urspruenglicheSpeicheraktion = Lagerbuchung.Speicheraktion;
+            Lagerbuchung.Speicheraktion = () => _teileSpeicherAufrufe++;
         }
 
-        private int _speicherAufrufe;
+        public void Dispose()
+        {
+            Lagerbuchung.Speicheraktion = _urspruenglicheSpeicheraktion;
+        }
 
         private BestellungenListeViewModel NeuesViewModel(bool bestaetigen = true)
         {
@@ -54,7 +62,8 @@ namespace PCVerwaltung.Tests.ViewModels
 
             Assert.Equal(6, cpu.Bestand);
             Assert.Equal(Bestellstatus.Geliefert, bestellung.Status);
-            Assert.True(_speicherAufrufe >= 1);
+            Assert.Equal(1, _speicherAufrufe);
+            Assert.Equal(1, _teileSpeicherAufrufe);
         }
 
         [Fact]
@@ -88,7 +97,7 @@ namespace PCVerwaltung.Tests.ViewModels
 
             Assert.Equal(Bestellstatus.Storniert, bestellung.Status);
             Assert.Equal(1, cpu.Bestand);
-            Assert.True(_speicherAufrufe >= 1);
+            Assert.Equal(1, _speicherAufrufe);
         }
 
         [Fact]
@@ -101,15 +110,15 @@ namespace PCVerwaltung.Tests.ViewModels
             var vm = NeuesViewModel();
             vm.AusgewaehlteBestellung = vm.Bestellungen[0];
 
-            // Before delivering
+            // Vor der Lieferung
             Assert.True(vm.LieferungBuchenCommand.CanExecute(null));
             Assert.True(vm.StornierenCommand.CanExecute(null));
             Assert.Empty(vm.BuchenTooltip);
 
-            // Deliver via model
+            // Lieferung über das Modell
             bestellung.Liefern();
 
-            // After delivering
+            // Nach der Lieferung
             Assert.False(vm.LieferungBuchenCommand.CanExecute(null));
             Assert.False(vm.StornierenCommand.CanExecute(null));
             Assert.NotEmpty(vm.BuchenTooltip);
@@ -127,14 +136,14 @@ namespace PCVerwaltung.Tests.ViewModels
             var vm = NeuesViewModel();
             vm.AusgewaehlteBestellung = vm.Bestellungen[0];
 
-            // Deliver one
+            // Eine Bestellung liefern
             bestellung1.Liefern();
 
-            // Filter Geliefert
+            // Filter Geliefert setzen
             vm.AusgewaehlterStatus = "Geliefert";
             Assert.Single(vm.Bestellungen);
 
-            // Filter Alle
+            // Filter Alle setzen
             vm.AusgewaehlterStatus = "Alle";
             Assert.Equal(2, vm.Bestellungen.Count);
         }

@@ -11,7 +11,7 @@
               HorizontalAlignment="Left" 
               MaxWidth="800">
 
-            <!-- 1. Title -->
+            <!-- 1. Titel -->
             <TextBlock Grid.Row="0" 
                        Text="Neue Bestellung" 
                        FontSize="20" 
@@ -45,7 +45,7 @@
                 </ComboBox>
             </Grid>
 
-            <!-- 4. Input Row -->
+            <!-- 4. Eingabezeile -->
             <StackPanel Grid.Row="3" Orientation="Horizontal" Spacing="8">
                 <TextBlock Text="Menge:" VerticalAlignment="Center"/>
                 <TextBox Text="{Binding MengeText}" Width="70"/>
@@ -54,7 +54,7 @@
                 <Button Content="Position hinzufügen" Command="{Binding PositionHinzufuegenCommand}"/>
             </StackPanel>
 
-            <!-- 5. DataGrid -->
+            <!-- 5. Tabelle -->
             <Grid Grid.Row="4" MinHeight="150" MaxHeight="250">
                 <DataGrid ItemsSource="{Binding Positionen}" 
                           SelectedItem="{Binding AusgewaehltePosition, Mode=TwoWay}" 
@@ -62,24 +62,16 @@
                           IsReadOnly="True" 
                           HeadersVisibility="Column">
                     <DataGrid.Columns>
-                        <DataGridTextColumn Header="Teil" Binding="{Binding Komponente.Modell}" Width="2*"/>
-                        <DataGridTextColumn Header="Hersteller" Binding="{Binding Komponente.Hersteller}" Width="2*"/>
-                        <DataGridTextColumn Header="Menge" Binding="{Binding Menge}" Width="*"/>
-                        <DataGridTextColumn Header="EK" Binding="{Binding Einkaufspreis}" Width="*">
-                            <DataGridTextColumn.Binding>
-                                <Binding StringFormat="{}{0:0.00} €"/>
-                            </DataGridTextColumn.Binding>
-                        </DataGridTextColumn>
-                        <DataGridTextColumn Header="Summe" Binding="{Binding Summe}" Width="*">
-                            <DataGridTextColumn.Binding>
-                                <Binding StringFormat="{}{0:0.00} €"/>
-                            </DataGridTextColumn.Binding>
-                        </DataGridTextColumn>
+                        <DataGridTextColumn x:DataType="klassen:Bestellposition" Header="Teil" Binding="{Binding Komponente.Modell}" Width="2*"/>
+                        <DataGridTextColumn x:DataType="klassen:Bestellposition" Header="Hersteller" Binding="{Binding Komponente.Hersteller}" Width="2*"/>
+                        <DataGridTextColumn x:DataType="klassen:Bestellposition" Header="Menge" Binding="{Binding Menge}" Width="*"/>
+                        <DataGridTextColumn x:DataType="klassen:Bestellposition" Header="EK" Binding="{Binding Einkaufspreis, StringFormat={}{0:0.00} €}" Width="*"/>
+                        <DataGridTextColumn x:DataType="klassen:Bestellposition" Header="Summe" Binding="{Binding Summe, StringFormat={}{0:0.00} €}" Width="*"/>
                     </DataGrid.Columns>
                 </DataGrid>
             </Grid>
 
-            <!-- 6. Remove & Total -->
+            <!-- 6. Entfernen und Gesamtbetrag -->
             <Grid Grid.Row="5" ColumnDefinitions="*, Auto">
                 <Button Grid.Column="0" 
                         Content="Position entfernen" 
@@ -91,7 +83,7 @@
                 </StackPanel>
             </Grid>
 
-            <!-- 7. Buttons -->
+            <!-- 7. Schaltflächen -->
             <StackPanel Grid.Row="6" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
                 <Button Content="Bestellung speichern" Command="{Binding SpeichernCommand}"/>
                 <Button Content="Abbrechen" Command="{Binding AbbrechenCommand}"/>

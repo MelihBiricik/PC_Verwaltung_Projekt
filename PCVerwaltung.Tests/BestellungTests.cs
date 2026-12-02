@@ -9,8 +9,15 @@ using Xunit;
 namespace PCVerwaltung.Tests;
 
 [Collection("Lagerbuch")]
-public class BestellungTests
+public class BestellungTests : System.IDisposable
 {
+    private readonly System.Action _urspruenglicheSpeicheraktion = Lagerbuchung.Speicheraktion;
+
+    public void Dispose()
+    {
+        Lagerbuchung.Speicheraktion = _urspruenglicheSpeicheraktion;
+    }
+
     public BestellungTests()
     {
         Lagerbuchung.Speicheraktion = () => { };

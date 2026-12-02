@@ -5,7 +5,7 @@ using System.Collections.Generic;
 
 namespace PCVerwaltung.Tests;
 
-[Collection("Rechnungszaehler")]
+[Collection("Lagerbuch")]
 public class UmsatzauswertungTests
 {
     private PC NeuerPc()

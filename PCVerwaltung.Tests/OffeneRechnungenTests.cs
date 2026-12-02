@@ -9,7 +9,7 @@ using Xunit;
 
 namespace PCVerwaltung.Tests;
 
-[Collection("Rechnungszaehler")]
+[Collection("Lagerbuch")]
 public class OffeneRechnungenTests
 {
     private static Rechnung NeueRechnung(DateTime? faellig = null)

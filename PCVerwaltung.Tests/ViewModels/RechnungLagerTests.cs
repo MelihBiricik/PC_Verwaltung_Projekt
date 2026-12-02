@@ -9,7 +9,7 @@ using Xunit;
 
 namespace PCVerwaltung.Tests.ViewModels
 {
-    [Collection("Rechnungszaehler")]
+    [Collection("Lagerbuch")]
     public class RechnungLagerTests
     {
         private static PC NeuesPc(int bestand)

@@ -1,8 +1,5 @@
-using System;
 using Avalonia.Controls;
 using Avalonia;
-using Avalonia.Interactivity;
-using PCVerwaltung.Classes;
 using PCVerwaltung.ViewModels;
 
 namespace PCVerwaltung

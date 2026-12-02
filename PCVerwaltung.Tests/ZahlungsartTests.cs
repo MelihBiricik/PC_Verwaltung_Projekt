@@ -6,7 +6,7 @@ using Xunit;
 
 namespace PCVerwaltung.Tests;
 
-[Collection("Rechnungszaehler")]
+[Collection("Lagerbuch")]
 public class ZahlungsartTests
 {
     private static PC NeuerPc()

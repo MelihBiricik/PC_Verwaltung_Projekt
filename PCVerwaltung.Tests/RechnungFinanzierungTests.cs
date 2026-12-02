@@ -6,7 +6,7 @@ using Xunit;
 
 namespace PCVerwaltung.Tests
 {
-    [Collection("Rechnungszaehler")]
+    [Collection("Lagerbuch")]
     public class RechnungFinanzierungTests
     {
         private static readonly System.Collections.ObjectModel.ObservableCollection<Kunde> Kunden = PCVerwaltung.App.Kunden;

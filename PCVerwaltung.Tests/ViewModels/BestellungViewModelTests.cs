@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -10,8 +11,15 @@ using Xunit;
 namespace PCVerwaltung.Tests.ViewModels
 {
     [Collection("Lagerbuch")]
-    public class BestellungViewModelTests
+    public class BestellungViewModelTests : IDisposable
     {
+        private readonly Action _urspruenglicheSpeicheraktion = Lagerbuchung.Speicheraktion;
+
+        public void Dispose()
+        {
+            Lagerbuchung.Speicheraktion = _urspruenglicheSpeicheraktion;
+        }
+
         public BestellungViewModelTests()
         {
             App.Lieferanten.Clear();

@@ -4,7 +4,7 @@ using PCVerwaltung.Persistenz;
 
 namespace PCVerwaltung.Tests;
 
-[Collection("Rechnungszaehler")]
+[Collection("Lagerbuch")]
 public class PcAktualisierungTests
 {
     // Privater Helfer für ein kompatibles Set (AM4, DDR4, ATX-Gehäuse+ATX-Board)
