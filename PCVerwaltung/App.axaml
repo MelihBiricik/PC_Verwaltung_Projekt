@@ -7,10 +7,37 @@
     <Application.Resources>
         <SolidColorBrush x:Key="ZugangBrush" Color="#2E7D32"/>
         <SolidColorBrush x:Key="AbgangBrush" Color="#C62828"/>
+        <SolidColorBrush x:Key="FehlerBrush" Color="#C62828"/>
+        <SolidColorBrush x:Key="FensterHintergrundBrush" Color="#F4F6FA"/>
+        <SolidColorBrush x:Key="AuswahlHintergrundBrush" Color="#E8EAF6"/>
+        <SolidColorBrush x:Key="KarteHintergrundBrush" Color="White"/>
+        <SolidColorBrush x:Key="KarteRandBrush" Color="#DDE1EA"/>
     </Application.Resources>
     <Application.Styles>
-        <themes:MaterialTheme BaseTheme="Light" PrimaryColor="DeepPurple" SecondaryColor="Lime" />
+        <themes:MaterialTheme BaseTheme="Light" PrimaryColor="Indigo" SecondaryColor="Teal" />
         <icons:MaterialIconStyles />
         <StyleInclude Source="avares://Material.Avalonia.DataGrid/MaterialDataGridStyles.axaml" />
+        <Style Selector="Window">
+            <Setter Property="Background" Value="{DynamicResource FensterHintergrundBrush}"/>
+        </Style>
+        <Style Selector="UserControl">
+            <Setter Property="Background" Value="{DynamicResource FensterHintergrundBrush}"/>
+        </Style>
+        <Style Selector="Border.Karte">
+            <Setter Property="Background" Value="{DynamicResource KarteHintergrundBrush}"/>
+            <Setter Property="CornerRadius" Value="6"/>
+            <Setter Property="Padding" Value="12"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource KarteRandBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+        </Style>
+        <Style Selector="TextBlock.Ueberschrift">
+            <Setter Property="FontSize" Value="20"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{DynamicResource MaterialPrimaryMidBrush}"/>
+        </Style>
+        <Style Selector="DataGridColumnHeader">
+            <Setter Property="Background" Value="{DynamicResource AuswahlHintergrundBrush}"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
     </Application.Styles>
 </Application>

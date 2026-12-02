@@ -54,7 +54,7 @@
                     <RadioButton Content="Barkauf" IsChecked="{Binding IstBarkauf}" GroupName="Zahlungsart"/>
                     <RadioButton Content="Finanzierung" IsChecked="{Binding IstFinanzierungGewaehlt}" IsEnabled="{Binding !FinanzierungGesperrt}" GroupName="Zahlungsart"/>
                 </StackPanel>
-                <TextBlock Text="{Binding FinanzierungHinweis}" Foreground="Red" IsVisible="{Binding FinanzierungGesperrt}"/>
+                <TextBlock Text="{Binding FinanzierungHinweis}" Foreground="{DynamicResource FehlerBrush}" IsVisible="{Binding FinanzierungGesperrt}"/>
                 <StackPanel Orientation="Vertical" Spacing="4" IsVisible="{Binding VorschauBarkaufSichtbar}">
                     <TextBlock Text="{Binding VorschauBarkaufpreisText}"/>
                     <TextBlock Text="{Binding VorschauRabattText}"/>
