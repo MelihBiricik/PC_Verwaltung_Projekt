@@ -25,6 +25,36 @@ namespace PCVerwaltung
             return fehlerListe;
         }
 
+        public static List<string> Fehlmengen(IEnumerable<Artikelposition> positionen)
+        {
+            var summen = new Dictionary<System.Guid, int>();
+            var komponenten = new Dictionary<System.Guid, Komponente>();
+
+            foreach (var position in positionen)
+            {
+                if (!summen.ContainsKey(position.Komponente.Id))
+                {
+                    summen[position.Komponente.Id] = 0;
+                    komponenten[position.Komponente.Id] = position.Komponente;
+                }
+                summen[position.Komponente.Id] += position.Menge;
+            }
+
+            var fehlerListe = new List<string>();
+
+            foreach (var kvp in summen)
+            {
+                var summe = kvp.Value;
+                var komponente = komponenten[kvp.Key];
+                if (komponente.Bestand < summe)
+                {
+                    fehlerListe.Add($"{komponente.Hersteller} {komponente.Modell}: benötigt {summe}, vorhanden {komponente.Bestand}");
+                }
+            }
+
+            return fehlerListe;
+        }
+
         public static IEnumerable<Komponente> Teile(PC pc)
         {
             yield return pc.Case;

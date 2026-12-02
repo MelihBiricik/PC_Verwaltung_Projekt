@@ -78,7 +78,7 @@ namespace PCVerwaltung
                 spalte.Item().Text(StornoBezugErmitteln());
             }
             spalte.Item().PaddingVertical(8).Text(AdresseErmitteln());
-            if (_rechnung.Anzahl > 1)
+            if (_rechnung.PC != null && _rechnung.Anzahl > 1)
             {
                 spalte.Item().Text($"{_rechnung.Anzahl} × Konfiguration {_rechnung.PC.Name}, Einzelpreis {_rechnung.PC.Gesamtpreis:0.00} €, Gesamt {_rechnung.Zwischensumme:0.00} €");
             }

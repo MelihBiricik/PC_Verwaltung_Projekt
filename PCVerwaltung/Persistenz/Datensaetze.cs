@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Text.Json.Serialization;
 using PCVerwaltung.Classes;
 
@@ -86,9 +88,9 @@ namespace PCVerwaltung.Persistenz
         public static PcDatensatz AusModell(PC p) => new(p.Id, p.Case.Id, p.Cpu.Id, p.Mainboard.Id, p.Ram.Id, p.Ssd.Id, p.Netzteil.Id, p.Montagepauschale, p.Name);
     }
 
-    public sealed record RechnungDatensatz(string Rechnungsnummer, DateTime Datum, Guid KundeId, Guid PcId, [property: System.Text.Json.Serialization.JsonConverter(typeof(FinanzierungJsonConverter))] Finanzierung Finanzierung, int Anzahl = 1, decimal RabattProzent = 0, DateTime? Faellig = null, string? StornoVon = null, decimal Jahreszins = 0, int LaufzeitMonate = 0, DateTime? BezahltAm = null)
+    public sealed record RechnungDatensatz(string Rechnungsnummer, DateTime Datum, Guid KundeId, Guid? PcId, [property: System.Text.Json.Serialization.JsonConverter(typeof(FinanzierungJsonConverter))] Finanzierung Finanzierung, int Anzahl = 1, decimal RabattProzent = 0, DateTime? Faellig = null, string? StornoVon = null, decimal Jahreszins = 0, int LaufzeitMonate = 0, DateTime? BezahltAm = null, List<ArtikelpositionDatensatz>? Artikelpositionen = null)
     {
-        public static RechnungDatensatz AusModell(Rechnung r) => new(r.Rechnungsnummer, r.Datum, r.Kunde.Id, r.PC.Id, r.Finanzierung, r.Anzahl, r.RabattProzent, r.Faellig, r.StornoVon, r.Jahreszins, r.LaufzeitMonate, r.BezahltAm);
+        public static RechnungDatensatz AusModell(Rechnung r) => new(r.Rechnungsnummer, r.Datum, r.Kunde.Id, r.PC?.Id, r.Finanzierung, r.Anzahl, r.RabattProzent, r.Faellig, r.StornoVon, r.Jahreszins, r.LaufzeitMonate, r.BezahltAm, r.Artikelpositionen.Select(ArtikelpositionDatensatz.AusModell).ToList());
     }
 
     internal static class IdHilfe

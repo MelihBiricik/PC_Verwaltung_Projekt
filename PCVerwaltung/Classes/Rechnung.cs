@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 
 namespace PCVerwaltung.Classes
@@ -30,9 +31,19 @@ namespace PCVerwaltung.Classes
         public Kunde Kunde { get; }
 
         /// <summary>
-        /// Der PC, für den die Rechnung erstellt wurde.
+        /// Der PC, für den die Rechnung erstellt wurde (null bei Teile-Rechnungen).
         /// </summary>
-        public PC PC { get; }
+        public PC? PC { get; }
+
+        /// <summary>
+        /// Die Artikelpositionen einer Teile-Rechnung (leer bei PC-Rechnungen).
+        /// </summary>
+        public IReadOnlyList<Artikelposition> Artikelpositionen { get; }
+
+        /// <summary>
+        /// Gibt an, ob diese Rechnung Einzelteile statt eines PCs abrechnet.
+        /// </summary>
+        public bool IstTeileRechnung => PC == null;
 
         /// <summary>
         /// Die Finanzierungsart.
@@ -100,9 +111,10 @@ namespace PCVerwaltung.Classes
         /// <param name="faellig">Das Fälligkeitsdatum oder null.</param>
         /// <param name="jahreszins">Der Jahreszins in Prozent (nur bei Finanzierung).</param>
         /// <param name="laufzeitMonate">Die Laufzeit in Monaten (nur bei Finanzierung).</param>
-        public Rechnung(Kunde kunde, PC pc, Finanzierung finanzierung, int anzahl = 1, decimal rabattProzent = 0, DateTime? faellig = null, decimal jahreszins = 0, int laufzeitMonate = 0)
+        public Rechnung(Kunde kunde, PC? pc, Finanzierung finanzierung, int anzahl = 1, decimal rabattProzent = 0, DateTime? faellig = null, decimal jahreszins = 0, int laufzeitMonate = 0, IEnumerable<Artikelposition>? artikelpositionen = null)
         {
-            PflichtfelderPruefen(kunde, pc);
+            var artikelListe = (artikelpositionen ?? Array.Empty<Artikelposition>()).ToList();
+            PflichtfelderPruefen(kunde, pc, artikelListe);
             AnzahlUndRabattPruefen(anzahl, rabattProzent);
             RankingPruefen(kunde, finanzierung);
             KonditionenPruefen(finanzierung, jahreszins, laufzeitMonate);
@@ -119,7 +131,8 @@ namespace PCVerwaltung.Classes
             int laufendeNummer = Interlocked.Increment(ref _zaehler);
             Rechnungsnummer = $"RE-{Datum.Year}-{laufendeNummer:D4}";
 
-            Positionen = PositionenBauen(pc, Vorzeichen).AsReadOnly();
+            Artikelpositionen = artikelListe.AsReadOnly();
+            Positionen = PositionenBauen(pc, Artikelpositionen, Vorzeichen).AsReadOnly();
         }
 
         /// <summary>
@@ -136,9 +149,11 @@ namespace PCVerwaltung.Classes
         /// <param name="stornoVon">Die Nummer der stornierten Rechnung oder null.</param>
         /// <param name="jahreszins">Der Jahreszins in Prozent (nur bei Finanzierung).</param>
         /// <param name="laufzeitMonate">Die Laufzeit in Monaten (nur bei Finanzierung).</param>
-        public Rechnung(Kunde kunde, PC pc, Finanzierung finanzierung, string rechnungsnummer, DateTime datum, int anzahl = 1, decimal rabattProzent = 0, DateTime? faellig = null, string? stornoVon = null, decimal jahreszins = 0, int laufzeitMonate = 0)
+        /// <param name="artikelpositionen">Die Artikelpositionen oder null.</param>
+        public Rechnung(Kunde kunde, PC? pc, Finanzierung finanzierung, string rechnungsnummer, DateTime datum, int anzahl = 1, decimal rabattProzent = 0, DateTime? faellig = null, string? stornoVon = null, decimal jahreszins = 0, int laufzeitMonate = 0, IEnumerable<Artikelposition>? artikelpositionen = null)
         {
-            PflichtfelderPruefen(kunde, pc);
+            var artikelListe = (artikelpositionen ?? Array.Empty<Artikelposition>()).ToList();
+            PflichtfelderPruefen(kunde, pc, artikelListe);
             AnzahlUndRabattPruefen(anzahl, rabattProzent);
             KonditionenPruefen(finanzierung, jahreszins, laufzeitMonate);
             Anzahl = anzahl;
@@ -154,7 +169,8 @@ namespace PCVerwaltung.Classes
             Datum = datum;
             StornoVon = string.IsNullOrWhiteSpace(stornoVon) ? null : stornoVon;
 
-            Positionen = PositionenBauen(pc, Vorzeichen).AsReadOnly();
+            Artikelpositionen = artikelListe.AsReadOnly();
+            Positionen = PositionenBauen(pc, Artikelpositionen, Vorzeichen).AsReadOnly();
         }
 
         /// <summary>
@@ -177,7 +193,7 @@ namespace PCVerwaltung.Classes
             int laufendeNummer = Interlocked.Increment(ref _zaehler);
             string nummer = $"RE-{heute.Year}-{laufendeNummer:D4}";
             return new Rechnung(original.Kunde, original.PC, original.Finanzierung, nummer, heute,
-                original.Anzahl, original.RabattProzent, null, original.Rechnungsnummer, original.Jahreszins, original.LaufzeitMonate);
+                original.Anzahl, original.RabattProzent, null, original.Rechnungsnummer, original.Jahreszins, original.LaufzeitMonate, original.Artikelpositionen);
         }
 
         /// <summary>
@@ -255,16 +271,21 @@ namespace PCVerwaltung.Classes
             return Faellig.HasValue && BezahltAm == null && Faellig.Value.Date < heute.Date;
         }
 
-        private static void PflichtfelderPruefen(Kunde kunde, PC pc)
+        private static void PflichtfelderPruefen(Kunde kunde, PC? pc, IReadOnlyList<Artikelposition> artikelpositionen)
         {
             if (kunde == null)
             {
                 throw new ArgumentException("Kunde ist Pflicht.");
             }
 
-            if (pc == null)
+            if (pc == null && artikelpositionen.Count == 0)
             {
-                throw new ArgumentException("PC ist Pflicht.");
+                throw new ArgumentException("Eine Rechnung braucht einen PC oder mindestens eine Artikelposition.");
+            }
+
+            if (pc != null && artikelpositionen.Count > 0)
+            {
+                throw new ArgumentException("Eine Rechnung darf nicht gleichzeitig PC und Artikelpositionen enthalten.");
             }
         }
 
@@ -328,7 +349,7 @@ namespace PCVerwaltung.Classes
         /// <param name="faellig">Das Fälligkeitsdatum (optional).</param>
         /// <returns>Eine neue Rechnung.</returns>
         /// <exception cref="ArgumentException">Wird geworfen, wenn Firma oder Kunde null sind oder ungültige Werte übergeben werden.</exception>
-        public static Rechnung Neu(Kunde kunde, PC pc, Finanzierung finanzierung, Firma firma, int anzahl = 1, int? laufzeitMonate = null, DateTime? faellig = null)
+        public static Rechnung Neu(Kunde kunde, PC? pc, Finanzierung finanzierung, Firma firma, int anzahl = 1, int? laufzeitMonate = null, DateTime? faellig = null, IEnumerable<Artikelposition>? artikelpositionen = null)
         {
             if (firma == null)
             {
@@ -360,7 +381,7 @@ namespace PCVerwaltung.Classes
             RankingPruefen(kunde, finanzierung);
             KonditionenPruefen(finanzierung, jahreszins, laufzeit);
 
-            return new Rechnung(kunde, pc, finanzierung, anzahl, rabatt, faellig, jahreszins, laufzeit);
+            return new Rechnung(kunde, pc, finanzierung, anzahl, rabatt, faellig, jahreszins, laufzeit, artikelpositionen);
         }
 
         private static void NummerPruefen(string rechnungsnummer)
@@ -371,18 +392,31 @@ namespace PCVerwaltung.Classes
             }
         }
 
-        private static List<Rechnungsposition> PositionenBauen(PC pc, int vorzeichen)
+        private static List<Rechnungsposition> PositionenBauen(PC? pc, IReadOnlyList<Artikelposition> artikelpositionen, int vorzeichen)
         {
-            var positionenListe = new List<Rechnungsposition>
+            var positionenListe = new List<Rechnungsposition>();
+
+            if (pc == null)
             {
-                TeilPosition("Gehäuse", pc.Case.Hersteller, pc.Case.Modell, pc.Case.VerkaufsPreis * vorzeichen, vorzeichen),
-                TeilPosition("CPU", pc.Cpu.Hersteller, pc.Cpu.Modell, pc.Cpu.VerkaufsPreis * vorzeichen, vorzeichen),
-                TeilPosition("Mainboard", pc.Mainboard.Hersteller, pc.Mainboard.Modell, pc.Mainboard.VerkaufsPreis * vorzeichen, vorzeichen),
-                TeilPosition("RAM", pc.Ram.Hersteller, pc.Ram.Modell, pc.Ram.VerkaufsPreis * vorzeichen, vorzeichen),
-                TeilPosition("SSD", pc.Ssd.Hersteller, pc.Ssd.Modell, pc.Ssd.VerkaufsPreis * vorzeichen, vorzeichen),
-                TeilPosition("Netzteil", pc.Netzteil.Hersteller, pc.Netzteil.Modell, pc.Netzteil.VerkaufsPreis * vorzeichen, vorzeichen),
-                new Rechnungsposition("Montagepauschale", pc.Montagepauschale * vorzeichen, vorzeichen < 0)
-            };
+                foreach (var artikelposition in artikelpositionen)
+                {
+                    positionenListe.Add(new Rechnungsposition(
+                        $"{artikelposition.Menge} x {artikelposition.Komponente.Hersteller} {artikelposition.Komponente.Modell}",
+                        artikelposition.Summe * vorzeichen,
+                        vorzeichen < 0));
+                }
+            }
+            else
+            {
+                positionenListe.Add(TeilPosition("Gehäuse", pc.Case.Hersteller, pc.Case.Modell, pc.Case.VerkaufsPreis * vorzeichen, vorzeichen));
+                positionenListe.Add(TeilPosition("CPU", pc.Cpu.Hersteller, pc.Cpu.Modell, pc.Cpu.VerkaufsPreis * vorzeichen, vorzeichen));
+                positionenListe.Add(TeilPosition("Mainboard", pc.Mainboard.Hersteller, pc.Mainboard.Modell, pc.Mainboard.VerkaufsPreis * vorzeichen, vorzeichen));
+                positionenListe.Add(TeilPosition("RAM", pc.Ram.Hersteller, pc.Ram.Modell, pc.Ram.VerkaufsPreis * vorzeichen, vorzeichen));
+                positionenListe.Add(TeilPosition("SSD", pc.Ssd.Hersteller, pc.Ssd.Modell, pc.Ssd.VerkaufsPreis * vorzeichen, vorzeichen));
+                positionenListe.Add(TeilPosition("Netzteil", pc.Netzteil.Hersteller, pc.Netzteil.Modell, pc.Netzteil.VerkaufsPreis * vorzeichen, vorzeichen));
+                positionenListe.Add(new Rechnungsposition("Montagepauschale", pc.Montagepauschale * vorzeichen, vorzeichen < 0));
+            }
+
             return positionenListe;
         }
 
@@ -394,7 +428,25 @@ namespace PCVerwaltung.Classes
         /// <summary>
         /// Gibt die Zwischensumme (Gesamtpreis mal Anzahl) zurück.
         /// </summary>
-        public decimal Zwischensumme => PC.Gesamtpreis * Anzahl * Vorzeichen;
+        public decimal Zwischensumme
+        {
+            get
+            {
+                if (PC != null)
+                {
+                    return PC.Gesamtpreis * Anzahl * Vorzeichen;
+                }
+                else
+                {
+                    decimal sum = 0;
+                    foreach (var artikelposition in Artikelpositionen)
+                    {
+                        sum += artikelposition.Summe;
+                    }
+                    return sum * Vorzeichen;
+                }
+            }
+        }
 
         /// <summary>
         /// Gibt den Rabattbetrag zurück.

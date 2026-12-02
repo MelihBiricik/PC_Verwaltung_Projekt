@@ -311,6 +311,49 @@ namespace PCVerwaltung.ViewModels
             }
         }
 
+        public async Task TeileRechnungErstellen(IEnumerable<Artikelposition> positionen)
+        {
+            // Prüfen, ob ein Kunde ausgewählt wurde
+            if (AusgewaehlterKunde == null)
+            {
+                await MeldungZeigenAsync("Auswahl unvollständig", "Bitte einen Kunden auswählen.");
+                return;
+            }
+
+            try
+            {
+                var liste = positionen.ToList();
+                var fehlmengen = Lagerpruefung.Fehlmengen(liste);
+
+                // Erstellt die Rechnung, bevor geprüft wird, ob Bestand reicht
+                DateTime? faellig = AusgewaehlteZahlungsart == Finanzierung.Barkauf ? null : DateTime.Today.AddDays(_zahlungszielTage());
+                int? laufzeit = LaufzeitMonate.HasValue ? (int)LaufzeitMonate.Value : null;
+                var r = Rechnung.Neu(AusgewaehlterKunde, null, AusgewaehlteZahlungsart, _firma(), 1, laufzeit, faellig, liste);
+
+                // Prüfung auf Fehlmengen
+                if (fehlmengen.Count > 0)
+                {
+                    await MeldungZeigenAsync("Bestand reicht nicht", "Nicht genug Bestand:" + Environment.NewLine + string.Join(Environment.NewLine, fehlmengen));
+                    return; // Nicht gebucht, nichts hinzugefügt
+                }
+
+                // Buchungen durchführen
+                _quelle.Add(r);
+                foreach (var position in liste)
+                {
+                    Lagerbuchung.Entnehmen(position.Komponente, position.Menge, Lagergrund.Rechnung, r.Rechnungsnummer, null, false);
+                }
+
+                _komponentenSpeichern();
+                ListeAktualisieren();
+                AusgewaehlteRechnung = r;
+            }
+            catch (ArgumentException ex)
+            {
+                await MeldungZeigenAsync("Fehler", ex.Message);
+            }
+        }
+
         [RelayCommand(CanExecute = nameof(KannStornieren))]
         private async Task Stornieren()
         {
@@ -326,9 +369,19 @@ namespace PCVerwaltung.ViewModels
             {
                 var storno = Rechnung.StornoErstellen(AusgewaehlteRechnung);
                 _quelle.Add(storno);
-                foreach (var teil in Lagerpruefung.Teile(AusgewaehlteRechnung.PC))
+                if (AusgewaehlteRechnung.PC != null)
                 {
-                    Lagerbuchung.Zubuchen(teil, AusgewaehlteRechnung.Anzahl, Lagergrund.Storno, storno.Rechnungsnummer, null, false);
+                    foreach (var teil in Lagerpruefung.Teile(AusgewaehlteRechnung.PC))
+                    {
+                        Lagerbuchung.Zubuchen(teil, AusgewaehlteRechnung.Anzahl, Lagergrund.Storno, storno.Rechnungsnummer, null, false);
+                    }
+                }
+                else
+                {
+                    foreach (var position in AusgewaehlteRechnung.Artikelpositionen)
+                    {
+                        Lagerbuchung.Zubuchen(position.Komponente, position.Menge, Lagergrund.Storno, storno.Rechnungsnummer, null, false);
+                    }
                 }
                 _komponentenSpeichern();
                 ListeAktualisieren();
