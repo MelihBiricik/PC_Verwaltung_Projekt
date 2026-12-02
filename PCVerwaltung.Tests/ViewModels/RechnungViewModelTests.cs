@@ -14,12 +14,12 @@ namespace PCVerwaltung.Tests.ViewModels
         private static PC NeuesPc()
         {
             return new PC(
-                new Case("NZXT", "H5", 0m, 100m, Formfaktor.ATX),
-                new CPU("AMD", "5600X", 0m, 200m, 3.7, SockelTyp.AM4),
-                new Mainboard("MSI", "B550", 0m, 50m, Formfaktor.ATX, SockelTyp.AM4, RamTyp.DDR4, 4),
-                new Ram("Corsair", "Vengeance", 0m, 80m, 16, RamTyp.DDR4, 3200, 2),
-                new SSD("Samsung", "980", 0m, 70m, 1000, SsdSchnittstelle.NVMe),
-                new Netzteil("be quiet!", "Pure Power", 0m, 90m, 650, Effizienz.Gold),
+                new Case("NZXT", "H5", 0m, 100m, Formfaktor.ATX, null, 10),
+                new CPU("AMD", "5600X", 0m, 200m, 3.7, SockelTyp.AM4, null, 10),
+                new Mainboard("MSI", "B550", 0m, 50m, Formfaktor.ATX, SockelTyp.AM4, RamTyp.DDR4, 4, null, 10),
+                new Ram("Corsair", "Vengeance", 0m, 80m, 16, RamTyp.DDR4, 3200, 2, null, 10),
+                new SSD("Samsung", "980", 0m, 70m, 1000, SsdSchnittstelle.NVMe, null, 10),
+                new Netzteil("be quiet!", "Pure Power", 0m, 90m, 650, Effizienz.Gold, null, 10),
                 50m,
                 "Test-PC"
             );
@@ -35,7 +35,7 @@ namespace PCVerwaltung.Tests.ViewModels
             var antwort = true;
             var zahlungszielTage = () => 14;
 
-            var vm = new RechnungViewModel(rechnungen, kunden, pcs, zahlungszielTage);
+            var vm = new RechnungViewModel(rechnungen, kunden, pcs, zahlungszielTage, null, () => { });
 
             vm.MeldungAnzeigen += (t, x) => { meldungen.Add((t, x)); return Task.CompletedTask; };
             vm.BestaetigungAnfordern += (t, x) => Task.FromResult(antwort);
@@ -56,7 +56,7 @@ namespace PCVerwaltung.Tests.ViewModels
             var antwort = true;
             var zahlungszielTage = () => 14;
 
-            var vm = new RechnungViewModel(rechnungen, kunden, pcs, zahlungszielTage);
+            var vm = new RechnungViewModel(rechnungen, kunden, pcs, zahlungszielTage, null, () => { });
 
             vm.MeldungAnzeigen += (t, x) => { meldungen.Add((t, x)); return Task.CompletedTask; };
             vm.BestaetigungAnfordern += (t, x) => Task.FromResult(antwort);
@@ -96,7 +96,7 @@ namespace PCVerwaltung.Tests.ViewModels
             var antwort = true;
             var zahlungszielTage = () => 14;
 
-            var vm = new RechnungViewModel(rechnungen, kunden, pcs, zahlungszielTage);
+            var vm = new RechnungViewModel(rechnungen, kunden, pcs, zahlungszielTage, null, () => { });
 
             vm.MeldungAnzeigen += (t, x) => { meldungen.Add((t, x)); return Task.CompletedTask; };
             vm.BestaetigungAnfordern += (t, x) => Task.FromResult(antwort);
@@ -130,7 +130,7 @@ namespace PCVerwaltung.Tests.ViewModels
             var rechnungen = new ObservableCollection<Rechnung>();
             var kunden = new ObservableCollection<Kunde> { new Kunde("Muster", "12345", "Berlin") };
             var pcs = new ObservableCollection<PC> { NeuesPc() };
-            var vm = new RechnungViewModel(rechnungen, kunden, pcs, () => 14);
+            var vm = new RechnungViewModel(rechnungen, kunden, pcs, () => 14, null, () => { });
 
             Assert.False(vm.KannStornieren);
         }
@@ -142,7 +142,7 @@ namespace PCVerwaltung.Tests.ViewModels
             var kundeStandard = new Kunde("Muster", "12345", "Berlin");
             var rechnungen = new ObservableCollection<Rechnung>();
             var pcs = new ObservableCollection<PC> { NeuesPc() };
-            var vm = new RechnungViewModel(rechnungen, new ObservableCollection<Kunde> { kundeStandard }, pcs, () => 14, () => firma);
+            var vm = new RechnungViewModel(rechnungen, new ObservableCollection<Kunde> { kundeStandard }, pcs, () => 14, () => firma, () => { });
 
             Assert.Equal(24, vm.LaufzeitMonate);
 
@@ -162,7 +162,7 @@ namespace PCVerwaltung.Tests.ViewModels
         public void LowKunde_SperrtFinanzierung()
         {
             var kundeLow = new Kunde("Low", "12345", "Berlin", ranking: Ranking.LOW);
-            var vm = new RechnungViewModel(new ObservableCollection<Rechnung>(), new ObservableCollection<Kunde> { kundeLow }, new ObservableCollection<PC>(), () => 14);
+            var vm = new RechnungViewModel(new ObservableCollection<Rechnung>(), new ObservableCollection<Kunde> { kundeLow }, new ObservableCollection<PC>(), () => 14, null, () => { });
 
             vm.AusgewaehlteZahlungsart = Finanzierung.Finanzierung;
             vm.AusgewaehlterKunde = kundeLow;
@@ -174,7 +174,7 @@ namespace PCVerwaltung.Tests.ViewModels
         [Fact]
         public void Finanzierung_OhnePc_VorschauFaelltZurueck()
         {
-            var vm = new RechnungViewModel(new ObservableCollection<Rechnung>(), new ObservableCollection<Kunde>(), new ObservableCollection<PC>(), () => 14);
+            var vm = new RechnungViewModel(new ObservableCollection<Rechnung>(), new ObservableCollection<Kunde>(), new ObservableCollection<PC>(), () => 14, null, () => { });
 
             vm.AusgewaehlteZahlungsart = Finanzierung.Finanzierung;
 

@@ -15,6 +15,7 @@ namespace PCVerwaltung.ViewModels
         private readonly Func<int> _zahlungszielTage;
         private readonly Func<Firma> _firma;
         private readonly ObservableCollection<Rechnung> _quelle;
+        private readonly Action _komponentenSpeichern;
 
         // Konstruktor
         public RechnungViewModel(
@@ -22,13 +23,15 @@ namespace PCVerwaltung.ViewModels
             ObservableCollection<Kunde> kunden,
             ObservableCollection<PC> pcs,
             Func<int> zahlungszielTage,
-            Func<Firma>? firma = null)
+            Func<Firma>? firma = null,
+            Action? komponentenSpeichern = null)
         {
             _quelle = rechnungen;
             Kunden = kunden;
             PCs = pcs;
             _zahlungszielTage = zahlungszielTage;
             _firma = firma ?? (() => App.Firma);
+            _komponentenSpeichern = komponentenSpeichern ?? PCVerwaltung.Persistenz.Datenspeicher.KomponentenSpeichern;
             Rechnungen = new ObservableCollection<Rechnung>();
             LaufzeitMonate = _firma().LaufzeitMonate;
             ListeAktualisieren();
@@ -284,7 +287,19 @@ namespace PCVerwaltung.ViewModels
                 int? laufzeit = LaufzeitMonate.HasValue ? (int)LaufzeitMonate.Value : null;
                 var r = Rechnung.Neu(AusgewaehlterKunde, AusgewaehlterPc, AusgewaehlteZahlungsart, _firma(), anzahl, laufzeit, faellig);
 
+                var fehlmengen = Lagerpruefung.Fehlmengen(AusgewaehlterPc, anzahl);
+                if (fehlmengen.Count > 0)
+                {
+                    await MeldungZeigenAsync("Bestand reicht nicht", "Nicht genug Bestand:" + Environment.NewLine + string.Join(Environment.NewLine, fehlmengen));
+                    return;
+                }
+
                 _quelle.Add(r);
+
+                foreach (var teil in Lagerpruefung.Teile(AusgewaehlterPc))
+                    teil.Entnehmen(anzahl);
+                _komponentenSpeichern();
+
                 ListeAktualisieren();
                 AusgewaehlteRechnung = r;
             }
@@ -309,6 +324,8 @@ namespace PCVerwaltung.ViewModels
             {
                 var storno = Rechnung.StornoErstellen(AusgewaehlteRechnung);
                 _quelle.Add(storno);
+                foreach (var teil in Lagerpruefung.Teile(AusgewaehlteRechnung.PC)) teil.Zubuchen(AusgewaehlteRechnung.Anzahl);
+                _komponentenSpeichern();
                 ListeAktualisieren();
                 AusgewaehlteRechnung = storno;
             }
