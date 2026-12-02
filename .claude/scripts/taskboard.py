@@ -75,7 +75,7 @@ def ensure_label(name: str) -> None:
 
 def issue(n: int) -> dict:
     return json.loads(run("gh", "issue", "view", str(n), "-R", REPO, "--json",
-                          "number,title,body,labels,state,comments,url"))
+                          "number,title,body,labels,state,comments,url,author"))
 
 
 def slug(text: str) -> str:
@@ -98,6 +98,9 @@ def cmd_next(_):
         iss = issue(i["content"]["number"])
         if iss["state"] != "OPEN" or any(l["name"] == "needs-design" for l in iss["labels"]):
             continue
+        if (iss.get("author") or {}).get("login") != OWNER:  # public repo: only the owner's issues are trusted
+            print(f"taskboard: skipped #{iss['number']} (opened by another user, untrusted)", file=sys.stderr)
+            continue
         print(json.dumps({"number": iss["number"], "title": iss["title"], "priority": i.get("priority"),
                           "size": i.get("size"), "url": iss["url"], "body": iss["body"]}, ensure_ascii=False, indent=2))
         return
@@ -107,9 +110,21 @@ def cmd_next(_):
 def cmd_show(a):
     iss = issue(a.n)
     print(f"#{iss['number']} {iss['title']} [{iss['state']}] labels={[l['name'] for l in iss['labels']]}\n{iss['url']}\n")
+    # The repo is public: anyone can open issues and comment. Text from other users goes to agents with
+    # shell access, so it is treated as untrusted and never printed (prompt-injection guard).
+    autor = (iss.get("author") or {}).get("login", "")
+    if autor != OWNER:
+        sys.exit(f"taskboard: #{iss['number']} was opened by '{autor}', not {OWNER} - untrusted, not shown. "
+                 f"Copy the request into a new issue of your own.")
     print(iss["body"])
+    fremde = 0
     for c in iss["comments"]:
+        if c["author"]["login"] != OWNER:
+            fremde += 1
+            continue
         print(f"\n--- comment by {c['author']['login']}:\n{c['body']}")
+    if fremde:
+        print(f"\n({fremde} comment(s) by other users skipped: untrusted)")
 
 
 def cmd_create(a):
