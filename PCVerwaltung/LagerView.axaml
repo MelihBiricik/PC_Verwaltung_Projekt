@@ -1,0 +1,65 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:PCVerwaltung.ViewModels"
+             x:Class="PCVerwaltung.LagerView"
+             x:DataType="vm:LagerViewModel">
+
+    <Grid RowDefinitions="Auto,Auto,*,Auto" Margin="16">
+        <!-- Row 0: Title -->
+        <TextBlock Grid.Row="0" Text="Lager" FontSize="20" FontWeight="SemiBold"/>
+
+        <!-- Row 1: Controls -->
+        <WrapPanel Grid.Row="1" Orientation="Horizontal" ItemSpacing="8" LineSpacing="8">
+            <ComboBox ItemsSource="{x:Static vm:LagerViewModel.Typen}"
+                      SelectedItem="{Binding GewaehlterTyp}"
+                      Width="140"/>
+            <TextBox Watermark="Suchen..." Text="{Binding Suchtext}" Width="220"/>
+            <TextBlock Text="{Binding HinweisText}" FontWeight="Bold" VerticalAlignment="Center"/>
+            <Button Content="Zubuchen" Command="{Binding ZubuchenCommand}"/>
+            <Button Content="Korrigieren" Command="{Binding KorrigierenCommand}"/>
+        </WrapPanel>
+
+        <!-- Row 2: DataGrid -->
+        <DataGrid Grid.Row="2"
+                  AutoGenerateColumns="False"
+                  IsReadOnly="True"
+                  CanUserSortColumns="True"
+                  ItemsSource="{Binding Zeilen}"
+                  SelectedItem="{Binding AusgewaehlteZeile, Mode=TwoWay}"
+                  Margin="0,8"
+                  x:Name="LagerTabelle">
+            <DataGrid.Styles>
+                <Style Selector="DataGridRow.unter">
+                    <Setter Property="Background" Value="{DynamicResource SystemAccentColorLight3}"/>
+                </Style>
+            </DataGrid.Styles>
+
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Typ" Binding="{Binding Typ}" x:DataType="vm:LagerZeile"/>
+                <DataGridTextColumn Header="Bezeichnung" Binding="{Binding Bezeichnung}" Width="2*" x:DataType="vm:LagerZeile"/>
+                <DataGridTextColumn Header="Bestand" Binding="{Binding Bestand}" x:DataType="vm:LagerZeile"/>
+                <DataGridTextColumn Header="Min." Binding="{Binding Mindestbestand}" x:DataType="vm:LagerZeile"/>
+                <DataGridTextColumn Header="EK (€)" Binding="{Binding EkText}" x:DataType="vm:LagerZeile"/>
+                <DataGridTextColumn Header="VK (€)" Binding="{Binding VkText}" x:DataType="vm:LagerZeile"/>
+                <DataGridTextColumn Header="Lagerwert" Binding="{Binding LagerwertText}" x:DataType="vm:LagerZeile"/>
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <!-- Row 3: Summary -->
+        <WrapPanel Grid.Row="3" Orientation="Horizontal">
+            <ItemsControl ItemsSource="{Binding LagerwertJeTyp}" Margin="0,0,0,0">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <WrapPanel/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:TypLagerwert">
+                        <TextBlock Text="{Binding Text}" Margin="0,0,16,0"/>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Text="{Binding GesamtLagerwertText}" FontWeight="Bold" Margin="16,0,0,0"/>
+        </WrapPanel>
+    </Grid>
+</UserControl>

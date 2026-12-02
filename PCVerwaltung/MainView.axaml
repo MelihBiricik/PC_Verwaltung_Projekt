@@ -18,6 +18,9 @@
                 <Separator/>
                 <MenuItem Header="Liste anzeigen" Command="{Binding OeffnenCommand}" CommandParameter="{x:Static vm:Ansicht.AlleListen}"/>
             </MenuItem>
+            <MenuItem Header="Lager">
+                <MenuItem Header="_Bestand" Command="{Binding OeffnenCommand}" CommandParameter="{x:Static vm:Ansicht.Lager}"/>
+            </MenuItem>
             <MenuItem Header="PC-System">
                 <MenuItem Header="_Zusammenstellen" Command="{Binding OeffnenCommand}" CommandParameter="{x:Static vm:Ansicht.PcZusammenstellen}"/>
                 <MenuItem Header="_Rechnung erstellen" Command="{Binding OeffnenCommand}" CommandParameter="{x:Static vm:Ansicht.Rechnung}"/>

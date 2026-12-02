@@ -26,7 +26,8 @@ namespace PCVerwaltung.ViewModels
         KundeEinpflegen,
         KundenListe,
         IpAdressen,
-        OffeneRechnungen
+        OffeneRechnungen,
+        Lager
     }
 
     /// <summary>

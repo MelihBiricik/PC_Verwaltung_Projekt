@@ -5,7 +5,7 @@ using Avalonia.Layout;
 namespace PCVerwaltung
 {
     /// <summary>Einfacher Ersatz für WPF MessageBox.Show.</summary>
-    public static class Dialogs
+    public static partial class Dialogs
     {
         public static async Task ShowMessage(Visual owner, string title, string text)
         {
