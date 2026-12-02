@@ -136,15 +136,15 @@
 
         <!-- Aktionen + Ergebnisliste -->
         <DockPanel Grid.Row="3" Margin="0,12,0,0">
-            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" HorizontalAlignment="Right"
-                        Margin="0,0,0,8" Spacing="12">
+            <WrapPanel DockPanel.Dock="Top" Orientation="Horizontal" HorizontalAlignment="Right"
+                        Margin="0,0,0,8" ItemSpacing="12" LineSpacing="8">
                 <TextBlock Text="Name:" VerticalAlignment="Center"/>
                 <TextBox Text="{Binding PcName}" MinWidth="160"/>
                 <TextBlock Text="Montagepauschale (€):" VerticalAlignment="Center"/>
                 <TextBox Text="{Binding MontagepauschaleText}" MinWidth="100"/>
                 <TextBlock Text="{Binding GesamtpreisText}" FontWeight="SemiBold" VerticalAlignment="Center"/>
                 <Button Content="In PC-Liste speichern" Command="{Binding SpeichernCommand}"/>
-            </StackPanel>
+            </WrapPanel>
 
             <!-- PC-Liste -->
             <controls:Card Padding="8">

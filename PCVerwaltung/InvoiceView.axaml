@@ -7,15 +7,15 @@
              x:DataType="vm:RechnungViewModel">
     <ScrollViewer>
         <StackPanel Margin="16" Spacing="8">
-            <StackPanel Orientation="Horizontal" Spacing="12">
+            <WrapPanel Orientation="Horizontal" ItemSpacing="12" LineSpacing="8">
                 <ComboBox ItemsSource="{Binding Kunden}" SelectedItem="{Binding AusgewaehlterKunde}" PlaceholderText="Kunde wählen" MinWidth="240"/>
                 <ComboBox ItemsSource="{Binding PCs}" SelectedItem="{Binding AusgewaehlterPc}" PlaceholderText="PC wählen" MinWidth="360"/>
                 <TextBlock Text="Anzahl" VerticalAlignment="Center"/>
                 <NumericUpDown Value="{Binding Anzahl}" Minimum="1" Maximum="1000" Increment="1" FormatString="0" Width="120"/>
-                <Button Content="Rechnung erstellen" Command="{Binding ErstellenCommand}"/>
-                <Button Content="Als PDF speichern" IsEnabled="{Binding KannPdfSpeichern}" Click="BeimPdfSpeichernKlick"/>
-                <Button Content="Stornieren" Command="{Binding StornierenCommand}"/>
-            </StackPanel>
+                <Button Content="Rechnung erstellen" ToolTip.Tip="Erst Kunde und PC wählen" ToolTip.ShowOnDisabled="True" Command="{Binding ErstellenCommand}"/>
+                <Button Content="Als PDF speichern" IsEnabled="{Binding KannPdfSpeichern}" ToolTip.Tip="Erst eine Rechnung erstellen oder auswählen" ToolTip.ShowOnDisabled="True" Click="BeimPdfSpeichernKlick"/>
+                <Button Content="Stornieren" ToolTip.Tip="Erst eine Rechnung auswählen" ToolTip.ShowOnDisabled="True" Command="{Binding StornierenCommand}"/>
+            </WrapPanel>
             <StackPanel Orientation="Vertical" Spacing="6">
                 <StackPanel Orientation="Horizontal" Spacing="12">
                     <RadioButton Content="Barkauf" IsChecked="{Binding IstBarkauf}" GroupName="Zahlungsart"/>

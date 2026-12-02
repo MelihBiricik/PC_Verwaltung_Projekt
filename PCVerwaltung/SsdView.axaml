@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:PCVerwaltung.ViewModels"
              x:DataType="vm:SsdViewModel">
+    <ScrollViewer>
 
     <Grid Margin="12" MaxWidth="520" HorizontalAlignment="Left"
           RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,*" ColumnDefinitions="160,*">
@@ -39,4 +40,5 @@
             <Button Content="Abbrechen" Command="{Binding AbbrechenCommand}" MinWidth="100"/>
         </StackPanel>
     </Grid>
+</ScrollViewer>
 </UserControl>

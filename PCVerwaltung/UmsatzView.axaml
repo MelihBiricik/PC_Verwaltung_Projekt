@@ -4,6 +4,7 @@
              xmlns:vm="using:PCVerwaltung.ViewModels"
              x:Class="PCVerwaltung.UmsatzView"
              x:DataType="vm:UmsatzViewModel">
+    <ScrollViewer>
     
     <StackPanel Margin="16" Spacing="8">
         <TextBlock Text="Noch keine Rechnungen" IsVisible="{Binding HatKeineDaten}"/>
@@ -20,4 +21,5 @@
         
         <TextBlock Text="{Binding GesamtText}" FontWeight="Bold" IsVisible="{Binding HatDaten}"/>
     </StackPanel>
+</ScrollViewer>
 </UserControl>

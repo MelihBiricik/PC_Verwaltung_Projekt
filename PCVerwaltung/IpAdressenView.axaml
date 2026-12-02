@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:PCVerwaltung.ViewModels"
              x:DataType="vm:IpAdressenViewModel">
+    <ScrollViewer>
 
     <Grid Margin="12" MaxWidth="520" HorizontalAlignment="Left"
           RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" ColumnDefinitions="160,*">
@@ -28,4 +29,5 @@
         <!-- In Zwischenablage kopieren Button -->
         <Button Grid.Row="5" Grid.ColumnSpan="2" Content="In Zwischenablage kopieren" MinWidth="220" Command="{Binding KopierenCommand}" IsVisible="{Binding HatAdressen}" Margin="0,12"/>
     </Grid>
+</ScrollViewer>
 </UserControl>
