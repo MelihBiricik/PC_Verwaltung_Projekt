@@ -33,6 +33,11 @@ namespace PCVerwaltung.Classes
         public decimal VerkaufsPreis { get; }
 
         /// <summary>
+        /// Aktueller Bestand der Komponente.
+        /// </summary>
+        public int Bestand { get; private set; }
+
+        /// <summary>
         /// Initialisiert eine neue Instanz der Komponenten-Klasse.
         /// </summary>
         /// <param name="hersteller">Der Hersteller der Komponente.</param>
@@ -40,8 +45,9 @@ namespace PCVerwaltung.Classes
         /// <param name="einkaufsPreis">Der Einkaufspreis der Komponente.</param>
         /// <param name="verkaufsPreis">Der Verkaufspreis der Komponente.</param>
         /// <param name="id">Optionale Kennung (beim Laden aus einer Datei), sonst wird eine neue erzeugt.</param>
-        /// <exception cref="ArgumentException">Wird ausgelöst, wenn Hersteller oder Modell leer sind, Einkaufspreis oder Verkaufspreis ungültig ist.</exception>
-        protected Komponente(string hersteller, string modell, decimal einkaufsPreis, decimal verkaufsPreis, Guid? id = null)
+        /// <param name="bestand">Der anfängliche Bestand (Standardwert 0).</param>
+        /// <exception cref="ArgumentException">Wird ausgelöst, wenn Hersteller oder Modell leer sind, Einkaufspreis oder Verkaufspreis ungültig ist oder Bestand negativ ist.</exception>
+        protected Komponente(string hersteller, string modell, decimal einkaufsPreis, decimal verkaufsPreis, Guid? id = null, int bestand = 0)
         {
             if (string.IsNullOrWhiteSpace(hersteller))
             {
@@ -63,11 +69,52 @@ namespace PCVerwaltung.Classes
                 throw new ArgumentException("Verkaufspreis muss größer als 0 sein.");
             }
 
+            if (bestand < 0)
+            {
+                throw new ArgumentException("Bestand darf nicht negativ sein.");
+            }
+
             Id = id ?? Guid.NewGuid();
             Hersteller = hersteller.Trim();
             Modell = modell.Trim();
             EinkaufsPreis = einkaufsPreis;
             VerkaufsPreis = verkaufsPreis;
+            Bestand = bestand;
+        }
+
+        /// <summary>
+        /// Entnimmt eine Menge von der Komponente.
+        /// </summary>
+        /// <param name="menge">Die zu entnehmende Menge.</param>
+        /// <exception cref="ArgumentException">Wird ausgelöst, wenn die Menge ungültig ist oder nicht genug Bestand vorhanden ist.</exception>
+        public void Entnehmen(int menge)
+        {
+            if (menge <= 0)
+            {
+                throw new ArgumentException("Menge muss größer als 0 sein.");
+            }
+
+            if (menge > Bestand)
+            {
+                throw new ArgumentException("Nicht genug Bestand vorhanden.");
+            }
+
+            Bestand -= menge;
+        }
+
+        /// <summary>
+        /// Bucht eine Menge zur Komponente hinzu.
+        /// </summary>
+        /// <param name="menge">Die hinzuzubuchende Menge.</param>
+        /// <exception cref="ArgumentException">Wird ausgelöst, wenn die Menge ungültig ist.</exception>
+        public void Zubuchen(int menge)
+        {
+            if (menge <= 0)
+            {
+                throw new ArgumentException("Menge muss größer als 0 sein.");
+            }
+
+            Bestand += menge;
         }
     }
 }

@@ -34,6 +34,11 @@ namespace PCVerwaltung.ViewModels
 
         [ObservableProperty]
         [NotifyDataErrorInfo]
+        [CustomValidation(typeof(Eingabepruefung), nameof(Eingabepruefung.BestandPruefen))]
+        private string bestandText = "0";
+
+        [ObservableProperty]
+        [NotifyDataErrorInfo]
         [Display(Name = "Kapazität (GB)")]
         [CustomValidation(typeof(Eingabepruefung), nameof(Eingabepruefung.GanzzahlGroesserNullPruefen))]
         private string kapazitaetGbText = "";
@@ -85,6 +90,7 @@ namespace PCVerwaltung.ViewModels
             TaktMhzText = eintrag.TaktMhz.ToString();
             AnzahlModuleText = eintrag.AnzahlModule.ToString();
             Typ = eintrag.Typ;
+            BestandText = eintrag.Bestand.ToString();
             OnPropertyChanged(nameof(SpeichernText));
         }
 
@@ -105,7 +111,7 @@ namespace PCVerwaltung.ViewModels
 
             try
             {
-                var ram = new Ram(Hersteller.Trim(), Modell.Trim(), einkaufsPreis, verkaufsPreis, kapazitaetGb, Typ, taktMhz, anzahlModule, bearbeiteterEintrag?.Id);
+                var ram = new Ram(Hersteller.Trim(), Modell.Trim(), einkaufsPreis, verkaufsPreis, kapazitaetGb, Typ, taktMhz, anzahlModule, bearbeiteterEintrag?.Id, Eingabepruefung.GanzzahlParsen(BestandText));
                 await MeldungZeigenAsync("RAM", $"Gespeichert:\nHersteller: {ram.Hersteller}\nModell: {ram.Modell}\nEinkaufspreis: {ram.EinkaufsPreis:0.00} €\nVerkaufspreis: {ram.VerkaufsPreis:0.00} €\nKapazität: {ram.KapazitaetGb} GB\nTyp: {ram.Typ}\nTakt: {ram.TaktMhz} MHz\nModule: {ram.AnzahlModule}");
                 Gespeichert?.Invoke(ram);
                 FelderZuruecksetzen();
@@ -133,6 +139,7 @@ namespace PCVerwaltung.ViewModels
             AnzahlModuleText = "";
             Typ = Typliste[0];
             ClearErrors();
+            BestandText = "0";
             bearbeiteterEintrag = null;
             OnPropertyChanged(nameof(SpeichernText));
         }

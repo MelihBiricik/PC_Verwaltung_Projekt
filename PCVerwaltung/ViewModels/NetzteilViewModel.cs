@@ -31,6 +31,11 @@ namespace PCVerwaltung.ViewModels
         [NotifyDataErrorInfo]
         [CustomValidation(typeof(Eingabepruefung), nameof(Eingabepruefung.PreisPruefen))]
         private string verkaufsPreisText = "";
+        
+        [ObservableProperty]
+        [NotifyDataErrorInfo]
+        [CustomValidation(typeof(Eingabepruefung), nameof(Eingabepruefung.BestandPruefen))]
+        private string bestandText = "0";
 
         [ObservableProperty]
         [NotifyDataErrorInfo]
@@ -71,6 +76,7 @@ namespace PCVerwaltung.ViewModels
             VerkaufsPreisText = eintrag.VerkaufsPreis.ToString(CultureInfo.CurrentCulture);
             LeistungWattText = eintrag.LeistungWatt.ToString(CultureInfo.CurrentCulture);
             Zertifizierung = eintrag.Zertifizierung;
+            BestandText = eintrag.Bestand.ToString();
             OnPropertyChanged(nameof(SpeichernText));
         }
 
@@ -89,7 +95,7 @@ namespace PCVerwaltung.ViewModels
 
             try
             {
-                var netzteil = new Netzteil(Hersteller.Trim(), Modell.Trim(), einkaufsPreis, verkaufsPreis, leistungWatt, Zertifizierung, bearbeiteterEintrag?.Id);
+                var netzteil = new Netzteil(Hersteller.Trim(), Modell.Trim(), einkaufsPreis, verkaufsPreis, leistungWatt, Zertifizierung, bearbeiteterEintrag?.Id, Eingabepruefung.GanzzahlParsen(BestandText));
                 await MeldungZeigenAsync("Netzteil", $"Gespeichert:\nHersteller: {netzteil.Hersteller}\nModell: {netzteil.Modell}\nEinkaufspreis: {netzteil.EinkaufsPreis:0.00} €\nVerkaufspreis: {netzteil.VerkaufsPreis:0.00} €\nLeistung: {netzteil.LeistungWatt} W\nZertifizierung: {netzteil.Zertifizierung}");
                 Gespeichert?.Invoke(netzteil);
                 FelderZuruecksetzen();
@@ -115,6 +121,7 @@ namespace PCVerwaltung.ViewModels
             LeistungWattText = "";
             Zertifizierung = Zertifizierungsliste[0];
             ClearErrors();
+            BestandText = "0";
             bearbeiteterEintrag = null;
             OnPropertyChanged(nameof(SpeichernText));
         }
