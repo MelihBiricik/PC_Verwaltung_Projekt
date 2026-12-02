@@ -7,15 +7,48 @@
              x:DataType="vm:RechnungViewModel">
     <ScrollViewer>
         <StackPanel Margin="16" Spacing="8">
+            <StackPanel Orientation="Horizontal" Spacing="12">
+                <RadioButton GroupName="Art" Content="PC" IsChecked="{Binding IstPcModus}"/>
+                <RadioButton GroupName="Art" Content="Einzelteile" IsChecked="{Binding IstTeileModus}"/>
+            </StackPanel>
+
             <WrapPanel Orientation="Horizontal" ItemSpacing="12" LineSpacing="8">
                 <ComboBox ItemsSource="{Binding Kunden}" SelectedItem="{Binding AusgewaehlterKunde}" PlaceholderText="Kunde wählen" MinWidth="240"/>
-                <ComboBox ItemsSource="{Binding PCs}" SelectedItem="{Binding AusgewaehlterPc}" PlaceholderText="PC wählen" MinWidth="360"/>
-                <TextBlock Text="Anzahl" VerticalAlignment="Center"/>
-                <NumericUpDown Value="{Binding Anzahl}" Minimum="1" Maximum="1000" Increment="1" FormatString="0" Width="120"/>
-                <Button Content="Rechnung erstellen" ToolTip.Tip="Erst Kunde und PC wählen" ToolTip.ShowOnDisabled="True" Command="{Binding ErstellenCommand}"/>
+                <ComboBox ItemsSource="{Binding PCs}" SelectedItem="{Binding AusgewaehlterPc}" PlaceholderText="PC wählen" MinWidth="360" IsVisible="{Binding IstPcModus}"/>
+                <TextBlock Text="Anzahl" VerticalAlignment="Center" IsVisible="{Binding IstPcModus}"/>
+                <NumericUpDown Value="{Binding Anzahl}" Minimum="1" Maximum="1000" Increment="1" FormatString="0" Width="120" IsVisible="{Binding IstPcModus}"/>
+                <Button Content="Rechnung erstellen" ToolTip.Tip="{Binding ErstellenHinweis}" ToolTip.ShowOnDisabled="True" IsEnabled="{Binding KannErstellen}" Command="{Binding ErstellenCommand}"/>
                 <Button Content="Als PDF speichern" IsEnabled="{Binding KannPdfSpeichern}" ToolTip.Tip="Erst eine Rechnung erstellen oder auswählen" ToolTip.ShowOnDisabled="True" Click="BeimPdfSpeichernKlick"/>
                 <Button Content="Stornieren" ToolTip.Tip="Erst eine Rechnung auswählen" ToolTip.ShowOnDisabled="True" Command="{Binding StornierenCommand}"/>
             </WrapPanel>
+
+            <StackPanel Spacing="6" IsVisible="{Binding IstTeileModus}">
+                <WrapPanel Orientation="Horizontal" ItemSpacing="12" LineSpacing="8">
+                    <ComboBox ItemsSource="{Binding Teilauswahl}" SelectedItem="{Binding AusgewaehltesTeil}" PlaceholderText="Teil wählen" MinWidth="360">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:TeilAuswahl">
+                                <TextBlock Text="{Binding Anzeige}"/>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                    <TextBlock Text="Menge" VerticalAlignment="Center"/>
+                    <NumericUpDown Value="{Binding TeileMenge}" Minimum="1" Maximum="1000" Increment="1" FormatString="0" Width="120"/>
+                    <Button Content="Hinzufügen" Command="{Binding PositionHinzufuegenCommand}"/>
+                    <Button Content="Entfernen" Command="{Binding PositionEntfernenCommand}"/>
+                </WrapPanel>
+
+                <DataGrid ItemsSource="{Binding ArtikelPositionen}" SelectedItem="{Binding AusgewaehltePosition}" AutoGenerateColumns="False" IsReadOnly="True" MaxHeight="160">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn x:DataType="klassen:Artikelposition" Header="Hersteller" Binding="{Binding Komponente.Hersteller}" Width="*"/>
+                        <DataGridTextColumn x:DataType="klassen:Artikelposition" Header="Modell" Binding="{Binding Komponente.Modell}" Width="*"/>
+                        <DataGridTextColumn x:DataType="klassen:Artikelposition" Header="Menge" Binding="{Binding Menge}" Width="80"/>
+                        <DataGridTextColumn x:DataType="klassen:Artikelposition" Header="Einzelpreis" Binding="{Binding Einzelpreis, StringFormat='{}{0:0.00} €'}" Width="120"/>
+                        <DataGridTextColumn x:DataType="klassen:Artikelposition" Header="Summe" Binding="{Binding Summe, StringFormat='{}{0:0.00} €'}" Width="120"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+
+                <TextBlock Text="{Binding TeileSummeText}" FontWeight="Bold"/>
+            </StackPanel>
             <StackPanel Orientation="Vertical" Spacing="6">
                 <StackPanel Orientation="Horizontal" Spacing="12">
                     <RadioButton Content="Barkauf" IsChecked="{Binding IstBarkauf}" GroupName="Zahlungsart"/>

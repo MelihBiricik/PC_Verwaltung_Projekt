@@ -202,7 +202,7 @@ namespace PCVerwaltung.ViewModels
         public bool VorschauFinanzierungSichtbar => IstFinanzierungGewaehlt;
 
         // Berechnungslogik für Vorschau
-        private decimal VorschauBetrag => (AusgewaehlterPc?.Gesamtpreis ?? 0m) * Math.Truncate(Anzahl ?? 1m);
+        private decimal VorschauBetrag => IstTeileModus ? TeileSumme : (AusgewaehlterPc?.Gesamtpreis ?? 0m) * Math.Truncate(Anzahl ?? 1m);
         private decimal VorschauRabattProzent => AusgewaehlterKunde == null ? 0m : _firma().RabattFuer(AusgewaehlterKunde.Ranking);
         private decimal VorschauRabattBetrag => Math.Round(VorschauBetrag * VorschauRabattProzent / 100m, 2);
         private decimal VorschauLaufzeit => Math.Truncate(LaufzeitMonate ?? _firma().LaufzeitMonate);
@@ -234,6 +234,8 @@ namespace PCVerwaltung.ViewModels
             OnPropertyChanged(nameof(VorschauZinssatzText));
             OnPropertyChanged(nameof(VorschauRateText));
             OnPropertyChanged(nameof(VorschauEndpreisText));
+            OnPropertyChanged(nameof(KannErstellen));
+            OnPropertyChanged(nameof(ErstellenHinweis));
         }
 
         // Teilmethoden für beobachtbare Eigenschaften
@@ -271,6 +273,7 @@ namespace PCVerwaltung.ViewModels
         [RelayCommand]
         private async Task Erstellen()
         {
+            if (IstTeileModus) { await TeileErstellenAusPositionenAsync(); return; }
             if (AusgewaehlterKunde == null || AusgewaehlterPc == null)
             {
                 await MeldungZeigenAsync("Auswahl unvollständig", "Bitte Kunde und PC auswählen.");
