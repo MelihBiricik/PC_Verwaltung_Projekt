@@ -41,6 +41,21 @@ namespace PCVerwaltung.ViewModels
         }
 
         /// <summary>
+        /// Überprüft, ob der angegebene Wert ein gültiger Bestand ist.
+        /// </summary>
+        /// <param name="wert">Der zu prüfende Bestand als Zeichenfolge.</param>
+        /// <param name="kontext">Der Validierungskontext.</param>
+        /// <returns>Ein ValidationResult, das angibt, ob die Prüfung erfolgreich war.</returns>
+        public static ValidationResult? BestandPruefen(string? wert, ValidationContext kontext)
+        {
+            if (!int.TryParse(wert, out int zahl) || zahl < 0)
+            {
+                return new ValidationResult("Bitte einen Bestand von 0 oder mehr angeben.");
+            }
+            return ValidationResult.Success;
+        }
+
+        /// <summary>
         /// Überprüft, ob die Postleitzahl aus genau 5 Ziffern besteht.
         /// </summary>
         /// <param name="wert">Die zu prüfende PLZ.</param>

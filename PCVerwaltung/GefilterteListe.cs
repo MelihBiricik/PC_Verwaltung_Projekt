@@ -45,7 +45,10 @@ namespace PCVerwaltung
             }
         }
 
-        private void Aktualisieren()
+        /// <summary>
+        /// Baut die Anzeige neu auf (z. B. nach Änderung eines Eintrags ohne Änderung der Sammlung).
+        /// </summary>
+        public void Aktualisieren()
         {
             _anzeige.Clear();
 

@@ -31,6 +31,10 @@ namespace PCVerwaltung.ViewModels
         [NotifyDataErrorInfo]
         [CustomValidation(typeof(Eingabepruefung), nameof(Eingabepruefung.PreisPruefen))]
         private string verkaufsPreisText = "";
+        [ObservableProperty]
+        [NotifyDataErrorInfo]
+        [CustomValidation(typeof(Eingabepruefung), nameof(Eingabepruefung.BestandPruefen))]
+        private string bestandText = "0";
 
         [ObservableProperty]
         [NotifyDataErrorInfo]
@@ -70,6 +74,7 @@ namespace PCVerwaltung.ViewModels
             VerkaufsPreisText = eintrag.VerkaufsPreis.ToString(CultureInfo.CurrentCulture);
             Taktfrequenz = (decimal)eintrag.Taktfrequenz;
             Sockel = eintrag.Sockel;
+            BestandText = eintrag.Bestand.ToString();
             OnPropertyChanged(nameof(SpeichernText));
         }
 
@@ -87,7 +92,7 @@ namespace PCVerwaltung.ViewModels
 
             try
             {
-                var cpu = new CPU(Hersteller.Trim(), Modell.Trim(), einkaufsPreis, verkaufsPreis, (double)Taktfrequenz!.Value, Sockel, bearbeiteterEintrag?.Id);
+                var cpu = new CPU(Hersteller.Trim(), Modell.Trim(), einkaufsPreis, verkaufsPreis, (double)Taktfrequenz!.Value, Sockel, bearbeiteterEintrag?.Id, Eingabepruefung.GanzzahlParsen(BestandText));
                 await MeldungZeigenAsync("CPU", $"Gespeichert:\nHersteller: {cpu.Hersteller}\nModell: {cpu.Modell}\nEinkaufspreis: {cpu.EinkaufsPreis:0.00} €\nVerkaufspreis: {cpu.VerkaufsPreis:0.00} €\nTaktfrequenz: {cpu.Taktfrequenz:0.##} GHz\nSockel: {cpu.Sockel}");
                 Gespeichert?.Invoke(cpu);
                 FelderZuruecksetzen();
@@ -112,6 +117,7 @@ namespace PCVerwaltung.ViewModels
             VerkaufsPreisText = "";
             Taktfrequenz = 0;
             Sockel = Sockelliste[0];
+            BestandText = "0";
             bearbeiteterEintrag = null;
             ClearErrors();
             OnPropertyChanged(nameof(SpeichernText));

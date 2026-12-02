@@ -72,5 +72,59 @@ namespace PCVerwaltung
                 return await dlg.ShowDialog<bool>(parent);
             return false;
         }
+
+        /// <summary>Abfrage einer ganzen Zahl ungleich 0.</summary>
+        public static async Task<int?> ZahlAbfragen(Visual besitzer, string titel, string text)
+        {
+            var ok = new Button { Content = "OK", MinWidth = 80 };
+            var abbrechen = new Button { Content = "Abbrechen", MinWidth = 80 };
+            var eingabe = new TextBox();
+            var hinweis = new TextBlock { Foreground = Avalonia.Media.Brushes.Red };
+            var dlg = new Window
+            {
+                Title = titel,
+                SizeToContent = SizeToContent.WidthAndHeight,
+                CanResize = false,
+                WindowStartupLocation = WindowStartupLocation.CenterOwner,
+                Content = new StackPanel
+                {
+                    Margin = new Thickness(20),
+                    Spacing = 16,
+                    MinWidth = 280,
+                    Children =
+                    {
+                        new TextBlock { Text = text, TextWrapping = Avalonia.Media.TextWrapping.Wrap, MaxWidth = 420 },
+                        eingabe,
+                        hinweis,
+                        new StackPanel
+                        {
+                            Orientation = Orientation.Horizontal,
+                            Spacing = 8,
+                            HorizontalAlignment = HorizontalAlignment.Right,
+                            Children =
+                            {
+                                ok,
+                                abbrechen
+                            }
+                        }
+                    }
+                }
+            };
+
+            ok.Click += (_, _) =>
+            {
+                if (int.TryParse(eingabe.Text, out int zahl) && zahl != 0)
+                    dlg.Close(zahl);
+                else
+                    hinweis.Text = "Bitte eine ganze Zahl ungleich 0 eingeben.";
+            };
+
+            abbrechen.Click += (_, _) => dlg.Close(null);
+
+            if (TopLevel.GetTopLevel(besitzer) is Window parent)
+                return await dlg.ShowDialog<int?>(parent);
+            else
+                return null;
+        }
     }
 }

@@ -31,6 +31,10 @@ namespace PCVerwaltung.ViewModels
         [NotifyDataErrorInfo]
         [CustomValidation(typeof(Eingabepruefung), nameof(Eingabepruefung.PreisPruefen))]
         private string verkaufsPreisText = "";
+        [ObservableProperty]
+        [NotifyDataErrorInfo]
+        [CustomValidation(typeof(Eingabepruefung), nameof(Eingabepruefung.BestandPruefen))]
+        private string bestandText = "0";
 
         [ObservableProperty]
         [NotifyDataErrorInfo]
@@ -80,6 +84,7 @@ namespace PCVerwaltung.ViewModels
             EinkaufsPreisText = eintrag.EinkaufsPreis.ToString(CultureInfo.CurrentCulture);
             VerkaufsPreisText = eintrag.VerkaufsPreis.ToString(CultureInfo.CurrentCulture);
             RamSteckplaetzeText = eintrag.RamSteckplaetze.ToString();
+            BestandText = eintrag.Bestand.ToString();
             Formfaktor = eintrag.Formfaktor;
             Sockel = eintrag.Sockel;
             RamTyp = eintrag.RamTyp;
@@ -101,7 +106,7 @@ namespace PCVerwaltung.ViewModels
 
             try
             {
-                var mainboard = new Mainboard(Hersteller.Trim(), Modell.Trim(), einkaufsPreis, verkaufsPreis, Formfaktor, Sockel, RamTyp, ramSteckplaetze, bearbeiteterEintrag?.Id);
+                var mainboard = new Mainboard(Hersteller.Trim(), Modell.Trim(), einkaufsPreis, verkaufsPreis, Formfaktor, Sockel, RamTyp, ramSteckplaetze, bearbeiteterEintrag?.Id, Eingabepruefung.GanzzahlParsen(BestandText));
                 await MeldungZeigenAsync("Mainboard", $"Gespeichert:\nHersteller: {mainboard.Hersteller}\nModell: {mainboard.Modell}\nFormfaktor: {mainboard.Formfaktor}\nSockel: {mainboard.Sockel}\nRAM-Typ: {mainboard.RamTyp}\nRAM-Steckplätze: {mainboard.RamSteckplaetze}\nEinkaufspreis: {mainboard.EinkaufsPreis:0.00} €\nVerkaufspreis: {mainboard.VerkaufsPreis:0.00} €");
                 Gespeichert?.Invoke(mainboard);
                 FelderZuruecksetzen();
@@ -125,6 +130,7 @@ namespace PCVerwaltung.ViewModels
             EinkaufsPreisText = "";
             VerkaufsPreisText = "";
             RamSteckplaetzeText = "";
+            BestandText = "0";
             Formfaktor = Formfaktorliste[0];
             Sockel = Sockelliste[0];
             RamTyp = RamTypliste[0];

@@ -33,6 +33,11 @@ namespace PCVerwaltung.ViewModels
         private string verkaufsPreisText = "";
 
         [ObservableProperty]
+        [NotifyDataErrorInfo]
+        [CustomValidation(typeof(Eingabepruefung), nameof(Eingabepruefung.BestandPruefen))]
+        private string bestandText = "0";
+
+        [ObservableProperty]
         private Formfaktor formfaktor;
 
         public Formfaktor[] Formfaktorliste { get; } = Enum.GetValues<Formfaktor>();
@@ -64,6 +69,7 @@ namespace PCVerwaltung.ViewModels
             EinkaufsPreisText = eintrag.EinkaufsPreis.ToString(CultureInfo.CurrentCulture);
             VerkaufsPreisText = eintrag.VerkaufsPreis.ToString(CultureInfo.CurrentCulture);
             Formfaktor = eintrag.Formfaktor;
+            BestandText = eintrag.Bestand.ToString();
             OnPropertyChanged(nameof(SpeichernText));
         }
 
@@ -81,7 +87,7 @@ namespace PCVerwaltung.ViewModels
 
             try
             {
-                var gehaeuse = new Case(Hersteller.Trim(), Modell.Trim(), einkaufsPreis, verkaufsPreis, Formfaktor, bearbeiteterEintrag?.Id);
+                var gehaeuse = new Case(Hersteller.Trim(), Modell.Trim(), einkaufsPreis, verkaufsPreis, Formfaktor, bearbeiteterEintrag?.Id, Eingabepruefung.GanzzahlParsen(BestandText));
                 await MeldungZeigenAsync("Gehäuse", $"Gespeichert:\nHersteller: {gehaeuse.Hersteller}\nModell: {gehaeuse.Modell}\nFormfaktor: {gehaeuse.Formfaktor}\nEinkaufspreis: {gehaeuse.EinkaufsPreis:0.00} €\nVerkaufspreis: {gehaeuse.VerkaufsPreis:0.00} €");
                 Gespeichert?.Invoke(gehaeuse);
                 FelderZuruecksetzen();
@@ -105,6 +111,7 @@ namespace PCVerwaltung.ViewModels
             EinkaufsPreisText = "";
             VerkaufsPreisText = "";
             Formfaktor = Formfaktorliste[0];
+            BestandText = "0";
             bearbeiteterEintrag = null;
             ClearErrors();
             OnPropertyChanged(nameof(SpeichernText));

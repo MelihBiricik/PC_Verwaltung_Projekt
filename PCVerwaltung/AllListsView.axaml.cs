@@ -19,6 +19,7 @@ namespace PCVerwaltung
             DataContext = _viewModel;
 
             // Events abonnieren
+            _viewModel.ZahlAbfragen += async (titel, text) => await Dialogs.ZahlAbfragen(this, titel, text);
             _viewModel.MeldungAnzeigen += async (titel, text) => await Dialogs.ShowMessage(this, titel, text);
             _viewModel.BestaetigungAnfordern += async (titel, text) => await Dialogs.Bestaetigen(this, titel, text);
             _viewModel.BearbeitenAngefordert += BeiBearbeitenAngefordert;

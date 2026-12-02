@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using PCVerwaltung.Classes;
+using PCVerwaltung.Persistenz;
 
 namespace PCVerwaltung.ViewModels
 {
@@ -103,6 +104,7 @@ namespace PCVerwaltung.ViewModels
         public event Func<string, string, Task>? MeldungAnzeigen;
         public event Func<string, string, Task<bool>>? BestaetigungAnfordern;
         public event Action<object, Action<object>>? BearbeitenAngefordert;
+        public event Func<string, string, Task<int?>>? ZahlAbfragen;
 
         #endregion
 
@@ -241,6 +243,59 @@ namespace PCVerwaltung.ViewModels
 
         [RelayCommand]
         private async Task BearbeitenNetzteil() => await EintragBearbeitenAsync(App.Netzteile, AusgewaehltesNetzteil);
+
+        [RelayCommand]
+        private async Task BestandBuchenGehaeuse() => await BestandBuchenAsync(AusgewaehltesGehaeuse);
+
+        [RelayCommand]
+        private async Task BestandBuchenCpu() => await BestandBuchenAsync(AusgewaehlteCpu);
+
+        [RelayCommand]
+        private async Task BestandBuchenMainboard() => await BestandBuchenAsync(AusgewaehltesMainboard);
+
+        [RelayCommand]
+        private async Task BestandBuchenRam() => await BestandBuchenAsync(AusgewaehlterRam);
+
+        [RelayCommand]
+        private async Task BestandBuchenSsd() => await BestandBuchenAsync(AusgewaehlteSsd);
+
+        [RelayCommand]
+        private async Task BestandBuchenNetzteil() => await BestandBuchenAsync(AusgewaehltesNetzteil);
+
+        /// <summary>Bucht Bestand: positive Zahl = zubuchen, negative = entnehmen.</summary>
+        private async Task BestandBuchenAsync(Komponente? teil)
+        {
+            if (teil is null)
+            {
+                await MeldungZeigenAsync("Bestand buchen", "Bitte zuerst einen Eintrag auswählen.");
+                return;
+            }
+
+            var menge = ZahlAbfragen == null ? null : await ZahlAbfragen("Bestand buchen", $"{teil}\nAktueller Bestand: {teil.Bestand}\nPositive Zahl = zubuchen, negative Zahl = entnehmen.");
+
+            if (menge is null) return;
+
+            try
+            {
+                if (menge > 0)
+                    teil.Zubuchen(menge.Value);
+                else
+                    teil.Entnehmen(-menge.Value);
+            }
+            catch (ArgumentException ex)
+            {
+                await MeldungZeigenAsync("Bestand buchen", ex.Message);
+                return;
+            }
+
+            Datenspeicher.KomponentenSpeichern();
+            _caseListe.Aktualisieren();
+            _cpuListe.Aktualisieren();
+            _mainboardListe.Aktualisieren();
+            _ramListe.Aktualisieren();
+            _ssdListe.Aktualisieren();
+            _netzteilListe.Aktualisieren();
+        }
 
         #endregion
 

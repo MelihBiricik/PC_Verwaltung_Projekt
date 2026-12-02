@@ -31,6 +31,10 @@ namespace PCVerwaltung.ViewModels
         [NotifyDataErrorInfo]
         [CustomValidation(typeof(Eingabepruefung), nameof(Eingabepruefung.PreisPruefen))]
         private string verkaufsPreisText = "";
+        [ObservableProperty]
+        [NotifyDataErrorInfo]
+        [CustomValidation(typeof(Eingabepruefung), nameof(Eingabepruefung.BestandPruefen))]
+        private string bestandText = "0";
 
         [ObservableProperty]
         [NotifyDataErrorInfo]
@@ -71,6 +75,7 @@ namespace PCVerwaltung.ViewModels
             VerkaufsPreisText = eintrag.VerkaufsPreis.ToString(CultureInfo.CurrentCulture);
             KapazitaetGbText = eintrag.KapazitaetGb.ToString();
             Schnittstelle = eintrag.Schnittstelle;
+            BestandText = eintrag.Bestand.ToString();
             OnPropertyChanged(nameof(SpeichernText));
         }
 
@@ -89,7 +94,7 @@ namespace PCVerwaltung.ViewModels
 
             try
             {
-                var ssd = new SSD(Hersteller.Trim(), Modell.Trim(), einkaufsPreis, verkaufsPreis, kapazitaet, Schnittstelle, bearbeiteterEintrag?.Id);
+                var ssd = new SSD(Hersteller.Trim(), Modell.Trim(), einkaufsPreis, verkaufsPreis, kapazitaet, Schnittstelle, bearbeiteterEintrag?.Id, Eingabepruefung.GanzzahlParsen(BestandText));
                 await MeldungZeigenAsync("SSD", $"Gespeichert:\nHersteller: {ssd.Hersteller}\nModell: {ssd.Modell}\nEinkaufspreis: {ssd.EinkaufsPreis:0.00} €\nVerkaufspreis: {ssd.VerkaufsPreis:0.00} €\nKapazität: {ssd.KapazitaetGb} GB\nSchnittstelle: {ssd.Schnittstelle}");
                 Gespeichert?.Invoke(ssd);
                 FelderZuruecksetzen();
@@ -115,6 +120,7 @@ namespace PCVerwaltung.ViewModels
             KapazitaetGbText = "";
             Schnittstelle = Schnittstellenliste[0];
             ClearErrors();
+            BestandText = "0";
             bearbeiteterEintrag = null;
             OnPropertyChanged(nameof(SpeichernText));
         }

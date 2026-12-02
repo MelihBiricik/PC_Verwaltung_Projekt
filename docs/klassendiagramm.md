@@ -57,6 +57,9 @@ classDiagram
         +string Modell
         +decimal EinkaufsPreis
         +decimal VerkaufsPreis
+        +int Bestand
+        +Entnehmen(int menge) void
+        +Zubuchen(int menge) void
     }
     class CPU {
         +double Taktfrequenz

@@ -50,6 +50,19 @@ namespace PCVerwaltung.Persistenz
             VerbindeSpeichern(App.Rechnungen, "rechnungen.json", RechnungDatensatz.AusModell);
         }
 
+        /// <summary>
+        /// speichert alle Hardware-Dateien, nötig wenn Lagerbestand ohne Änderung der Sammlung geändert wird.
+        /// </summary>
+        public static void KomponentenSpeichern()
+        {
+            DateiSpeichern(App.Cases, "gehaeuse.json", GehaeuseDatensatz.AusModell);
+            DateiSpeichern(App.CPUs, "cpus.json", CpuDatensatz.AusModell);
+            DateiSpeichern(App.Mainboards, "mainboards.json", MainboardDatensatz.AusModell);
+            DateiSpeichern(App.Rams, "rams.json", RamDatensatz.AusModell);
+            DateiSpeichern(App.SSDs, "ssds.json", SsdDatensatz.AusModell);
+            DateiSpeichern(App.Netzteile, "netzteile.json", NetzteilDatensatz.AusModell);
+        }
+
         private static void LadenOderSpeichern<TModell, TDatensatz>(
             ObservableCollection<TModell> sammlung, string dateiname,
             Func<TDatensatz, TModell> zuModell, Func<TModell, TDatensatz> ausModell)
@@ -127,22 +140,25 @@ namespace PCVerwaltung.Persistenz
             }
         }
 
+        private static void DateiSpeichern<TModell, TDatensatz>(
+            ObservableCollection<TModell> sammlung, string dateiname, Func<TModell, TDatensatz> ausModell)
+        {
+            try
+            {
+                JsonSpeicher.Speichern(dateiname, sammlung.Select(ausModell));
+            }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+            {
+                var meldung = $"{dateiname} konnte nicht gespeichert werden: {ex.Message}";
+                Meldungen.Add(meldung);
+                FehlerAufgetreten?.Invoke(meldung);
+            }
+        }
+
         private static void VerbindeSpeichern<TModell, TDatensatz>(
             ObservableCollection<TModell> sammlung, string dateiname, Func<TModell, TDatensatz> ausModell)
         {
-            sammlung.CollectionChanged += (_, _) =>
-            {
-                try
-                {
-                    JsonSpeicher.Speichern(dateiname, sammlung.Select(ausModell));
-                }
-                catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
-                {
-                    var meldung = $"{dateiname} konnte nicht gespeichert werden: {ex.Message}";
-                    Meldungen.Add(meldung);
-                    FehlerAufgetreten?.Invoke(meldung);
-                }
-            };
+            sammlung.CollectionChanged += (_, _) => DateiSpeichern(sammlung, dateiname, ausModell);
         }
     }
 }
