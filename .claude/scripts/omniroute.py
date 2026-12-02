@@ -203,6 +203,8 @@ def read_spec(spec: str) -> tuple[str, tuple[int, int] | None, str]:
     """'path' -> whole file; 'path:start-end' -> those lines (1-based, inclusive)."""
     m = SPEC_RE.match(spec)
     path, rng = (m.group(1), (int(m.group(2)), int(m.group(3)))) if m and not os.path.exists(spec) else (spec, None)
+    if not sendable(path):
+        die(f"refusing to send {path} to the free models: only source files inside the repo, never secrets")
     try:
         with open(path, encoding="utf-8-sig") as fh:
             lines = fh.read().split("\n")
@@ -213,6 +215,20 @@ def read_spec(spec: str) -> tuple[str, tuple[int, int] | None, str]:
             die(f"{spec}: range outside 1-{len(lines)}")
         return path, rng, "\n".join(lines[rng[0] - 1:rng[1]])
     return path, None, "\n".join(lines)
+
+
+REPO_ROOT = os.path.realpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+SECRET_RE = re.compile(r"(^|/)(\.env[^/]*|.*\.local\.json|.*\.(pem|key|pfx|p12)|id_[a-z0-9]+|\.git|secrets?[^/]*)(/|$)", re.I)
+SENDABLE_EXT = (".cs", ".axaml", ".xaml", ".csproj", ".sln", ".md", ".json", ".txt", ".xml")
+
+
+def sendable(path: str) -> bool:
+    """Context for the free models (third-party service): only source files inside the repo, no secrets."""
+    real = os.path.realpath(path)
+    if not real.startswith(REPO_ROOT + os.sep):
+        return False
+    rel = os.path.relpath(real, REPO_ROOT).replace(os.sep, "/")
+    return not SECRET_RE.search(rel) and rel.lower().endswith(SENDABLE_EXT)
 
 
 def writable(path: str) -> str | None:
