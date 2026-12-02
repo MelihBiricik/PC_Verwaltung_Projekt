@@ -4,6 +4,10 @@
              xmlns:themes="clr-namespace:Material.Styles.Themes;assembly=Material.Styles"
              xmlns:icons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
              RequestedThemeVariant="Light">
+    <Application.Resources>
+        <SolidColorBrush x:Key="ZugangBrush" Color="#2E7D32"/>
+        <SolidColorBrush x:Key="AbgangBrush" Color="#C62828"/>
+    </Application.Resources>
     <Application.Styles>
         <themes:MaterialTheme BaseTheme="Light" PrimaryColor="DeepPurple" SecondaryColor="Lime" />
         <icons:MaterialIconStyles />

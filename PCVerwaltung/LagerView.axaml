@@ -88,10 +88,10 @@
                     </DataGrid.Columns>
                     <DataGrid.Styles>
                         <Style Selector="DataGridRow.zugang">
-                            <Setter Property="Foreground" Value="{DynamicResource SystemFillColorSuccessBrush}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource ZugangBrush}"/>
                         </Style>
                         <Style Selector="DataGridRow.abgang">
-                            <Setter Property="Foreground" Value="{DynamicResource SystemFillColorCriticalBrush}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource AbgangBrush}"/>
                         </Style>
                     </DataGrid.Styles>
                 </DataGrid>

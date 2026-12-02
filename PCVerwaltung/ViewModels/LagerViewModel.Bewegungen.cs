@@ -61,15 +61,15 @@ namespace PCVerwaltung.ViewModels
         {
             if (_bewegungsQuelle != null)
             {
-                _bewegungsQuelle.CollectionChanged -= _bewegungsQuelle_CollectionChanged;
+                _bewegungsQuelle.CollectionChanged -= BeiBewegungenGeaendert;
             }
 
             _bewegungsQuelle = quelle;
-            _bewegungsQuelle.CollectionChanged += _bewegungsQuelle_CollectionChanged;
+            _bewegungsQuelle.CollectionChanged += BeiBewegungenGeaendert;
             BewegungenAktualisieren();
         }
 
-        private void _bewegungsQuelle_CollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
+        private void BeiBewegungenGeaendert(object? sender, NotifyCollectionChangedEventArgs e)
         {
             BewegungenAktualisieren();
         }
@@ -78,7 +78,7 @@ namespace PCVerwaltung.ViewModels
         {
             if (_bewegungsQuelle != null)
             {
-                _bewegungsQuelle.CollectionChanged -= _bewegungsQuelle_CollectionChanged;
+                _bewegungsQuelle.CollectionChanged -= BeiBewegungenGeaendert;
                 _bewegungsQuelle = null;
             }
         }
