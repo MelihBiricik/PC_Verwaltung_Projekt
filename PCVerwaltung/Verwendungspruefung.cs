@@ -28,6 +28,10 @@ namespace PCVerwaltung
             {
                 return RechnungenZuKunde(kunde);
             }
+            else if (eintrag is Lieferant lieferant)
+            {
+                return BestellungenZuLieferant(lieferant);
+            }
 
             return new List<string>();
         }
@@ -68,6 +72,14 @@ namespace PCVerwaltung
                 .Where(r => r.Kunde.Id == kunde.Id)
                 .Select(r => "Rechnung " + r.Rechnungsnummer)
                 .ToList();
+        }
+
+        /// <summary>
+        /// Ermittelt alle Bestellungen eines Lieferanten. Bestellungen gibt es noch nicht, daher ist ein Lieferant bisher immer frei.
+        /// </summary>
+        private static List<string> BestellungenZuLieferant(Lieferant lieferant)
+        {
+            return new List<string>();
         }
 
         /// <summary>

@@ -71,6 +71,21 @@ namespace PCVerwaltung.ViewModels
         }
 
         /// <summary>
+        /// Überprüft, ob die E-Mail-Adresse leer oder gültig ist.
+        /// </summary>
+        /// <param name="wert">Die zu prüfende E-Mail-Adresse.</param>
+        /// <param name="kontext">Der Validierungskontext.</param>
+        /// <returns>Ein ValidationResult, das angibt, ob die Prüfung erfolgreich war.</returns>
+        public static ValidationResult? EmailPruefen(string? wert, ValidationContext kontext)
+        {
+            if (!PCVerwaltung.Classes.Lieferant.IstGueltigeEmail(wert?.Trim()))
+            {
+                return new ValidationResult("E-Mail-Adresse ist ungültig.");
+            }
+            return ValidationResult.Success;
+        }
+
+        /// <summary>
         /// Wandelt eine Zeichenfolge in einen Preis um.
         /// </summary>
         /// <param name="text">Der Preis als Zeichenfolge.</param>

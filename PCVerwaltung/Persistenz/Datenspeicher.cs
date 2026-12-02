@@ -35,6 +35,7 @@ namespace PCVerwaltung.Persistenz
             FirmaLaden();
             RechnungenLaden();
             LagerbewegungenLaden();
+            LieferantenLaden();
         }
 
         /// <summary>Speichert jede Collection bei jeder Änderung sofort in ihre Datei.</summary>
@@ -50,6 +51,7 @@ namespace PCVerwaltung.Persistenz
             VerbindeSpeichern(App.PCs, "pcs.json", PcDatensatz.AusModell);
             VerbindeSpeichern(App.Rechnungen, "rechnungen.json", RechnungDatensatz.AusModell);
             VerbindeSpeichern(App.Lagerbewegungen, "lagerbewegungen.json", LagerbewegungDatensatz.AusModell);
+            VerbindeSpeichern(App.Lieferanten, "lieferanten.json", LieferantDatensatz.AusModell);
         }
 
         /// <summary>

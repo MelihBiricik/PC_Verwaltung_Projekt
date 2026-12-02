@@ -1,0 +1,38 @@
+<UserControl x:Class="PCVerwaltung.LieferantenListeView"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:PCVerwaltung.ViewModels"
+             xmlns:klassen="using:PCVerwaltung.Classes"
+             x:DataType="vm:LieferantenListeViewModel">
+
+    <Grid Margin="16" RowDefinitions="Auto,*">
+        <TextBlock Text="Lieferanten" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,8"/>
+
+        <DockPanel Grid.Row="1">
+            <TextBox Text="{Binding Suchtext}" Watermark="Suchen..." Margin="4" DockPanel.Dock="Top"/>
+
+            <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="8" Margin="4">
+                <Button Content="Neuer Lieferant" Command="{Binding NeuerLieferantCommand}"/>
+                <Button Content="Bearbeiten" 
+                        IsEnabled="{Binding SelectedItem, ElementName=LieferantenTabelle, Converter={x:Static ObjectConverters.IsNotNull}}"
+                        Command="{Binding BearbeitenCommand}"/>
+                <Button Content="Löschen" 
+                        IsEnabled="{Binding SelectedItem, ElementName=LieferantenTabelle, Converter={x:Static ObjectConverters.IsNotNull}}"
+                        Command="{Binding LoeschenCommand}"/>
+            </StackPanel>
+
+            <DataGrid x:Name="LieferantenTabelle" ItemsSource="{Binding Lieferanten}" SelectedItem="{Binding AusgewaehlterLieferant, Mode=TwoWay}" CanUserSortColumns="True"
+                      AutoGenerateColumns="False" IsReadOnly="True"
+                      HeadersVisibility="Column" Margin="4">
+                <DataGrid.Columns>
+                    <DataGridTextColumn x:DataType="klassen:Lieferant" Header="Name" Binding="{Binding Name}" Width="2*" />
+                    <DataGridTextColumn x:DataType="klassen:Lieferant" Header="Straße" Binding="{Binding Strasse}" Width="2*" />
+                    <DataGridTextColumn x:DataType="klassen:Lieferant" Header="PLZ" Binding="{Binding Plz}" Width="*" />
+                    <DataGridTextColumn x:DataType="klassen:Lieferant" Header="Ort" Binding="{Binding Ort}" Width="*" />
+                    <DataGridTextColumn x:DataType="klassen:Lieferant" Header="E-Mail" Binding="{Binding Email}" Width="2*" />
+                    <DataGridTextColumn x:DataType="klassen:Lieferant" Header="Telefon" Binding="{Binding Telefon}" Width="*" />
+                </DataGrid.Columns>
+            </DataGrid>
+        </DockPanel>
+    </Grid>
+</UserControl>

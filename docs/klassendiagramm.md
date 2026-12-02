@@ -133,6 +133,16 @@ classDiagram
         +string Telefon
         +Ranking Ranking
     }
+    class Lieferant {
+        +Guid Id
+        +string Name
+        +string Strasse
+        +string Plz
+        +string Ort
+        +string Email
+        +string Telefon
+        +IstGueltigeEmail(email) bool$
+    }
     class Rechnungsposition {
         +string Bezeichnung
         +decimal Preis
@@ -240,7 +250,7 @@ Gespeichert wird als JSON (`PCVerwaltung/Persistenz/`). Die Modellklassen werden
 - `JsonSpeicher` (static): liest und schreibt die JSON-Dateien.
 - `Datenspeicher` (static partial, `Datenspeicher*.cs`): lädt und speichert die Daten der statischen Listen in `App`.
 - Bauteile: `GehaeuseDatensatz`, `CpuDatensatz`, `MainboardDatensatz`, `RamDatensatz`, `SsdDatensatz`, `NetzteilDatensatz`.
-- `KundeDatensatz`, `FirmaDatensatz`.
+- `KundeDatensatz`, `LieferantDatensatz` (`lieferanten.json`), `FirmaDatensatz`.
 - `PcDatensatz` verweist per `Guid` auf die sechs Bauteile.
 - `RechnungDatensatz` verweist per `Guid` auf Kunde und PC.
 - Hilfsklassen: `FinanzierungJsonConverter`, `PreisHilfe`.
@@ -251,7 +261,7 @@ Gespeichert wird als JSON (`PCVerwaltung/Persistenz/`). Die Modellklassen werden
 
 - `MainViewModel` (Navigation)
 - Hardware: `CpuViewModel`, `GehaeuseViewModel`, `MainboardViewModel`, `RamViewModel`, `SsdViewModel`, `NetzteilViewModel`
-- `KundeViewModel`, `PcBuilderViewModel`, `RechnungViewModel`, `FirmendatenViewModel`
-- Listen und Auswertungen: `AlleListenViewModel`, `OffeneRechnungenViewModel` (mit `OffeneRechnungZeile`), `UmsatzViewModel`
+- `KundeViewModel`, `LieferantViewModel`, `PcBuilderViewModel`, `RechnungViewModel`, `FirmendatenViewModel`
+- Listen und Auswertungen: `AlleListenViewModel`, `KundenListeViewModel`, `LieferantenListeViewModel`, `OffeneRechnungenViewModel` (mit `OffeneRechnungZeile`), `UmsatzViewModel`
 - `IpAdressenViewModel`
 - Hilfsklasse `Eingabepruefung` (static) für gemeinsame Eingabeprüfungen

@@ -27,7 +27,9 @@ namespace PCVerwaltung.ViewModels
         KundenListe,
         IpAdressen,
         OffeneRechnungen,
-        Lager
+        Lager,
+        LieferantenListe,
+        LieferantEinpflegen
     }
 
     /// <summary>
@@ -75,5 +77,10 @@ namespace PCVerwaltung.ViewModels
         /// Öffnet die Kundenliste.
         /// </summary>
         public void KundenListeOeffnen() => Oeffnen(Ansicht.KundenListe);
+
+        /// <summary>
+        /// Öffnet die Lieferantenliste.
+        /// </summary>
+        public void LieferantenListeOeffnen() => Oeffnen(Ansicht.LieferantenListe);
     }
 }
