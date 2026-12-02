@@ -74,25 +74,5 @@ namespace PCVerwaltung.Tests.ViewModels
             // Assert
             Assert.Equal(Ansicht.Start, _sut.AktuelleAnsicht);
         }
-
-        [Fact]
-        public async Task KundeBearbeitenCommandLoestMeldungAnzeigenAus()
-        {
-            // Arrange
-            (string? title, string? message) = (null, null);
-            _sut.MeldungAnzeigen += (t, m) =>
-            {
-                title = t;
-                message = m;
-                return Task.CompletedTask;
-            };
-
-            // Act
-            await _sut.KundeBearbeitenCommand.ExecuteAsync(null);
-
-            // Assert
-            Assert.Equal("Kunden", title);
-            Assert.Equal("Noch nicht verfügbar.", message);
-        }
     }
 }

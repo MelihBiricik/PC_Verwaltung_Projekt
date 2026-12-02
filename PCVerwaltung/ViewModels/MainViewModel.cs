@@ -24,6 +24,7 @@ namespace PCVerwaltung.ViewModels
         Firmendaten,
         Umsatz,
         KundeEinpflegen,
+        KundenListe,
         IpAdressen,
         OffeneRechnungen
     }
@@ -52,11 +53,6 @@ namespace PCVerwaltung.ViewModels
         private object? _aktuelleAnsicht;
 
         /// <summary>
-        /// Tritt auf, um eine Meldung anzuzeigen.
-        /// </summary>
-        public event Func<string, string, Task>? MeldungAnzeigen;
-
-        /// <summary>
         /// Öffnet die angegebene Ansicht.
         /// </summary>
         /// <param name="ansicht">Die zu öffnende Ansicht.</param>
@@ -75,14 +71,8 @@ namespace PCVerwaltung.ViewModels
         public void AlleListenOeffnen() => Oeffnen(Ansicht.AlleListen);
 
         /// <summary>
-        /// Bearbeitet einen Kunden.
+        /// Öffnet die Kundenliste.
         /// </summary>
-        /// <returns>Eine Aufgabe, die den asynchronen Vorgang darstellt.</returns>
-        [RelayCommand]
-        private async Task KundeBearbeiten()
-        {
-            if (MeldungAnzeigen != null)
-                await MeldungAnzeigen("Kunden", "Noch nicht verfügbar.");
-        }
+        public void KundenListeOeffnen() => Oeffnen(Ansicht.KundenListe);
     }
 }

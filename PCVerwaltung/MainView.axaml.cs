@@ -11,7 +11,6 @@ namespace PCVerwaltung
         {
             InitializeComponent();
             _vm = new MainViewModel(AnsichtErstellen);
-            _vm.MeldungAnzeigen += (titel, text) => Dialogs.ShowMessage(this, titel, text);
             DataContext = _vm;
         }
 
@@ -25,6 +24,11 @@ namespace PCVerwaltung
         /// Öffnet die Übersicht aller Listen.
         /// </summary>
         public void AlleListenOeffnen() => _vm.AlleListenOeffnen();
+
+        /// <summary>
+        /// Öffnet die Kundenliste.
+        /// </summary>
+        public void KundenListeOeffnen() => _vm.KundenListeOeffnen();
 
         private object AnsichtErstellen(Ansicht ansicht)
         {
@@ -59,6 +63,7 @@ namespace PCVerwaltung
                     var kunde = new KundeView();
                     kunde.Gespeichert += daten => App.Kunden.Add(daten);
                     return kunde;
+                case Ansicht.KundenListe: return new KundenListeView();
                 case Ansicht.PcZusammenstellen: return new PcBuilderView();
                 case Ansicht.Rechnung: return new InvoiceView();
                 case Ansicht.Firmendaten: return new FirmendatenView();

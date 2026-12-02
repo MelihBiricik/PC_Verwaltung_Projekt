@@ -19,7 +19,6 @@ namespace PCVerwaltung.ViewModels
         private readonly GefilterteListe<SSD> _ssdListe = new(App.SSDs, e => $"{e.Hersteller} {e.Modell}");
         private readonly GefilterteListe<Netzteil> _netzteilListe = new(App.Netzteile, e => $"{e.Hersteller} {e.Modell}");
         private readonly GefilterteListe<PC> _pcListe = new(App.PCs, e => e.ToString());
-        private readonly GefilterteListe<Kunde> _kundenListe = new(App.Kunden, e => $"{e.Vorname} {e.Nachname} {e.Ort}");
 
         #endregion
 
@@ -32,7 +31,6 @@ namespace PCVerwaltung.ViewModels
         public ObservableCollection<SSD> Ssds => _ssdListe.Anzeige;
         public ObservableCollection<Netzteil> Netzteile => _netzteilListe.Anzeige;
         public ObservableCollection<PC> Pcs => _pcListe.Anzeige;
-        public ObservableCollection<Kunde> Kunden => _kundenListe.Anzeige;
 
         #endregion
 
@@ -73,11 +71,6 @@ namespace PCVerwaltung.ViewModels
 
         partial void OnPcSuchtextChanged(string value) => _pcListe.Suchtext = value;
 
-        [ObservableProperty]
-        private string kundenSuchtext = "";
-
-        partial void OnKundenSuchtextChanged(string value) => _kundenListe.Suchtext = value;
-
         #endregion
 
         #region Ausgewählte Einträge ObservableProperties
@@ -102,9 +95,6 @@ namespace PCVerwaltung.ViewModels
 
         [ObservableProperty]
         private PC? ausgewaehlterPc;
-
-        [ObservableProperty]
-        private Kunde? ausgewaehlterKunde;
 
         #endregion
 
@@ -199,9 +189,6 @@ namespace PCVerwaltung.ViewModels
         [RelayCommand]
         private async Task LoeschenPc() => await EintragLoeschenAsync(App.PCs, AusgewaehlterPc);
 
-        [RelayCommand]
-        private async Task LoeschenKunde() => await EintragLoeschenAsync(App.Kunden, AusgewaehlterKunde);
-
         #endregion
 
         #region Bearbeiten-Befehle
@@ -224,9 +211,6 @@ namespace PCVerwaltung.ViewModels
         [RelayCommand]
         private async Task BearbeitenNetzteil() => await EintragBearbeitenAsync(App.Netzteile, AusgewaehltesNetzteil);
 
-        [RelayCommand]
-        private async Task BearbeitenKunde() => await EintragBearbeitenAsync(App.Kunden, AusgewaehlterKunde);
-
         #endregion
 
         #region Aufraeumen
@@ -241,7 +225,6 @@ namespace PCVerwaltung.ViewModels
             _ssdListe.Trennen();
             _netzteilListe.Trennen();
             _pcListe.Trennen();
-            _kundenListe.Trennen();
         }
 
         #endregion

@@ -14,7 +14,7 @@
         
         <!-- Buttons -->
         <Button Height="44" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" FontSize="18"
-                Command="{Binding OeffnenCommand}" CommandParameter="{x:Static vm:Ansicht.KundeEinpflegen}">
+                Command="{Binding OeffnenCommand}" CommandParameter="{x:Static vm:Ansicht.KundenListe}">
             Kunden pflegen
         </Button>
         
