@@ -40,8 +40,8 @@ namespace PCVerwaltung.Classes
         /// <param name="ramSteckplaetze">Anzahl der RAM-Steckplätze.</param>
         /// <param name="id">Optionale Kennung (beim Laden aus einer Datei), sonst wird eine neue erzeugt.</param>
         /// <param name="bestand">Anzahl der vorhandenen Einheiten.</param>
-        public Mainboard(string hersteller, string modell, decimal einkaufsPreis, decimal verkaufsPreis, Formfaktor formfaktor, SockelTyp sockel, RamTyp ramTyp, int ramSteckplaetze, Guid? id = null, int bestand = 0) 
-            : base(hersteller, modell, einkaufsPreis, verkaufsPreis, id, bestand)
+        public Mainboard(string hersteller, string modell, decimal einkaufsPreis, decimal verkaufsPreis, Formfaktor formfaktor, SockelTyp sockel, RamTyp ramTyp, int ramSteckplaetze, Guid? id = null, int bestand = 0, int mindestbestand = 0) 
+            : base(hersteller, modell, einkaufsPreis, verkaufsPreis, id, bestand, mindestbestand)
         {
             if (ramSteckplaetze <= 0)
             {

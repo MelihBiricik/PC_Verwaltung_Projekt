@@ -76,6 +76,8 @@ classDiagram
         +decimal EinkaufsPreis
         +decimal VerkaufsPreis
         +int Bestand
+        +int Mindestbestand
+        +bool UnterMindestbestand
         +Entnehmen(int menge) void
         +Zubuchen(int menge) void
     }

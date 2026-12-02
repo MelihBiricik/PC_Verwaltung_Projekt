@@ -39,6 +39,11 @@ namespace PCVerwaltung.ViewModels
 
         [ObservableProperty]
         [NotifyDataErrorInfo]
+        [CustomValidation(typeof(Eingabepruefung), nameof(Eingabepruefung.BestandPruefen))]
+        private string mindestbestandText = "0";
+
+        [ObservableProperty]
+        [NotifyDataErrorInfo]
         [Display(Name = "Kapazität (GB)")]
         [CustomValidation(typeof(Eingabepruefung), nameof(Eingabepruefung.GanzzahlGroesserNullPruefen))]
         private string kapazitaetGbText = "";
@@ -91,6 +96,7 @@ namespace PCVerwaltung.ViewModels
             AnzahlModuleText = eintrag.AnzahlModule.ToString();
             Typ = eintrag.Typ;
             BestandText = eintrag.Bestand.ToString();
+            MindestbestandText = eintrag.Mindestbestand.ToString();
             OnPropertyChanged(nameof(SpeichernText));
         }
 
@@ -111,7 +117,7 @@ namespace PCVerwaltung.ViewModels
 
             try
             {
-                var ram = new Ram(Hersteller.Trim(), Modell.Trim(), einkaufsPreis, verkaufsPreis, kapazitaetGb, Typ, taktMhz, anzahlModule, bearbeiteterEintrag?.Id, Eingabepruefung.GanzzahlParsen(BestandText));
+                var ram = new Ram(Hersteller.Trim(), Modell.Trim(), einkaufsPreis, verkaufsPreis, kapazitaetGb, Typ, taktMhz, anzahlModule, bearbeiteterEintrag?.Id, Eingabepruefung.GanzzahlParsen(BestandText), Eingabepruefung.GanzzahlParsen(MindestbestandText));
                 await MeldungZeigenAsync("RAM", $"Gespeichert:\nHersteller: {ram.Hersteller}\nModell: {ram.Modell}\nEinkaufspreis: {ram.EinkaufsPreis:0.00} €\nVerkaufspreis: {ram.VerkaufsPreis:0.00} €\nKapazität: {ram.KapazitaetGb} GB\nTyp: {ram.Typ}\nTakt: {ram.TaktMhz} MHz\nModule: {ram.AnzahlModule}");
                 Lagerbuchung.BestandImFormularProtokollieren(ram, bearbeiteterEintrag?.Bestand);
                 Gespeichert?.Invoke(ram);
@@ -141,6 +147,7 @@ namespace PCVerwaltung.ViewModels
             Typ = Typliste[0];
             ClearErrors();
             BestandText = "0";
+            MindestbestandText = "0";
             bearbeiteterEintrag = null;
             OnPropertyChanged(nameof(SpeichernText));
         }

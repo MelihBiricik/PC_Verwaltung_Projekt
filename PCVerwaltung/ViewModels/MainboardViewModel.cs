@@ -38,6 +38,11 @@ namespace PCVerwaltung.ViewModels
 
         [ObservableProperty]
         [NotifyDataErrorInfo]
+        [CustomValidation(typeof(Eingabepruefung), nameof(Eingabepruefung.BestandPruefen))]
+        private string mindestbestandText = "0";
+
+        [ObservableProperty]
+        [NotifyDataErrorInfo]
         [Display(Name = "Anzahl RAM-Steckplätze")]
         [CustomValidation(typeof(Eingabepruefung), nameof(Eingabepruefung.GanzzahlGroesserNullPruefen))]
         private string ramSteckplaetzeText = "";
@@ -85,6 +90,7 @@ namespace PCVerwaltung.ViewModels
             VerkaufsPreisText = eintrag.VerkaufsPreis.ToString(CultureInfo.CurrentCulture);
             RamSteckplaetzeText = eintrag.RamSteckplaetze.ToString();
             BestandText = eintrag.Bestand.ToString();
+            MindestbestandText = eintrag.Mindestbestand.ToString();
             Formfaktor = eintrag.Formfaktor;
             Sockel = eintrag.Sockel;
             RamTyp = eintrag.RamTyp;
@@ -106,7 +112,7 @@ namespace PCVerwaltung.ViewModels
 
             try
             {
-                var mainboard = new Mainboard(Hersteller.Trim(), Modell.Trim(), einkaufsPreis, verkaufsPreis, Formfaktor, Sockel, RamTyp, ramSteckplaetze, bearbeiteterEintrag?.Id, Eingabepruefung.GanzzahlParsen(BestandText));
+                var mainboard = new Mainboard(Hersteller.Trim(), Modell.Trim(), einkaufsPreis, verkaufsPreis, Formfaktor, Sockel, RamTyp, ramSteckplaetze, bearbeiteterEintrag?.Id, Eingabepruefung.GanzzahlParsen(BestandText), Eingabepruefung.GanzzahlParsen(MindestbestandText));
                 await MeldungZeigenAsync("Mainboard", $"Gespeichert:\nHersteller: {mainboard.Hersteller}\nModell: {mainboard.Modell}\nFormfaktor: {mainboard.Formfaktor}\nSockel: {mainboard.Sockel}\nRAM-Typ: {mainboard.RamTyp}\nRAM-Steckplätze: {mainboard.RamSteckplaetze}\nEinkaufspreis: {mainboard.EinkaufsPreis:0.00} €\nVerkaufspreis: {mainboard.VerkaufsPreis:0.00} €");
                 Lagerbuchung.BestandImFormularProtokollieren(mainboard, bearbeiteterEintrag?.Bestand);
                 Gespeichert?.Invoke(mainboard);
@@ -132,6 +138,7 @@ namespace PCVerwaltung.ViewModels
             VerkaufsPreisText = "";
             RamSteckplaetzeText = "";
             BestandText = "0";
+            MindestbestandText = "0";
             Formfaktor = Formfaktorliste[0];
             Sockel = Sockelliste[0];
             RamTyp = RamTypliste[0];

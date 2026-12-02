@@ -34,6 +34,7 @@
                             <DataGridTextColumn x:DataType="klassen:Case" Header="EK (€)" Binding="{Binding EinkaufsPreis, StringFormat={}{0:0.00}}" Width="*" />
                             <DataGridTextColumn x:DataType="klassen:Case" Header="VK (€)" Binding="{Binding VerkaufsPreis, StringFormat={}{0:0.00}}" Width="*" />
                             <DataGridTextColumn x:DataType="klassen:Case" Header="Bestand" Binding="{Binding Bestand}" Width="*" />
+                            <DataGridTextColumn x:DataType="klassen:Case" Header="Min." Binding="{Binding Mindestbestand}" Width="*" />
                         </DataGrid.Columns>
                     </DataGrid>
                 </DockPanel>
@@ -67,6 +68,7 @@
                             <DataGridTextColumn x:DataType="klassen:Ram" Header="EK (€)" Binding="{Binding EinkaufsPreis, StringFormat={}{0:0.00}}" Width="*" />
                             <DataGridTextColumn x:DataType="klassen:Ram" Header="VK (€)" Binding="{Binding VerkaufsPreis, StringFormat={}{0:0.00}}" Width="*" />
                             <DataGridTextColumn x:DataType="klassen:Ram" Header="Bestand" Binding="{Binding Bestand}" Width="*" />
+                            <DataGridTextColumn x:DataType="klassen:Ram" Header="Min." Binding="{Binding Mindestbestand}" Width="*" />
                         </DataGrid.Columns>
                     </DataGrid>
                 </DockPanel>
@@ -98,6 +100,7 @@
                             <DataGridTextColumn x:DataType="klassen:SSD" Header="EK (€)" Binding="{Binding EinkaufsPreis, StringFormat={}{0:0.00}}" Width="*" />
                             <DataGridTextColumn x:DataType="klassen:SSD" Header="VK (€)" Binding="{Binding VerkaufsPreis, StringFormat={}{0:0.00}}" Width="*" />
                             <DataGridTextColumn x:DataType="klassen:SSD" Header="Bestand" Binding="{Binding Bestand}" Width="*" />
+                            <DataGridTextColumn x:DataType="klassen:SSD" Header="Min." Binding="{Binding Mindestbestand}" Width="*" />
                         </DataGrid.Columns>
                     </DataGrid>
                 </DockPanel>
@@ -129,6 +132,7 @@
                             <DataGridTextColumn x:DataType="klassen:Netzteil" Header="EK (€)" Binding="{Binding EinkaufsPreis, StringFormat={}{0:0.00}}" Width="*" />
                             <DataGridTextColumn x:DataType="klassen:Netzteil" Header="VK (€)" Binding="{Binding VerkaufsPreis, StringFormat={}{0:0.00}}" Width="*" />
                             <DataGridTextColumn x:DataType="klassen:Netzteil" Header="Bestand" Binding="{Binding Bestand}" Width="*" />
+                            <DataGridTextColumn x:DataType="klassen:Netzteil" Header="Min." Binding="{Binding Mindestbestand}" Width="*" />
                         </DataGrid.Columns>
                     </DataGrid>
                 </DockPanel>
@@ -162,6 +166,7 @@
                             <DataGridTextColumn x:DataType="klassen:Mainboard" Header="EK (€)" Binding="{Binding EinkaufsPreis, StringFormat={}{0:0.00}}" Width="*" />
                             <DataGridTextColumn x:DataType="klassen:Mainboard" Header="VK (€)" Binding="{Binding VerkaufsPreis, StringFormat={}{0:0.00}}" Width="*" />
                             <DataGridTextColumn x:DataType="klassen:Mainboard" Header="Bestand" Binding="{Binding Bestand}" Width="*" />
+                            <DataGridTextColumn x:DataType="klassen:Mainboard" Header="Min." Binding="{Binding Mindestbestand}" Width="*" />
                         </DataGrid.Columns>
                     </DataGrid>
                 </DockPanel>
@@ -193,6 +198,7 @@
                             <DataGridTextColumn x:DataType="klassen:CPU" Header="EK (€)" Binding="{Binding EinkaufsPreis, StringFormat={}{0:0.00}}" Width="*" />
                             <DataGridTextColumn x:DataType="klassen:CPU" Header="VK (€)" Binding="{Binding VerkaufsPreis, StringFormat={}{0:0.00}}" Width="*" />
                             <DataGridTextColumn x:DataType="klassen:CPU" Header="Bestand" Binding="{Binding Bestand}" Width="*" />
+                            <DataGridTextColumn x:DataType="klassen:CPU" Header="Min." Binding="{Binding Mindestbestand}" Width="*" />
                         </DataGrid.Columns>
                     </DataGrid>
                 </DockPanel>

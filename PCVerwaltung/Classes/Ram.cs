@@ -9,8 +9,8 @@ namespace PCVerwaltung.Classes
         public int TaktMhz { get; }
         public int AnzahlModule { get; }
 
-        public Ram(string hersteller, string modell, decimal einkaufsPreis, decimal verkaufsPreis, int kapazitaetGb, RamTyp typ, int taktMhz, int anzahlModule, Guid? id = null, int bestand = 0)
-            : base(hersteller, modell, einkaufsPreis, verkaufsPreis, id, bestand)
+        public Ram(string hersteller, string modell, decimal einkaufsPreis, decimal verkaufsPreis, int kapazitaetGb, RamTyp typ, int taktMhz, int anzahlModule, Guid? id = null, int bestand = 0, int mindestbestand = 0)
+            : base(hersteller, modell, einkaufsPreis, verkaufsPreis, id, bestand, mindestbestand)
         {
             if (kapazitaetGb <= 0)
             {
