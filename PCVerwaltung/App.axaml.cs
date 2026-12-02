@@ -76,6 +76,8 @@ namespace PCVerwaltung
 
         public static ObservableCollection<Lieferant> Lieferanten { get; } = new();
 
+        public static ObservableCollection<Bestellung> Bestellungen { get; } = new();
+
         public static ObservableCollection<PC> PCs { get; } = new()
         {
             new PC(Cases[0], CPUs[0], Mainboards[0], Rams[2], SSDs[0], Netzteile[0], 49.90m, name: "Büro-PC"),
