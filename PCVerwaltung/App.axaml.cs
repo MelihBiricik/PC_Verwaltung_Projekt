@@ -78,19 +78,28 @@ namespace PCVerwaltung
 
             if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
             {
-                // Frischer Stand ohne Datendateien: Beispieldaten aus dem Code laden
-                if (Demodaten.IstErsterStart())
-                    Demodaten.Laden();
+                bool erstStart = Demodaten.IstErsterStart();
                 Datenspeicher.AllesLaden();
                 Datenspeicher.AenderungenVerbinden();
                 Datenspeicher.FehlerAufgetreten += FehlerAnzeigen;
 
                 var fenster = new MainView();
-                fenster.Opened += async (_, _) => await MeldungenAnzeigen(fenster);
+                fenster.Opened += async (_, _) => { if (erstStart) await ErstenStartBehandeln(fenster); await MeldungenAnzeigen(fenster); };
                 desktop.MainWindow = fenster;
             }
 
             base.OnFrameworkInitializationCompleted();
+        }
+
+        /// <summary>Behandelt den ersten Start der Anwendung, fragt den Benutzer, ob Demo-Daten geladen werden sollen, und speichert die Firmendaten.</summary>
+        private static async Task ErstenStartBehandeln(MainView fenster)
+        {
+            bool demo = await Dialogs.Bestaetigen(fenster, "Erster Start", "Mit Demo-Daten starten?\nBei Nein startet die App mit leeren Listen.");
+            if (demo)
+            {
+                Demodaten.Laden();
+            }
+            Datenspeicher.FirmaSpeichern(Firma);
         }
     }
 }
