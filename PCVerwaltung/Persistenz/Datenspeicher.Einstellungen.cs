@@ -1,7 +1,5 @@
 using System;
-using System.Collections.Generic;
 using System.IO;
-using System.Linq;
 using System.Text.Json;
 using PCVerwaltung.Classes;
 
@@ -46,13 +44,7 @@ public static partial class Datenspeicher
         {
             JsonSpeicher.Speichern("einstellungen.json", new[] { EinstellungenDatensatz.AusModell(einstellungen) });
         }
-        catch (IOException ex)
-        {
-            var meldung = $"einstellungen.json konnte nicht gespeichert werden: {ex.Message}";
-            Meldungen.Add(meldung);
-            FehlerAufgetreten?.Invoke(meldung);
-        }
-        catch (UnauthorizedAccessException ex)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             var meldung = $"einstellungen.json konnte nicht gespeichert werden: {ex.Message}";
             Meldungen.Add(meldung);

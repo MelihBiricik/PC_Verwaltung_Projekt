@@ -1,3 +1,5 @@
+using Darstellung = PCVerwaltung.Classes.Darstellung;
+using Einstellungen = PCVerwaltung.Classes.Einstellungen;
 using Avalonia.Controls;
 using PCVerwaltung.ViewModels;
 
@@ -38,8 +40,8 @@ namespace PCVerwaltung
         /// <summary>Schaltet zwischen hellem und dunklem Design um und speichert die Wahl.</summary>
         private void BeimThemaUmschaltenKlicken(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
         {
-            var neu = Themenwechsel.IstDunkel() ? PCVerwaltung.Classes.Darstellung.Hell : PCVerwaltung.Classes.Darstellung.Dunkel;
-            App.Einstellungen = new PCVerwaltung.Classes.Einstellungen(neu);
+            var neu = Themenwechsel.IstDunkel() ? Darstellung.Hell : Darstellung.Dunkel;
+            App.Einstellungen = new Einstellungen(neu);
         }
 
         private object AnsichtErstellen(Ansicht ansicht)

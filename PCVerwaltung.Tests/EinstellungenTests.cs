@@ -1,9 +1,10 @@
+using System;
+using System.IO;
+using System.Linq;
 using System.Text.Json;
 using PCVerwaltung.Classes;
 using PCVerwaltung.Persistenz;
 using Xunit;
-using System.IO;
-using System.Linq;
 
 namespace PCVerwaltung.Tests
 {
@@ -18,9 +19,9 @@ namespace PCVerwaltung.Tests
             {
                 var datensatz = EinstellungenDatensatz.AusModell(new Einstellungen(d));
                 var json = JsonSerializer.Serialize(datensatz);
-                var deserialized = JsonSerializer.Deserialize<EinstellungenDatensatz>(json);
-                var model = deserialized.ZuModell();
-                Assert.Equal(d, model.Darstellung);
+                var deserialisiert = JsonSerializer.Deserialize<EinstellungenDatensatz>(json);
+                var modell = deserialisiert.ZuModell();
+                Assert.Equal(d, modell.Darstellung);
             }
         }
 
@@ -33,30 +34,30 @@ namespace PCVerwaltung.Tests
         [Fact]
         public void Fehlende_Datei_ergibt_System()
         {
-            var filePath = Path.Combine(JsonSpeicher.Ordner, "einstellungen.json");
+            var dateiPfad = Path.Combine(JsonSpeicher.Ordner, "einstellungen.json");
 
-            if (File.Exists(filePath))
+            if (File.Exists(dateiPfad))
             {
-                File.Delete(filePath);
+                File.Delete(dateiPfad);
             }
 
-            var loadedSettings = Datenspeicher.EinstellungenLaden();
-            Assert.Equal(Darstellung.System, loadedSettings.Darstellung);
+            var geladen = Datenspeicher.EinstellungenLaden();
+            Assert.Equal(Darstellung.System, geladen.Darstellung);
         }
 
         [Fact]
         public void Speichern_und_Laden()
         {
-            var settingsToSave = new Einstellungen(Darstellung.Dunkel);
-            Datenspeicher.EinstellungenSpeichern(settingsToSave);
+            var zuSpeichern = new Einstellungen(Darstellung.Dunkel);
+            Datenspeicher.EinstellungenSpeichern(zuSpeichern);
 
-            var loadedSettings = Datenspeicher.EinstellungenLaden();
-            Assert.Equal(Darstellung.Dunkel, loadedSettings.Darstellung);
+            var geladen = Datenspeicher.EinstellungenLaden();
+            Assert.Equal(Darstellung.Dunkel, geladen.Darstellung);
 
-            var filePath = Path.Combine(JsonSpeicher.Ordner, "einstellungen.json");
-            if (File.Exists(filePath))
+            var dateiPfad = Path.Combine(JsonSpeicher.Ordner, "einstellungen.json");
+            if (File.Exists(dateiPfad))
             {
-                File.Delete(filePath);
+                File.Delete(dateiPfad);
             }
         }
 
@@ -70,8 +71,8 @@ namespace PCVerwaltung.Tests
         public void DatensatzOhneWert_ergibt_System()
         {
             var datensatz = new EinstellungenDatensatz(null);
-            var model = datensatz.ZuModell();
-            Assert.Equal(Darstellung.System, model.Darstellung);
+            var modell = datensatz.ZuModell();
+            Assert.Equal(Darstellung.System, modell.Darstellung);
         }
     }
 }

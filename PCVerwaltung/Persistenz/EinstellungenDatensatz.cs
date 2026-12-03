@@ -3,6 +3,9 @@ using PCVerwaltung.Classes;
 
 namespace PCVerwaltung.Persistenz;
 
+/// <summary>
+/// Speicherformat (JSON-Datensatz) der Einstellungen; fehlende oder ungültige Werte ergeben die Darstellung System.
+/// </summary>
 public sealed record EinstellungenDatensatz(Darstellung? Darstellung)
 {
     /// <summary>
