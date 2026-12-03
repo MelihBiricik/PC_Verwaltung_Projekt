@@ -20,7 +20,7 @@ namespace PCVerwaltung.Persistenz
         /// <summary>Wird ausgelöst, wenn das automatische Speichern nach dem Start fehlschlägt.</summary>
         public static event Action<string>? FehlerAufgetreten;
 
-        /// <summary>Lädt alle Collections; fehlende Dateien werden mit den Beispieldaten angelegt.</summary>
+        /// <summary>Lädt alle Collections; fehlende Dateien werden mit dem aktuellen (ggf. leeren) Stand angelegt; die Demo-Abfrage macht App.axaml.cs.</summary>
         public static void AllesLaden()
         {
             LadenOderSpeichern<Case, GehaeuseDatensatz>(App.Cases, "gehaeuse.json", d => d.ZuModell(), GehaeuseDatensatz.AusModell);
