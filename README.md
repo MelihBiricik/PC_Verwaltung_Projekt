@@ -1,6 +1,6 @@
 # PC_Verwaltung_Projekt
 
-A cross-platform desktop application for managing PC hardware, assembling complete PC systems from compatible parts and (soon) creating invoices for customers.
+A cross-platform desktop application for managing PC hardware, assembling complete PC systems from compatible parts, handling stock and purchasing, and creating invoices (with PDF export) for customers.
 
 Built with **Avalonia 11** on **.NET 8** and styled with **Material.Avalonia**. The user interface and the domain model are in German.
 
@@ -8,17 +8,33 @@ Built with **Avalonia 11** on **.NET 8** and styled with **Material.Avalonia**. 
 
 ## Features
 
-- **Hardware management:** add cases (Gehäuse), mainboards, CPUs, RAM, SSDs and power supplies (Netzteile) through validated input forms.
-- **Overview lists:** browse all stored components in one place ("Liste anzeigen").
+- **Hardware management:** add cases (Gehäuse), mainboards, CPUs, RAM, SSDs and power supplies (Netzteile) through validated input forms; browse and edit everything in the overview lists.
 - **PC builder:** combine one part of each type into a complete PC. The app checks compatibility automatically:
   - CPU socket must match the mainboard socket (AM4, AM5, LGA1700, …)
   - RAM type must match the mainboard (DDR4 / DDR5)
   - The mainboard form factor must fit into the case (ATX ⊃ Micro-ATX ⊃ Mini-ITX)
 - **Price calculation:** parts price plus an optional assembly fee (Montagepauschale) gives the total price.
 - **Customers (Kunden):** create and edit customers with validated address and e-mail data.
-- **Invoices (Rechnungen):** planned, the invoice screen is still a placeholder.
+- **Invoices (Rechnungen):** invoice a built PC or single parts, with discount, financing and cancellation (Storno); PDF export (QuestPDF), list of open invoices and a revenue report (Umsatz).
+- **Stock (Lager):** stock levels per part, minimum stock warnings, stock movements and a reorder button.
+- **Purchasing (Einkauf):** manage suppliers (Lieferanten) and purchase orders (Bestellungen).
+- **Dashboard:** start screen with key figures and shortcuts.
+- **Side navigation** and a **light / dark / system theme** switch (persisted).
+- **IP address tool:** small helper for IP address calculations.
+- **Company data (Firmendaten)** used on invoices, and a **Settings** view (data folder, demo data, reset).
 
-> Data is currently kept in memory only (sample data is loaded on startup). There is no database yet, so changes are lost when the app is closed.
+## Data
+
+All data is stored as JSON files in the user profile and is saved automatically. It is never stored in the repository.
+
+| OS | Location |
+| --- | --- |
+| Windows | `%APPDATA%\PCVerwaltung` |
+| macOS / Linux | `~/.config/PCVerwaltung` |
+
+The folder can be overridden with the environment variable `PCVERWALTUNG_DATENORDNER`.
+
+On the first start the app asks whether demo data should be loaded. The Settings view shows the data folder, can load the demo data later and can reset all data.
 
 ## Requirements
 
@@ -54,25 +70,31 @@ Alternatively use the helper script, which also finds a .NET SDK installed in `~
 ```
 PCVerwaltung.sln
 PCVerwaltung/
-├── Classes/            Domain model
-│   ├── Komponente.cs   Abstract base class (manufacturer, model, price)
-│   ├── Case.cs, CPU.cs, Mainboard.cs, Ram.cs, SSD.cs, Netzteil.cs
-│   ├── PC.cs           Assembled system with compatibility checks and pricing
-│   ├── Kunde.cs        Customer
-│   ├── Rechnung.cs     Invoice (stub)
-│   └── Enums.cs        Form factor, socket, RAM type, SSD interface, efficiency, payment
-├── App.axaml(.cs)      App setup and in-memory sample data
-├── MainView.axaml      Main window with menu; swaps screens into the content area
-├── *View.axaml(.cs)    One screen per task (GehaeuseView, CpuView, PcBuilderView, KundeView, …)
-├── Dialogs.cs          Simple message dialogs
+├── Classes/            Domain model: Komponente, Case, CPU, Mainboard, Ram, SSD, Netzteil,
+│                       PC, Kunde, Rechnung, Rechnungsposition, Firma, Lieferant, Bestellung, Enums
+├── Persistenz/         JSON storage: JsonSpeicher, Datenspeicher*, *Datensatz DTOs, Demodaten
+├── ViewModels/         One ViewModel per screen (CommunityToolkit.Mvvm)
+├── *View.axaml(.cs)    One screen each (CpuView, PcBuilderView, InvoiceView, LagerView, …)
+├── MainView.axaml      Main window with side navigation; swaps screens into the content area
+├── Helpers             Dialogs, GefilterteListe, RechnungsPdf, Umsatzauswertung,
+│                       Verwendungspruefung, Themenwechsel
 └── Images/             Logo and other assets
+PCVerwaltung.Tests/     xUnit tests
+docs/                   Class diagram
+```
+
+## Tests
+
+```bash
+.claude/scripts/build.sh        # builds the solution and runs the xUnit tests in PCVerwaltung.Tests
+dotnet test PCVerwaltung.sln    # tests only
 ```
 
 ## Design principles
 
 - **Always-valid objects:** every model class receives its required values in the constructor and throws an `ArgumentException` (with a German message) for invalid input, e.g. empty manufacturer, price ≤ 0 or an invalid postal code.
 - **Encapsulation:** properties instead of public fields; setters only where really needed.
-- **Separation of concerns:** model classes contain data and validation only; the views handle user input and messages.
+- **Separation of concerns:** model classes contain data and validation only; ViewModels (MVVM) hold the screen logic; the views only wire events such as dialogs.
 - **German code:** class, property and method names, comments and UI texts are in German (e.g. `Gesamtpreis`, `SockelPruefen`).
 
 ## Development workflow
@@ -84,5 +106,9 @@ Work is tracked on a GitHub Project board. The `.claude/` folder contains the Cl
 - [x] Hardware components with validation
 - [x] PC builder with compatibility checks and total price
 - [x] Customer management
-- [ ] Invoice creation
-- [ ] Persistent storage (database)
+- [x] Invoice creation with PDF export
+- [x] Persistent storage (JSON)
+- [x] Stock management and purchasing
+- [x] Dashboard and light/dark themes
+- [ ] Send invoices by e-mail
+- [ ] Optional database backend
