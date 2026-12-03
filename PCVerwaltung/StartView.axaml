@@ -1,57 +1,82 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:PCVerwaltung.ViewModels"
+             xmlns:icons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
              x:Class="PCVerwaltung.StartView"
-             x:DataType="vm:MainViewModel">
-    <ScrollViewer>
-    
-    <!-- DataContext wird von der übergeordneten View/ViewModel geerbt -->
-    
-    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="400" Spacing="8">
-        
-        <!-- Titel -->
-        <TextBlock Text="PC-Verwaltung" FontSize="28" HorizontalAlignment="Center" />
-        
-        <!-- Buttons -->
-        <Button Height="44" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" FontSize="18"
-                Command="{Binding OeffnenCommand}" CommandParameter="{x:Static vm:Ansicht.KundenListe}">
-            Kunden pflegen
-        </Button>
-        
-        <Button Height="44" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" FontSize="18"
-                Command="{Binding OeffnenCommand}" CommandParameter="{x:Static vm:Ansicht.Rechnung}">
-            Rechnungen pflegen
-        </Button>
-        
-        <Button Height="44" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" FontSize="18"
-                Command="{Binding OeffnenCommand}" CommandParameter="{x:Static vm:Ansicht.AlleListen}">
-            Hardware pflegen
-        </Button>
-        
-        <Button Height="44" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" FontSize="18"
-                Command="{Binding OeffnenCommand}" CommandParameter="{x:Static vm:Ansicht.PcZusammenstellen}">
-            PC zusammenstellen
-        </Button>
-        
-        <Button Height="44" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" FontSize="18"
-                Command="{Binding OeffnenCommand}" CommandParameter="{x:Static vm:Ansicht.IpAdressen}">
-            Tool für IP-Adresse
-        </Button>
-        
-        <Button Height="44" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" FontSize="18"
-                Command="{Binding OeffnenCommand}" CommandParameter="{x:Static vm:Ansicht.OffeneRechnungen}">
-            Offene Rechnungen
-        </Button>
-        
-        <Button Height="44" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" FontSize="18"
-                Command="{Binding OeffnenCommand}" CommandParameter="{x:Static vm:Ansicht.Lager}">
-            Lager
-        </Button>
-        
-        <!-- Beenden Button -->
-        <Button x:Name="BeendenButton" Height="44" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" FontSize="18"
-                Content="Beenden" Click="BeimBeendenKlicken" />
-        
-    </StackPanel>
-</ScrollViewer>
+             x:DataType="vm:StartViewModel">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="24" Spacing="16" MaxWidth="900" HorizontalAlignment="Center">
+            <TextBlock Text="Dashboard" Classes="Ueberschrift"/>
+
+            <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="16" RowSpacing="16">
+                <Button Grid.Row="0" Grid.Column="0"
+                        HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"
+                        Padding="0" Background="Transparent" BorderThickness="0"
+                        Command="{Binding OffeneRechnungenOeffnenCommand}">
+                    <Border Classes="Karte">
+                        <StackPanel Spacing="4">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <icons:MaterialIcon Kind="FileDocumentOutline" Width="24" Height="24" Foreground="{DynamicResource MaterialPrimaryMidBrush}"/>
+                                <TextBlock Text="Offene Rechnungen" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                            </StackPanel>
+                            <TextBlock Text="{Binding OffeneRechnungenWert}" FontSize="32" FontWeight="Bold"/>
+                            <TextBlock Text="{Binding OffeneRechnungenUntertitel}" Opacity="0.7"/>
+                        </StackPanel>
+                    </Border>
+                </Button>
+
+                <Button Grid.Row="0" Grid.Column="1"
+                        HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"
+                        Padding="0" Background="Transparent" BorderThickness="0"
+                        Command="{Binding UmsatzOeffnenCommand}">
+                    <Border Classes="Karte">
+                        <StackPanel Spacing="4">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <icons:MaterialIcon Kind="ChartLine" Width="24" Height="24" Foreground="{DynamicResource MaterialPrimaryMidBrush}"/>
+                                <TextBlock Text="Umsatz diesen Monat" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                            </StackPanel>
+                            <TextBlock Text="{Binding UmsatzWert}" FontSize="32" FontWeight="Bold"/>
+                            <TextBlock Text="{Binding UmsatzUntertitel}" Opacity="0.7"/>
+                        </StackPanel>
+                    </Border>
+                </Button>
+
+                <Button Grid.Row="1" Grid.Column="0"
+                        HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"
+                        Padding="0" Background="Transparent" BorderThickness="0"
+                        Command="{Binding LagerOeffnenCommand}">
+                    <Border Classes="Karte">
+                        <StackPanel Spacing="4">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <icons:MaterialIcon Kind="PackageVariant" Width="24" Height="24" Foreground="{DynamicResource MaterialPrimaryMidBrush}"/>
+                                <TextBlock Text="Teile unter Mindestbestand" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                            </StackPanel>
+                            <TextBlock Text="{Binding UnterMindestbestandWert}" FontSize="32" FontWeight="Bold"/>
+                            <TextBlock Text="{Binding UnterMindestbestandUntertitel}" Opacity="0.7"/>
+                        </StackPanel>
+                    </Border>
+                </Button>
+
+                <!-- Kachel nur zur Anzeige; wird mit #129 (Bestellmaske) anklickbar -->
+                <Border Grid.Row="1" Grid.Column="1" Classes="Karte">
+                    <StackPanel Spacing="4">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <icons:MaterialIcon Kind="TruckDelivery" Width="24" Height="24" Foreground="{DynamicResource MaterialPrimaryMidBrush}"/>
+                            <TextBlock Text="Offene Bestellungen" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <TextBlock Text="{Binding OffeneBestellungenWert}" FontSize="32" FontWeight="Bold"/>
+                        <TextBlock Text="{Binding OffeneBestellungenUntertitel}" Opacity="0.7"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <TextBlock Text="Schnellzugriffe" Classes="Ueberschrift"/>
+
+            <WrapPanel Orientation="Horizontal">
+                <Button Content="Neue Rechnung" Margin="0,0,12,12" Height="44" Padding="20,0" Command="{Binding NeueRechnungCommand}"/>
+                <Button Content="PC zusammenstellen" Margin="0,0,12,12" Height="44" Padding="20,0" Command="{Binding PcZusammenstellenCommand}"/>
+                <Button x:Name="BeendenButton" Content="Beenden" Margin="0,0,12,12" Height="44" Padding="20,0" Click="BeimBeendenKlicken"/>
+            </WrapPanel>
+        </StackPanel>
+    </ScrollViewer>
 </UserControl>

@@ -29,6 +29,11 @@
             <Setter Property="Padding" Value="12"/>
             <Setter Property="BorderBrush" Value="{DynamicResource KarteRandBrush}"/>
             <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Transitions">
+                <Transitions>
+                    <BrushTransition Property="BorderBrush" Duration="0:0:0.2"/>
+                </Transitions>
+            </Setter>
         </Style>
         <Style Selector="TextBlock.Ueberschrift">
             <Setter Property="FontSize" Value="20"/>
@@ -69,14 +74,6 @@
         <Style Selector="DataGridRow:pointerover /template/ Rectangle#BackgroundRectangle">
             <Setter Property="Fill" Value="{DynamicResource AuswahlHintergrundBrush}"/>
             <Setter Property="Opacity" Value="0.6"/>
-        </Style>
-
-        <Style Selector="Border.Karte">
-            <Setter Property="Transitions">
-                <Transitions>
-                <BrushTransition Property="BorderBrush" Duration="0:0:0.2"/>
-            </Transitions>
-            </Setter>
         </Style>
 
         <Style Selector="Border.Karte:pointerover">
