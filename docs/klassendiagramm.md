@@ -1,6 +1,6 @@
 # Klassendiagramm
 
-Dieses Diagramm beschreibt das Domänenmodell in `PCVerwaltung/Classes/`. Es muss bei jeder Modelländerung (neue Klasse, Property oder Beziehung) mit aktualisiert werden. Nullable-Typen (`DateTime?`, `string?`) stehen ohne `?`, weil Mermaid das Fragezeichen nicht zuverlässig verarbeitet: `Faellig`, `StornoVon` und `BezahltAm` dürfen leer sein.
+Dieses Diagramm beschreibt das Domänenmodell in `PCVerwaltung/Classes/`. Es muss bei jeder Modelländerung (neue Klasse, Property oder Beziehung) mit aktualisiert werden. Nullable-Typen (`DateTime?`, `string?`) stehen ohne `?`, weil Mermaid das Fragezeichen nicht zuverlässig verarbeitet: `Faellig`, `StornoVon` und `BezahltAm` dürfen leer sein; `PC` ist bei Teile-Rechnungen leer (dann gibt es `Artikelpositionen`).
 
 ## Modell
 
@@ -171,11 +171,19 @@ classDiagram
         +string Bezeichnung
         +decimal Preis
     }
+    class Artikelposition {
+        +Komponente Komponente
+        +int Menge
+        +decimal Einzelpreis
+        +decimal Summe
+    }
     class Rechnung {
         +string Rechnungsnummer
         +DateTime Datum
         +Kunde Kunde
         +PC PC
+        +IReadOnlyList~Artikelposition~ Artikelpositionen
+        +bool IstTeileRechnung
         +Finanzierung Finanzierung
         +IReadOnlyList~Rechnungsposition~ Positionen
         +int Anzahl
@@ -196,7 +204,7 @@ classDiagram
         +decimal Zinsanteil
         +decimal Mehrwertsteuer
         +decimal Nettosumme
-        +Neu(kunde, pc, finanzierung, firma, anzahl, laufzeitMonate, faellig) Rechnung$
+        +Neu(kunde, pc, finanzierung, firma, anzahl, laufzeitMonate, faellig, artikelpositionen) Rechnung$
         +StornoErstellen(Rechnung) Rechnung$
         +StornoSuchen(Rechnung, alle) Rechnung$
         +KannStorniertWerden(Rechnung, alle) bool$
@@ -254,7 +262,9 @@ classDiagram
     Bestellposition "*" --> "1" Komponente
     Bestellung --> Bestellstatus
     Rechnung "*" --> "1" Kunde
-    Rechnung "*" --> "1" PC
+    Rechnung "*" --> "0..1" PC : PC-Rechnung
+    Rechnung "1" *-- "0..*" Artikelposition : Teile-Rechnung
+    Artikelposition "*" --> "1" Komponente
     Rechnung "1" *-- "0..*" Rechnungsposition
     Rechnung ..> Ratenrechner : nutzt
     Rechnung ..> Firma : Neu() liest Konditionen
@@ -280,7 +290,7 @@ Gespeichert wird als JSON (`PCVerwaltung/Persistenz/`). Die Modellklassen werden
 - Bauteile: `GehaeuseDatensatz`, `CpuDatensatz`, `MainboardDatensatz`, `RamDatensatz`, `SsdDatensatz`, `NetzteilDatensatz`.
 - `KundeDatensatz`, `LieferantDatensatz` (`lieferanten.json`), `BestellungDatensatz`/`BestellpositionDatensatz` (`bestellungen.json`, Teile per Id), `FirmaDatensatz`.
 - `PcDatensatz` verweist per `Guid` auf die sechs Bauteile.
-- `RechnungDatensatz` verweist per `Guid` auf Kunde und PC.
+- `RechnungDatensatz` verweist per `Guid` auf Kunde und (optional) PC; Teile-Rechnungen speichern `ArtikelpositionDatensatz` (Teil-Id, Menge, Einzelpreis), alte Rechnungen ohne dieses Feld laden als PC-Rechnung.
 - Hilfsklassen: `FinanzierungJsonConverter`, `PreisHilfe`.
 
 ## ViewModels

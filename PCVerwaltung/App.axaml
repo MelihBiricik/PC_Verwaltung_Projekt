@@ -7,10 +7,77 @@
     <Application.Resources>
         <SolidColorBrush x:Key="ZugangBrush" Color="#2E7D32"/>
         <SolidColorBrush x:Key="AbgangBrush" Color="#C62828"/>
+        <SolidColorBrush x:Key="FehlerBrush" Color="#C62828"/>
+        <SolidColorBrush x:Key="FensterHintergrundBrush" Color="#F4F6FA"/>
+        <SolidColorBrush x:Key="AuswahlHintergrundBrush" Color="#E8EAF6"/>
+        <SolidColorBrush x:Key="KarteHintergrundBrush" Color="White"/>
+        <SolidColorBrush x:Key="KarteRandBrush" Color="#DDE1EA"/>
     </Application.Resources>
     <Application.Styles>
-        <themes:MaterialTheme BaseTheme="Light" PrimaryColor="DeepPurple" SecondaryColor="Lime" />
+        <themes:MaterialTheme BaseTheme="Light" PrimaryColor="Indigo" SecondaryColor="Teal" />
         <icons:MaterialIconStyles />
         <StyleInclude Source="avares://Material.Avalonia.DataGrid/MaterialDataGridStyles.axaml" />
+        <Style Selector="Window">
+            <Setter Property="Background" Value="{DynamicResource FensterHintergrundBrush}"/>
+        </Style>
+        <Style Selector="UserControl">
+            <Setter Property="Background" Value="{DynamicResource FensterHintergrundBrush}"/>
+        </Style>
+        <Style Selector="Border.Karte">
+            <Setter Property="Background" Value="{DynamicResource KarteHintergrundBrush}"/>
+            <Setter Property="CornerRadius" Value="6"/>
+            <Setter Property="Padding" Value="12"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource KarteRandBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Transitions">
+                <Transitions>
+                    <BrushTransition Property="BorderBrush" Duration="0:0:0.2"/>
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="TextBlock.Ueberschrift">
+            <Setter Property="FontSize" Value="20"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{DynamicResource MaterialPrimaryMidBrush}"/>
+        </Style>
+        <Style Selector="DataGridColumnHeader">
+            <Setter Property="Background" Value="{DynamicResource AuswahlHintergrundBrush}"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+        <Style Selector="Button">
+            <Setter Property="Transitions">
+                <Transitions>
+                <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.1"/>
+            </Transitions>
+            </Setter>
+            <Setter Property="RenderTransform" Value="scale(1)"/>
+        </Style>
+
+        <Style Selector="Button:pressed">
+            <Setter Property="RenderTransform" Value="scale(0.97)"/>
+        </Style>
+
+        <Style Selector="Button:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Transitions">
+                <Transitions>
+                <DoubleTransition Property="Opacity" Duration="0:0:0.15"/>
+            </Transitions>
+            </Setter>
+            <Setter Property="Opacity" Value="0.88"/>
+        </Style>
+
+        <Style Selector="Button.nav:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource AuswahlHintergrundBrush}"/>
+            <Setter Property="Opacity" Value="1"/>
+        </Style>
+
+        <Style Selector="DataGridRow:pointerover /template/ Rectangle#BackgroundRectangle">
+            <Setter Property="Fill" Value="{DynamicResource AuswahlHintergrundBrush}"/>
+            <Setter Property="Opacity" Value="0.6"/>
+        </Style>
+
+        <Style Selector="Border.Karte:pointerover">
+            <Setter Property="BorderBrush" Value="{DynamicResource MaterialPrimaryMidBrush}"/>
+        </Style>
     </Application.Styles>
 </Application>

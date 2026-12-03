@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
@@ -39,12 +40,13 @@ public static partial class Datenspeicher
         int laufzeit = laufzeitFehlt ? App.Firma.LaufzeitMonate : d.LaufzeitMonate;
         decimal jahreszins = laufzeitFehlt && d.Finanzierung == Finanzierung.Finanzierung ? App.Firma.Jahreszins : d.Jahreszins;
         var kunde = App.Kunden.FirstOrDefault(k => k.Id == d.KundeId);
-        var pc = App.PCs.FirstOrDefault(p => p.Id == d.PcId);
-        if (kunde == null || pc == null)
+        PC? pc = d.PcId.HasValue ? App.PCs.FirstOrDefault(p => p.Id == d.PcId.Value) : null;
+        var artikelpositionen = (d.Artikelpositionen ?? new List<ArtikelpositionDatensatz>()).Select(a => a.ZuModell(AlleKomponenten())).ToList();
+        if (kunde == null || (d.PcId.HasValue && pc == null))
         {
             throw new ArgumentException("Kunde oder PC nicht gefunden.");
         }
-        Rechnung rechnung = new Rechnung(kunde, pc, d.Finanzierung, d.Rechnungsnummer, d.Datum, d.Anzahl < 1 ? 1 : d.Anzahl, d.RabattProzent, d.Faellig, d.StornoVon, jahreszins, laufzeit);
+        Rechnung rechnung = new Rechnung(kunde, pc, d.Finanzierung, d.Rechnungsnummer, d.Datum, d.Anzahl < 1 ? 1 : d.Anzahl, d.RabattProzent, d.Faellig, d.StornoVon, jahreszins, laufzeit, artikelpositionen);
         if (d.BezahltAm.HasValue)
         {
             rechnung.BezahltAmWiederherstellen(d.BezahltAm.Value);

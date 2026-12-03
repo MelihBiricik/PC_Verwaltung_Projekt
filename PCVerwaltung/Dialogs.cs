@@ -73,13 +73,22 @@ namespace PCVerwaltung
             return false;
         }
 
+        private static Avalonia.Media.IBrush FehlerBrushHolen()
+        {
+            if (Application.Current != null
+                && Application.Current.TryGetResource("FehlerBrush", Application.Current.ActualThemeVariant, out var res)
+                && res is Avalonia.Media.IBrush brush)
+                return brush;
+            return Avalonia.Media.Brushes.Red;
+        }
+
         /// <summary>Abfrage einer ganzen Zahl ungleich 0.</summary>
         public static async Task<int?> ZahlAbfragen(Visual besitzer, string titel, string text)
         {
             var ok = new Button { Content = "OK", MinWidth = 80 };
             var abbrechen = new Button { Content = "Abbrechen", MinWidth = 80 };
             var eingabe = new TextBox();
-            var hinweis = new TextBlock { Foreground = Avalonia.Media.Brushes.Red };
+            var hinweis = new TextBlock { Foreground = FehlerBrushHolen() };
             var dlg = new Window
             {
                 Title = titel,
