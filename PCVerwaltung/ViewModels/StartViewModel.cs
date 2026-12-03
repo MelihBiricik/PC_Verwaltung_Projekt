@@ -138,6 +138,12 @@ namespace PCVerwaltung.ViewModels
         private void NeueRechnung() => _oeffnen(Ansicht.Rechnung);
 
         [RelayCommand]
+        private void OffeneBestellungenOeffnen() => _oeffnen(Ansicht.BestellungenListe);
+
+        [RelayCommand]
+        private void NeueBestellung() => _oeffnen(Ansicht.Bestellung);
+
+        [RelayCommand]
         private void PcZusammenstellen() => _oeffnen(Ansicht.PcZusammenstellen);
     }
 }

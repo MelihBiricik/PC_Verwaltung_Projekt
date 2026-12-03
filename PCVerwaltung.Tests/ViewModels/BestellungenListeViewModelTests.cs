@@ -1,5 +1,6 @@
 using System;
-using System.Linq;
+using System.Collections.Generic;
+using System.Collections.Specialized;
 using System.Threading.Tasks;
 using PCVerwaltung.Classes;
 using PCVerwaltung.ViewModels;
@@ -9,27 +10,19 @@ using Xunit;
 namespace PCVerwaltung.Tests.ViewModels
 {
     [Collection("Lagerbuch")]
-    public class BestellungenListeViewModelTests : IDisposable
+    public class BestellungenListeViewModelTests
     {
-        private readonly Action _urspruenglicheSpeicheraktion;
-        private int _speicherAufrufe;
-        private int _teileSpeicherAufrufe;
+        private int _bestellungenSpeichern;
+        private int _komponentenSpeichern;
 
         public BestellungenListeViewModelTests()
         {
             App.Bestellungen.Clear();
-            _urspruenglicheSpeicheraktion = Lagerbuchung.Speicheraktion;
-            Lagerbuchung.Speicheraktion = () => _teileSpeicherAufrufe++;
-        }
-
-        public void Dispose()
-        {
-            Lagerbuchung.Speicheraktion = _urspruenglicheSpeicheraktion;
         }
 
         private BestellungenListeViewModel NeuesViewModel(bool bestaetigen = true)
         {
-            var vm = new BestellungenListeViewModel(() => _speicherAufrufe++);
+            var vm = new BestellungenListeViewModel(() => _bestellungenSpeichern++, () => _komponentenSpeichern++);
             vm.BestaetigungAnfordern += (t, x) => Task.FromResult(bestaetigen);
             vm.MeldungAnzeigen += (t, x) => Task.CompletedTask;
             return vm;
@@ -62,8 +55,8 @@ namespace PCVerwaltung.Tests.ViewModels
 
             Assert.Equal(6, cpu.Bestand);
             Assert.Equal(Bestellstatus.Geliefert, bestellung.Status);
-            Assert.Equal(1, _speicherAufrufe);
-            Assert.Equal(1, _teileSpeicherAufrufe);
+            Assert.Equal(1, _bestellungenSpeichern);
+            Assert.Equal(1, _komponentenSpeichern);
         }
 
         [Fact]
@@ -80,7 +73,8 @@ namespace PCVerwaltung.Tests.ViewModels
 
             Assert.Equal(1, cpu.Bestand);
             Assert.Equal(Bestellstatus.Bestellt, bestellung.Status);
-            Assert.Equal(0, _speicherAufrufe);
+            Assert.Equal(0, _bestellungenSpeichern);
+            Assert.Equal(0, _komponentenSpeichern);
         }
 
         [Fact]
@@ -97,11 +91,12 @@ namespace PCVerwaltung.Tests.ViewModels
 
             Assert.Equal(Bestellstatus.Storniert, bestellung.Status);
             Assert.Equal(1, cpu.Bestand);
-            Assert.Equal(1, _speicherAufrufe);
+            Assert.Equal(1, _bestellungenSpeichern);
+            Assert.Equal(0, _komponentenSpeichern);
         }
 
         [Fact]
-        public async Task Befehle_NurBeiOffenerBestellungAktiv()
+        public void Befehle_NurBeiOffenerBestellungAktiv()
         {
             var cpu = NeueCpu(1);
             var bestellung = NeueBestellung(cpu, 5, 100m);
@@ -125,7 +120,7 @@ namespace PCVerwaltung.Tests.ViewModels
         }
 
         [Fact]
-        public async Task Statusfilter_ZeigtNurPassendeBestellungen()
+        public void Statusfilter_ZeigtNurPassendeBestellungen()
         {
             var cpu = NeueCpu(1);
             var bestellung1 = NeueBestellung(cpu, 5, 100m);
@@ -149,7 +144,7 @@ namespace PCVerwaltung.Tests.ViewModels
         }
 
         [Fact]
-        public async Task Positionen_EntsprechenAusgewaehlterBestellung()
+        public void Positionen_EntsprechenAusgewaehlterBestellung()
         {
             var cpu = NeueCpu(1);
             var bestellung = NeueBestellung(cpu, 5, 100m);
@@ -161,6 +156,50 @@ namespace PCVerwaltung.Tests.ViewModels
             Assert.Single(vm.AusgewaehlteBestellung.Positionen);
             Assert.Equal(5, vm.AusgewaehlteBestellung.Positionen[0].Menge);
             Assert.Equal(100m, vm.AusgewaehlteBestellung.Positionen[0].Einkaufspreis);
+        }
+
+        [Fact]
+        public async Task LieferungBuchen_ErsetztBestellungInListe()
+        {
+            var cpu = NeueCpu(1);
+            var bestellung = NeueBestellung(cpu, 5, 100m);
+            App.Bestellungen.Add(bestellung);
+
+            var vm = NeuesViewModel();
+            vm.AusgewaehlteBestellung = vm.Bestellungen[0];
+
+            var events = new List<NotifyCollectionChangedEventArgs>();
+            var collectionChangedHandler = new NotifyCollectionChangedEventHandler((s, e) => events.Add(e));
+            App.Bestellungen.CollectionChanged += collectionChangedHandler;
+
+            await ((IAsyncRelayCommand)vm.LieferungBuchenCommand).ExecuteAsync(null);
+
+            App.Bestellungen.CollectionChanged -= collectionChangedHandler;
+
+            Assert.Single(events);
+            Assert.Equal(NotifyCollectionChangedAction.Replace, events[0].Action);
+        }
+
+        [Fact]
+        public async Task Stornieren_ErsetztBestellungInListe()
+        {
+            var cpu = NeueCpu(1);
+            var bestellung = NeueBestellung(cpu, 5, 100m);
+            App.Bestellungen.Add(bestellung);
+
+            var vm = NeuesViewModel();
+            vm.AusgewaehlteBestellung = vm.Bestellungen[0];
+
+            var events = new List<NotifyCollectionChangedEventArgs>();
+            var collectionChangedHandler = new NotifyCollectionChangedEventHandler((s, e) => events.Add(e));
+            App.Bestellungen.CollectionChanged += collectionChangedHandler;
+
+            await ((IAsyncRelayCommand)vm.StornierenCommand).ExecuteAsync(null);
+
+            App.Bestellungen.CollectionChanged -= collectionChangedHandler;
+
+            Assert.Single(events);
+            Assert.Equal(NotifyCollectionChangedAction.Replace, events[0].Action);
         }
     }
 }

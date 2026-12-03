@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using System.Linq;
 using System.Threading.Tasks;
 using PCVerwaltung.Classes;
 using PCVerwaltung.ViewModels;
@@ -73,7 +72,7 @@ namespace PCVerwaltung.Tests.ViewModels
         }
 
         [Fact]
-        public async Task PositionHinzufuegen_TeilWaehlen_VorbelegtEinkaufspreis()
+        public void PositionHinzufuegen_TeilWaehlen_VorbelegtEinkaufspreis()
         {
             var vm = NeuesViewModel(out var meldungen);
             vm.AusgewaehltesTeil = vm.Teile[0];
@@ -144,7 +143,7 @@ namespace PCVerwaltung.Tests.ViewModels
         }
 
         [Fact]
-        public async Task MitTeilVorbelegen_SetztTeilUndMenge()
+        public void MitTeilVorbelegen_SetztTeilUndMenge()
         {
             var vm = NeuesViewModel(out var meldungen);
             var cpu = App.CPUs[0];

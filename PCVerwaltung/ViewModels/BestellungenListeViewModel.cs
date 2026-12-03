@@ -36,16 +36,18 @@ namespace PCVerwaltung.ViewModels
 
         #region Felder
 
-        private readonly Action _speichern;
+        private readonly Action _bestellungenSpeichern;
+        private readonly Action _komponentenSpeichern;
         private readonly NotifyCollectionChangedEventHandler _collectionChangedHandler;
 
         #endregion
 
         #region Konstruktor
 
-        public BestellungenListeViewModel(Action? speichern = null)
+        public BestellungenListeViewModel(Action? bestellungenSpeichern = null, Action? komponentenSpeichern = null)
         {
-            _speichern = speichern ?? (() => { Datenspeicher.BestellungenSpeichern(); Datenspeicher.KomponentenSpeichern(); });
+            _bestellungenSpeichern = bestellungenSpeichern ?? Datenspeicher.BestellungenSpeichern;
+            _komponentenSpeichern = komponentenSpeichern ?? Datenspeicher.KomponentenSpeichern;
             _collectionChangedHandler = (s, e) => ListeAktualisieren();
             App.Bestellungen.CollectionChanged += _collectionChangedHandler;
             ListeAktualisieren();
@@ -101,12 +103,14 @@ namespace PCVerwaltung.ViewModels
         private async Task LieferungBuchen()
         {
             if (AusgewaehlteBestellung is null) return;
+            var bestellung = AusgewaehlteBestellung;
             if (!await BestaetigenAsync("Lieferung buchen", $"Bestellung {AusgewaehlteBestellung.Nummer} als geliefert buchen? Der Bestand wird erhöht.")) return;
 
             try
             {
                 AusgewaehlteBestellung.Liefern();
-                _speichern();
+                _bestellungenSpeichern();
+                _komponentenSpeichern();
             }
             catch (InvalidOperationException ex)
             {
@@ -114,6 +118,7 @@ namespace PCVerwaltung.ViewModels
                 return;
             }
 
+            BestellungErsetzen(bestellung);
             StatusAktualisieren();
             await MeldungZeigenAsync("Lieferung buchen", "Lieferung gebucht und Bestand erhöht.");
         }
@@ -122,12 +127,13 @@ namespace PCVerwaltung.ViewModels
         private async Task Stornieren()
         {
             if (AusgewaehlteBestellung is null) return;
+            var bestellung = AusgewaehlteBestellung;
             if (!await BestaetigenAsync("Bestellung stornieren", $"Bestellung {AusgewaehlteBestellung.Nummer} wirklich stornieren?")) return;
 
             try
             {
                 AusgewaehlteBestellung.Stornieren();
-                _speichern();
+                _bestellungenSpeichern();
             }
             catch (InvalidOperationException ex)
             {
@@ -135,6 +141,7 @@ namespace PCVerwaltung.ViewModels
                 return;
             }
 
+            BestellungErsetzen(bestellung);
             StatusAktualisieren();
             await MeldungZeigenAsync("Bestellung stornieren", "Bestellung storniert.");
         }
@@ -157,6 +164,16 @@ namespace PCVerwaltung.ViewModels
             if (alteAuswahl != null && Bestellungen.Contains(alteAuswahl))
             {
                 AusgewaehlteBestellung = alteAuswahl;
+            }
+        }
+
+        private static void BestellungErsetzen(Bestellung bestellung)
+        {
+            int index = App.Bestellungen.IndexOf(bestellung);
+            if (index >= 0)
+            {
+                // Ersetzen löst CollectionChanged aus und aktualisiert Liste und Dashboard.
+                App.Bestellungen[index] = bestellung;
             }
         }
 

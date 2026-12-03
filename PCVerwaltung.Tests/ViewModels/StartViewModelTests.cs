@@ -16,10 +16,10 @@ namespace PCVerwaltung.Tests
             return new Bestellung(new Lieferant("Teile GmbH", "12345", "Berlin"), new[] { new Bestellposition(new CPU("AMD", "5600X", 159m, 199m, 3.7, SockelTyp.AM4), 2, 100m) });
         }
 
-        private static StartViewModel NeuesViewModel(ObservableCollection<Bestellung> bestellungen)
+        private static StartViewModel NeuesViewModel(ObservableCollection<Bestellung> bestellungen, Action<Ansicht>? oeffnen = null)
         {
             return new StartViewModel(
-                _ => { },
+                oeffnen ?? (_ => { }),
                 new ObservableCollection<Rechnung>(),
                 bestellungen,
                 new ObservableCollection<Lagerbewegung>(),
@@ -43,6 +43,28 @@ namespace PCVerwaltung.Tests
 
             vm.Verbinden();
             Assert.Equal("0", vm.OffeneBestellungenWert);
+        }
+
+        [Fact]
+        public void OffeneBestellungenOeffnen_OeffnetBestellungenListe()
+        {
+            Ansicht? geoeffnet = null;
+            var vm = NeuesViewModel(new ObservableCollection<Bestellung>(), a => geoeffnet = a);
+
+            vm.OffeneBestellungenOeffnenCommand.Execute(null);
+
+            Assert.Equal(Ansicht.BestellungenListe, geoeffnet);
+        }
+
+        [Fact]
+        public void NeueBestellung_OeffnetBestellung()
+        {
+            Ansicht? geoeffnet = null;
+            var vm = NeuesViewModel(new ObservableCollection<Bestellung>(), a => geoeffnet = a);
+
+            vm.NeueBestellungCommand.Execute(null);
+
+            Assert.Equal(Ansicht.Bestellung, geoeffnet);
         }
     }
 }
