@@ -1,3 +1,5 @@
+using Darstellung = PCVerwaltung.Classes.Darstellung;
+using Einstellungen = PCVerwaltung.Classes.Einstellungen;
 using System;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -15,6 +17,18 @@ namespace PCVerwaltung.ViewModels
 
         // Get-Only Eigenschaft
         public string Datenordner => _datenordner;
+
+        public bool IstHell { get => App.Einstellungen.Darstellung == Darstellung.Hell; set { if (value) DarstellungSetzen(Darstellung.Hell); } }
+        public bool IstDunkel { get => App.Einstellungen.Darstellung == Darstellung.Dunkel; set { if (value) DarstellungSetzen(Darstellung.Dunkel); } }
+        public bool IstSystem { get => App.Einstellungen.Darstellung == Darstellung.System; set { if (value) DarstellungSetzen(Darstellung.System); } }
+
+        private void DarstellungSetzen(Darstellung darstellung)
+        {
+            App.Einstellungen = new Einstellungen(darstellung);
+            OnPropertyChanged(nameof(IstHell));
+            OnPropertyChanged(nameof(IstDunkel));
+            OnPropertyChanged(nameof(IstSystem));
+        }
 
         // Events
         public event Func<string, string, Task>? MeldungAnzeigen;

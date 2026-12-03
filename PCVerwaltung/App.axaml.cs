@@ -52,6 +52,26 @@ namespace PCVerwaltung
         /// <summary>Setzt die Firmendaten ohne zu speichern (beim Laden).</summary>
         internal static void FirmaOhneSpeichern(Firma firma) => _firma = firma;
 
+        private static Einstellungen _einstellungen = Einstellungen.Standard;
+
+        /// <summary>Gibt die aktuellen Einstellungen zurück.</summary>
+        public static Einstellungen Einstellungen
+        {
+            get => _einstellungen;
+            set
+            {
+                if (value == null)
+                {
+                    throw new ArgumentException("Einstellungen sind Pflicht.");
+                }
+                _einstellungen = value;
+                Datenspeicher.EinstellungenSpeichern(value);
+                Themenwechsel.Anwenden(value.Darstellung);
+            }
+        }
+
+        internal static void EinstellungenOhneSpeichern(Einstellungen einstellungen) => _einstellungen = einstellungen;
+
         private static void FehlerAnzeigen(string meldung)
         {
             Dispatcher.UIThread.Post(async () =>
@@ -80,6 +100,8 @@ namespace PCVerwaltung
             {
                 bool erstStart = Demodaten.IstErsterStart();
                 Datenspeicher.AllesLaden();
+                EinstellungenOhneSpeichern(Datenspeicher.EinstellungenLaden());
+                Themenwechsel.Anwenden(Einstellungen.Darstellung);
                 Datenspeicher.AenderungenVerbinden();
                 Datenspeicher.FehlerAufgetreten += FehlerAnzeigen;
 

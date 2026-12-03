@@ -28,7 +28,11 @@
             <!-- Section: Darstellung -->
             <StackPanel Spacing="8">
                 <TextBlock Text="Darstellung" FontWeight="SemiBold" />
-                <StackPanel x:Name="DarstellungBereich" />
+                <StackPanel x:Name="DarstellungBereich" Spacing="4">
+                    <RadioButton GroupName="Darstellung" Content="Hell" IsChecked="{Binding IstHell, Mode=TwoWay}" />
+                    <RadioButton GroupName="Darstellung" Content="Dunkel" IsChecked="{Binding IstDunkel, Mode=TwoWay}" />
+                    <RadioButton GroupName="Darstellung" Content="System" IsChecked="{Binding IstSystem, Mode=TwoWay}" />
+                </StackPanel>
             </StackPanel>
 
         </StackPanel>

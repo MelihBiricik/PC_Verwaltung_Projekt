@@ -50,6 +50,16 @@ classDiagram
         Barkauf
         Finanzierung
     }
+    class Darstellung {
+        <<enumeration>>
+        Hell
+        Dunkel
+        System
+    }
+    class Einstellungen {
+        +Darstellung Darstellung
+        +Standard Einstellungen$
+    }
     class Bestellstatus {
         <<enumeration>>
         Bestellt
@@ -271,6 +281,7 @@ classDiagram
     Kunde --> Ranking
     Firma ..> Ranking
     Rechnung --> Finanzierung
+    Einstellungen --> Darstellung
     CPU --> SockelTyp
     Mainboard --> SockelTyp
     Mainboard --> RamTyp
@@ -289,7 +300,7 @@ Gespeichert wird als JSON (`PCVerwaltung/Persistenz/`). Die Modellklassen werden
 - `Datenspeicher` (static partial, `Datenspeicher*.cs`): lädt und speichert die Daten der statischen Listen in `App`.
 - `Demodaten` (static partial, `Demodaten*.cs`) mit `DemoBestand`: erzeugt den erfundenen Beispielbestand nur im Code (`Erzeugen()`); `Laden()` füllt beim ersten Start ohne Datendateien alle `App`-Listen (Teile, Kunden, Lieferanten, PCs, Bestellungen, Rechnungen, Lagerbewegungen, Firma).
 - Bauteile: `GehaeuseDatensatz`, `CpuDatensatz`, `MainboardDatensatz`, `RamDatensatz`, `SsdDatensatz`, `NetzteilDatensatz`.
-- `KundeDatensatz`, `LieferantDatensatz` (`lieferanten.json`), `BestellungDatensatz`/`BestellpositionDatensatz` (`bestellungen.json`, Teile per Id), `FirmaDatensatz`.
+- `KundeDatensatz`, `LieferantDatensatz` (`lieferanten.json`), `BestellungDatensatz`/`BestellpositionDatensatz` (`bestellungen.json`, Teile per Id), `FirmaDatensatz`, `EinstellungenDatensatz` (`einstellungen.json`, fehlende Datei = System).
 - `PcDatensatz` verweist per `Guid` auf die sechs Bauteile.
 - `RechnungDatensatz` verweist per `Guid` auf Kunde und (optional) PC; Teile-Rechnungen speichern `ArtikelpositionDatensatz` (Teil-Id, Menge, Einzelpreis), alte Rechnungen ohne dieses Feld laden als PC-Rechnung.
 - Hilfsklassen: `FinanzierungJsonConverter`, `PreisHilfe`.
