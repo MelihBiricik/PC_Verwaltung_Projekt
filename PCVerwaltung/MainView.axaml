@@ -39,6 +39,12 @@
                             <TextBlock Text="Menü" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
+                    <Button DockPanel.Dock="Bottom" Classes="nav" Click="BeimThemaUmschaltenKlicken" ToolTip.Tip="Hell/Dunkel umschalten">
+                        <StackPanel Orientation="Horizontal" Spacing="16">
+                            <icons:MaterialIcon Kind="ThemeLightDark" Width="24" Height="24"/>
+                            <TextBlock Text="Hell/Dunkel" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
                     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                         <StackPanel>
                         <Button Classes="nav" Command="{Binding OeffnenCommand}" CommandParameter="{x:Static vm:Ansicht.Start}"

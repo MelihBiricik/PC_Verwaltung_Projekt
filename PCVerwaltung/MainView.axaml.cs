@@ -35,6 +35,13 @@ namespace PCVerwaltung
         /// </summary>
         public void LieferantenListeOeffnen() => _vm.LieferantenListeOeffnen();
 
+        /// <summary>Schaltet zwischen hellem und dunklem Design um und speichert die Wahl.</summary>
+        private void BeimThemaUmschaltenKlicken(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+        {
+            var neu = Themenwechsel.IstDunkel() ? PCVerwaltung.Classes.Darstellung.Hell : PCVerwaltung.Classes.Darstellung.Dunkel;
+            App.Einstellungen = new PCVerwaltung.Classes.Einstellungen(neu);
+        }
+
         private object AnsichtErstellen(Ansicht ansicht)
         {
             switch (ansicht)

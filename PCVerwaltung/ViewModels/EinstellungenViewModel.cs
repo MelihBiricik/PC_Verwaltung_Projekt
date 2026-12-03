@@ -16,6 +16,18 @@ namespace PCVerwaltung.ViewModels
         // Get-Only Eigenschaft
         public string Datenordner => _datenordner;
 
+        public bool IstHell { get => App.Einstellungen.Darstellung == PCVerwaltung.Classes.Darstellung.Hell; set { if (value) DarstellungSetzen(PCVerwaltung.Classes.Darstellung.Hell); } }
+        public bool IstDunkel { get => App.Einstellungen.Darstellung == PCVerwaltung.Classes.Darstellung.Dunkel; set { if (value) DarstellungSetzen(PCVerwaltung.Classes.Darstellung.Dunkel); } }
+        public bool IstSystem { get => App.Einstellungen.Darstellung == PCVerwaltung.Classes.Darstellung.System; set { if (value) DarstellungSetzen(PCVerwaltung.Classes.Darstellung.System); } }
+
+        private void DarstellungSetzen(PCVerwaltung.Classes.Darstellung darstellung)
+        {
+            App.Einstellungen = new PCVerwaltung.Classes.Einstellungen(darstellung);
+            OnPropertyChanged(nameof(IstHell));
+            OnPropertyChanged(nameof(IstDunkel));
+            OnPropertyChanged(nameof(IstSystem));
+        }
+
         // Events
         public event Func<string, string, Task>? MeldungAnzeigen;
         public event Func<string, string, Task<bool>>? BestaetigungAnfordern;

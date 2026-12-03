@@ -28,6 +28,16 @@ namespace PCVerwaltung.Classes
     }
 
     /// <summary>
+    /// Darstellungseinstellung.
+    /// </summary>
+    public enum Darstellung
+    {
+        Hell,
+        Dunkel,
+        System
+    }
+
+    /// <summary>
     /// Bestellstatus.
     /// </summary>
     public enum Bestellstatus
