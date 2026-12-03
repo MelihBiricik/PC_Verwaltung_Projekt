@@ -56,11 +56,27 @@ namespace PCVerwaltung.ViewModels
         private object? _aktuelleAnsicht;
 
         /// <summary>
+        /// Ruft die aktive Ansicht ab oder legt diese fest.
+        /// </summary>
+        [ObservableProperty]
+        private Ansicht _aktiveAnsicht = Ansicht.Start;
+
+        /// <summary>
+        /// Ruft ab, ob die Navigation offen ist, oder legt dies fest.
+        /// </summary>
+        [ObservableProperty]
+        private bool _istNavigationOffen = true;
+
+        /// <summary>
         /// Öffnet die angegebene Ansicht.
         /// </summary>
         /// <param name="ansicht">Die zu öffnende Ansicht.</param>
         [RelayCommand]
-        private void Oeffnen(Ansicht ansicht) => AktuelleAnsicht = _ansichtErstellen(ansicht);
+        private void Oeffnen(Ansicht ansicht)
+        {
+            AktiveAnsicht = ansicht;
+            AktuelleAnsicht = _ansichtErstellen(ansicht);
+        }
 
         /// <summary>
         /// Öffnet ein Formular.
@@ -82,5 +98,11 @@ namespace PCVerwaltung.ViewModels
         /// Öffnet die Lieferantenliste.
         /// </summary>
         public void LieferantenListeOeffnen() => Oeffnen(Ansicht.LieferantenListe);
+
+        /// <summary>
+        /// Schaltet die Navigation an oder aus.
+        /// </summary>
+        [RelayCommand]
+        private void NavigationUmschalten() => IstNavigationOffen = !IstNavigationOffen;
     }
 }
