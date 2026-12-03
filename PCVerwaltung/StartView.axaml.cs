@@ -1,3 +1,4 @@
+using System;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
@@ -9,10 +10,11 @@ public partial class StartView : UserControl
 {
     private readonly StartViewModel _viewModel;
 
-    public StartView(MainViewModel hauptViewModel)
+    /// <param name="oeffnen">Öffnet eine Ansicht im Hauptfenster (wird erst beim Klick aufgerufen).</param>
+    public StartView(Action<Ansicht> oeffnen)
     {
         InitializeComponent();
-        _viewModel = new StartViewModel(ansicht => hauptViewModel.OeffnenCommand.Execute(ansicht));
+        _viewModel = new StartViewModel(oeffnen);
         DataContext = _viewModel;
     }
 
