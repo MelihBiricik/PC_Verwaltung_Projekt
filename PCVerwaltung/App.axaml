@@ -5,16 +5,35 @@
              xmlns:icons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
              RequestedThemeVariant="Light">
     <Application.Resources>
-        <SolidColorBrush x:Key="ZugangBrush" Color="#2E7D32"/>
-        <SolidColorBrush x:Key="AbgangBrush" Color="#C62828"/>
-        <SolidColorBrush x:Key="FehlerBrush" Color="#C62828"/>
-        <SolidColorBrush x:Key="FensterHintergrundBrush" Color="#F4F6FA"/>
-        <SolidColorBrush x:Key="AuswahlHintergrundBrush" Color="#E8EAF6"/>
-        <SolidColorBrush x:Key="KarteHintergrundBrush" Color="White"/>
-        <SolidColorBrush x:Key="KarteRandBrush" Color="#DDE1EA"/>
+      <ResourceDictionary>
+        <ResourceDictionary.ThemeDictionaries>
+            <ResourceDictionary x:Key="Light">
+                <SolidColorBrush x:Key="FensterHintergrundBrush" Color="#F5F7FA"/>
+                <SolidColorBrush x:Key="KarteHintergrundBrush" Color="#FFFFFF"/>
+                <SolidColorBrush x:Key="PrimaerBrush" Color="#1E88E5"/>
+                <SolidColorBrush x:Key="AkzentBrush" Color="#FFB300"/>
+                <SolidColorBrush x:Key="AuswahlHintergrundBrush" Color="#E3F2FD"/>
+                <SolidColorBrush x:Key="KarteRandBrush" Color="#D5DBE5"/>
+                <SolidColorBrush x:Key="FehlerBrush" Color="#C62828"/>
+                <SolidColorBrush x:Key="ZugangBrush" Color="#2E7D32"/>
+                <SolidColorBrush x:Key="AbgangBrush" Color="#C62828"/>
+            </ResourceDictionary>
+            <ResourceDictionary x:Key="Dark">
+                <SolidColorBrush x:Key="FensterHintergrundBrush" Color="#121821"/>
+                <SolidColorBrush x:Key="KarteHintergrundBrush" Color="#1C2430"/>
+                <SolidColorBrush x:Key="PrimaerBrush" Color="#64B5F6"/>
+                <SolidColorBrush x:Key="AkzentBrush" Color="#FFCA28"/>
+                <SolidColorBrush x:Key="AuswahlHintergrundBrush" Color="#263445"/>
+                <SolidColorBrush x:Key="KarteRandBrush" Color="#34414F"/>
+                <SolidColorBrush x:Key="FehlerBrush" Color="#EF5350"/>
+                <SolidColorBrush x:Key="ZugangBrush" Color="#66BB6A"/>
+                <SolidColorBrush x:Key="AbgangBrush" Color="#EF5350"/>
+            </ResourceDictionary>
+        </ResourceDictionary.ThemeDictionaries>
+      </ResourceDictionary>
     </Application.Resources>
     <Application.Styles>
-        <themes:MaterialTheme BaseTheme="Light" PrimaryColor="Indigo" SecondaryColor="Teal" />
+        <themes:MaterialTheme BaseTheme="Inherit" PrimaryColor="Blue" SecondaryColor="Amber" />
         <icons:MaterialIconStyles />
         <StyleInclude Source="avares://Material.Avalonia.DataGrid/MaterialDataGridStyles.axaml" />
         <Style Selector="Window">
