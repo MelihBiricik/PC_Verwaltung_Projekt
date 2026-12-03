@@ -14,7 +14,17 @@ namespace PCVerwaltung.Persistenz
         /// <summary>
         /// Der Pfad zum Ordner für die Daten.
         /// </summary>
-        public static string Ordner { get; } = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "PCVerwaltung");
+        public static string Ordner { get; private set; } = StandardOrdner();
+
+        private static string StandardOrdner()
+        {
+            string? umgebung = Environment.GetEnvironmentVariable("PCVERWALTUNG_DATENORDNER");
+            if (!string.IsNullOrWhiteSpace(umgebung))
+            {
+                return umgebung;
+            }
+            return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "PCVerwaltung");
+        }
 
         /// <summary>
         /// Optionen für die Serialisierung.
@@ -68,6 +78,20 @@ namespace PCVerwaltung.Persistenz
             string ziel = Path.Combine(Ordner, Path.ChangeExtension(dateiname, ".defekt"));
             string quelle = Path.Combine(Ordner, dateiname);
             File.Move(quelle, ziel, overwrite: true);
+        }
+
+        /// <summary>
+        /// Setzt den Ordner für die Daten.
+        /// </summary>
+        /// <param name="ordner">Der neue Ordnerpfad.</param>
+        /// <exception cref="ArgumentException">Wird geworfen, wenn der Ordnerpfad null oder nur Leerzeichen enthält.</exception>
+        public static void OrdnerSetzen(string ordner)
+        {
+            if (string.IsNullOrWhiteSpace(ordner))
+            {
+                throw new ArgumentException("Der Ordnerpfad darf nicht null oder nur Leerzeichen enthalten.", nameof(ordner));
+            }
+            Ordner = ordner;
         }
     }
 }
