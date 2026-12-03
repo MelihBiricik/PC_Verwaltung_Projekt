@@ -198,6 +198,10 @@
                 </DockPanel>
             </Border>
         </SplitView.Pane>
-        <ContentControl Content="{Binding AktuelleAnsicht}" Margin="16"/>
+        <TransitioningContentControl Content="{Binding AktuelleAnsicht}" Margin="16">
+            <TransitioningContentControl.PageTransition>
+                <CrossFade Duration="0:0:0.2"/>
+            </TransitioningContentControl.PageTransition>
+        </TransitioningContentControl>
     </SplitView>
 </Window>
