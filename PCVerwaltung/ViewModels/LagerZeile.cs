@@ -64,6 +64,10 @@ namespace PCVerwaltung.ViewModels
         public bool UnterMindestbestand => Teil.UnterMindestbestand;
 
         /// <summary>
+        /// Gibt die Vorschlagsmenge zurück.
+        /// </summary>
+        public int Vorschlagsmenge => System.Math.Max(1, Mindestbestand - Bestand);
+        /// <summary>
         /// Textdarstellung des Lagerwerts.
         /// </summary>
         public string LagerwertText => $"{Lagerwert:0.00} €";
