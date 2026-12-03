@@ -6,7 +6,7 @@ using Xunit;
 
 namespace PCVerwaltung.Tests;
 
-[Collection("Rechnungszaehler")]
+[Collection("Lagerbuch")]
 public class RechnungTeileTests
 {
     private static CPU NeueCpu(int bestand = 10) => new CPU("AMD", "5600X", 0m, 200m, 3.7, SockelTyp.AM4, null, bestand);

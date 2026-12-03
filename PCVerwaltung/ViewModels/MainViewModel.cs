@@ -29,7 +29,9 @@ namespace PCVerwaltung.ViewModels
         OffeneRechnungen,
         Lager,
         LieferantenListe,
-        LieferantEinpflegen
+        LieferantEinpflegen,
+        Bestellung,
+        BestellungenListe
     }
 
     /// <summary>

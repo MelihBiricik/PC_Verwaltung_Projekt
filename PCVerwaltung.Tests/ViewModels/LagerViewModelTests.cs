@@ -10,11 +10,18 @@ using Xunit;
 namespace PCVerwaltung.Tests.ViewModels
 {
     [Collection("Lagerbuch")]
-    public class LagerViewModelTests
+    public class LagerViewModelTests : System.IDisposable
     {
         private LagerViewModel _vm;
 
-        public LagerViewModelTests()
+        private readonly System.Action _urspruenglicheSpeicheraktion = Lagerbuchung.Speicheraktion;
+
+    public void Dispose()
+    {
+        Lagerbuchung.Speicheraktion = _urspruenglicheSpeicheraktion;
+    }
+
+    public LagerViewModelTests()
         {
             Lagerbuchung.Speicheraktion = () => { };
             InitializeViewModel();

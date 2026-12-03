@@ -4,7 +4,7 @@ using Xunit;
 namespace PCVerwaltung.Tests;
 
 // Der Rechnungszähler ist statisch, daher laufen diese Tests nicht parallel.
-[Collection("Rechnungszaehler")]
+[Collection("Lagerbuch")]
 public class RechnungTests
 {
     // Kompatibles Set mit Teilepreis 590 und Montagepauschale 50 => Brutto 640.

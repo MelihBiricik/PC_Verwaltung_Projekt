@@ -8,7 +8,7 @@ using Xunit;
 
 namespace PCVerwaltung.Tests.ViewModels
 {
-    [Collection("Rechnungszaehler")]
+    [Collection("Lagerbuch")]
     public class RechnungViewModelTests
     {
         private static PC NeuesPc()

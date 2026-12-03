@@ -10,7 +10,7 @@ using Xunit;
 
 namespace PCVerwaltung.Tests.ViewModels
 {
-    [Collection("Rechnungszaehler")]
+    [Collection("Lagerbuch")]
     public class RechnungTeileEingabeTests
     {
         private class Zaehler

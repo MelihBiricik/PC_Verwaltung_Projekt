@@ -7,7 +7,7 @@ using Xunit;
 
 namespace PCVerwaltung.Tests
 {
-    [Collection("Rechnungszaehler")]
+    [Collection("Lagerbuch")]
     public class KachelwerteTests
     {
         private static Rechnung NeueRechnung(DateTime? datum = null)

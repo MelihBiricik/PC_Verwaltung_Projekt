@@ -5,7 +5,7 @@ using Xunit;
 
 namespace PCVerwaltung.Tests.ViewModels
 {
-    [Collection("Rechnungszaehler")]
+    [Collection("Lagerbuch")]
     public class UmsatzViewModelTests
     {
         private PC CreateTestPC()

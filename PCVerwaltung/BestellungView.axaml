@@ -1,0 +1,94 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:PCVerwaltung.ViewModels"
+             xmlns:klassen="using:PCVerwaltung.Classes"
+             x:Class="PCVerwaltung.BestellungView"
+             x:DataType="vm:BestellungViewModel">
+
+    <ScrollViewer>
+        <Grid RowDefinitions="Auto, Auto, Auto, Auto, Auto, Auto, Auto" 
+              Margin="12" 
+              HorizontalAlignment="Left" 
+              MaxWidth="800">
+
+            <!-- 1. Titel -->
+            <TextBlock Grid.Row="0" 
+                       Text="Neue Bestellung" 
+                       FontSize="20" 
+                       FontWeight="SemiBold" />
+
+            <!-- 2. Lieferant -->
+            <Grid Grid.Row="1" ColumnDefinitions="Auto, *">
+                <TextBlock Grid.Column="0" Text="Lieferant:" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                <ComboBox Grid.Column="1" 
+                          ItemsSource="{Binding Lieferanten}" 
+                          SelectedItem="{Binding AusgewaehlterLieferant}" 
+                          MinWidth="300" />
+            </Grid>
+
+            <!-- 3. Teil -->
+            <Grid Grid.Row="2" ColumnDefinitions="Auto, *">
+                <TextBlock Grid.Column="0" Text="Teil:" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                <ComboBox Grid.Column="1" 
+                          ItemsSource="{Binding Teile}" 
+                          SelectedItem="{Binding AusgewaehltesTeil}" 
+                          MinWidth="400">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:LagerZeile">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <TextBlock Text="{Binding Typ}" FontWeight="SemiBold"/>
+                                <TextBlock Text="{Binding Teil.Hersteller}"/>
+                                <TextBlock Text="{Binding Teil.Modell}"/>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+            </Grid>
+
+            <!-- 4. Eingabezeile -->
+            <StackPanel Grid.Row="3" Orientation="Horizontal" Spacing="8">
+                <TextBlock Text="Menge:" VerticalAlignment="Center"/>
+                <TextBox Text="{Binding MengeText}" Width="70"/>
+                <TextBlock Text="Einkaufspreis (€):" VerticalAlignment="Center"/>
+                <TextBox Text="{Binding EinkaufspreisText}" Width="100"/>
+                <Button Content="Position hinzufügen" Command="{Binding PositionHinzufuegenCommand}"/>
+            </StackPanel>
+
+            <!-- 5. Tabelle -->
+            <Grid Grid.Row="4" MinHeight="150" MaxHeight="250">
+                <DataGrid ItemsSource="{Binding Positionen}" 
+                          SelectedItem="{Binding AusgewaehltePosition, Mode=TwoWay}" 
+                          AutoGenerateColumns="False" 
+                          IsReadOnly="True" 
+                          HeadersVisibility="Column">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn x:DataType="klassen:Bestellposition" Header="Teil" Binding="{Binding Komponente.Modell}" Width="2*"/>
+                        <DataGridTextColumn x:DataType="klassen:Bestellposition" Header="Hersteller" Binding="{Binding Komponente.Hersteller}" Width="2*"/>
+                        <DataGridTextColumn x:DataType="klassen:Bestellposition" Header="Menge" Binding="{Binding Menge}" Width="*"/>
+                        <DataGridTextColumn x:DataType="klassen:Bestellposition" Header="EK" Binding="{Binding Einkaufspreis, StringFormat={}{0:0.00} €}" Width="*"/>
+                        <DataGridTextColumn x:DataType="klassen:Bestellposition" Header="Summe" Binding="{Binding Summe, StringFormat={}{0:0.00} €}" Width="*"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Grid>
+
+            <!-- 6. Entfernen und Gesamtbetrag -->
+            <Grid Grid.Row="5" ColumnDefinitions="*, Auto">
+                <Button Grid.Column="0" 
+                        Content="Position entfernen" 
+                        Command="{Binding PositionEntfernenCommand}" 
+                        IsEnabled="{Binding AusgewaehltePosition, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
+                    <TextBlock Text="Gesamtbetrag:" VerticalAlignment="Center"/>
+                    <TextBlock Text="{Binding Gesamtbetrag, StringFormat={}{0:0.00} €}" FontWeight="SemiBold"/>
+                </StackPanel>
+            </Grid>
+
+            <!-- 7. Schaltflächen -->
+            <StackPanel Grid.Row="6" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+                <Button Content="Bestellung speichern" Command="{Binding SpeichernCommand}"/>
+                <Button Content="Abbrechen" Command="{Binding AbbrechenCommand}"/>
+            </StackPanel>
+
+        </Grid>
+    </ScrollViewer>
+</UserControl>

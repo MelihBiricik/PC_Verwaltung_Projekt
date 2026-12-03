@@ -133,6 +133,22 @@
                             </StackPanel>
                         </Button>
                         <TextBlock Classes="gruppe" Text="Einkauf" IsVisible="{Binding IstNavigationOffen}"/>
+                        <Button Classes="nav" Command="{Binding OeffnenCommand}" CommandParameter="{x:Static vm:Ansicht.Bestellung}"
+                                Classes.aktiv="{Binding AktiveAnsicht, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static vm:Ansicht.Bestellung}}"
+                                ToolTip.Tip="Neue Bestellung">
+                            <StackPanel Orientation="Horizontal" Spacing="16">
+                                <icons:MaterialIcon Kind="CartPlus" Width="24" Height="24"/>
+                                <TextBlock Text="Neue Bestellung" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Classes="nav" Command="{Binding OeffnenCommand}" CommandParameter="{x:Static vm:Ansicht.BestellungenListe}"
+                                Classes.aktiv="{Binding AktiveAnsicht, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static vm:Ansicht.BestellungenListe}}"
+                                ToolTip.Tip="Bestellungen">
+                            <StackPanel Orientation="Horizontal" Spacing="16">
+                                <icons:MaterialIcon Kind="ClipboardListOutline" Width="24" Height="24"/>
+                                <TextBlock Text="Bestellungen" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
                         <Button Classes="nav" Command="{Binding OeffnenCommand}" CommandParameter="{x:Static vm:Ansicht.LieferantenListe}"
                                 Classes.aktiv="{Binding AktiveAnsicht, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static vm:Ansicht.LieferantenListe}}"
                                 ToolTip.Tip="Lieferanten">
