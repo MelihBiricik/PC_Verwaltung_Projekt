@@ -73,6 +73,7 @@ namespace PCVerwaltung
                 case Ansicht.PcZusammenstellen: return new PcBuilderView();
                 case Ansicht.Rechnung: return new InvoiceView();
                 case Ansicht.Firmendaten: return new FirmendatenView();
+                case Ansicht.Einstellungen: return new EinstellungenView();
                 case Ansicht.Umsatz: return new UmsatzView();
                 case Ansicht.IpAdressen: return new IpAdressenView();
                 case Ansicht.OffeneRechnungen: return new OffeneRechnungenView();
