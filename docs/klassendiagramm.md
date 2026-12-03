@@ -287,6 +287,7 @@ Gespeichert wird als JSON (`PCVerwaltung/Persistenz/`). Die Modellklassen werden
 
 - `JsonSpeicher` (static): liest und schreibt die JSON-Dateien.
 - `Datenspeicher` (static partial, `Datenspeicher*.cs`): lädt und speichert die Daten der statischen Listen in `App`.
+- `Demodaten` (static partial, `Demodaten*.cs`) mit `DemoBestand`: erzeugt den erfundenen Beispielbestand nur im Code (`Erzeugen()`); `Laden()` füllt beim ersten Start ohne Datendateien alle `App`-Listen (Teile, Kunden, Lieferanten, PCs, Bestellungen, Rechnungen, Lagerbewegungen, Firma).
 - Bauteile: `GehaeuseDatensatz`, `CpuDatensatz`, `MainboardDatensatz`, `RamDatensatz`, `SsdDatensatz`, `NetzteilDatensatz`.
 - `KundeDatensatz`, `LieferantDatensatz` (`lieferanten.json`), `BestellungDatensatz`/`BestellpositionDatensatz` (`bestellungen.json`, Teile per Id), `FirmaDatensatz`.
 - `PcDatensatz` verweist per `Guid` auf die sechs Bauteile.
