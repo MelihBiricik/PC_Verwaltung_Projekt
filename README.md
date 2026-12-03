@@ -30,7 +30,8 @@ All data is stored as JSON files in the user profile and is saved automatically.
 | OS | Location |
 | --- | --- |
 | Windows | `%APPDATA%\PCVerwaltung` |
-| macOS / Linux | `~/.config/PCVerwaltung` |
+| macOS | `~/Library/Application Support/PCVerwaltung` |
+| Linux | `~/.config/PCVerwaltung` (or `$XDG_CONFIG_HOME/PCVerwaltung` if set) |
 
 The folder can be overridden with the environment variable `PCVERWALTUNG_DATENORDNER`.
 
