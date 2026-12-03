@@ -16,7 +16,7 @@
                     <Border Classes="Karte">
                         <StackPanel Spacing="4">
                             <StackPanel Orientation="Horizontal" Spacing="8">
-                                <icons:MaterialIcon Width="24" Height="24" Foreground="{DynamicResource MaterialPrimaryMidBrush}"/>
+                                <icons:MaterialIcon Kind="FileDocumentOutline" Width="24" Height="24" Foreground="{DynamicResource MaterialPrimaryMidBrush}"/>
                                 <TextBlock Text="Offene Rechnungen" FontWeight="SemiBold" VerticalAlignment="Center"/>
                             </StackPanel>
                             <TextBlock Text="{Binding OffeneRechnungenWert}" FontSize="32" FontWeight="Bold"/>
@@ -32,7 +32,7 @@
                     <Border Classes="Karte">
                         <StackPanel Spacing="4">
                             <StackPanel Orientation="Horizontal" Spacing="8">
-                                <icons:MaterialIcon Width="24" Height="24" Foreground="{DynamicResource MaterialPrimaryMidBrush}"/>
+                                <icons:MaterialIcon Kind="ChartLine" Width="24" Height="24" Foreground="{DynamicResource MaterialPrimaryMidBrush}"/>
                                 <TextBlock Text="Umsatz diesen Monat" FontWeight="SemiBold" VerticalAlignment="Center"/>
                             </StackPanel>
                             <TextBlock Text="{Binding UmsatzWert}" FontSize="32" FontWeight="Bold"/>
@@ -48,7 +48,7 @@
                     <Border Classes="Karte">
                         <StackPanel Spacing="4">
                             <StackPanel Orientation="Horizontal" Spacing="8">
-                                <icons:MaterialIcon Width="24" Height="24" Foreground="{DynamicResource MaterialPrimaryMidBrush}"/>
+                                <icons:MaterialIcon Kind="PackageVariant" Width="24" Height="24" Foreground="{DynamicResource MaterialPrimaryMidBrush}"/>
                                 <TextBlock Text="Teile unter Mindestbestand" FontWeight="SemiBold" VerticalAlignment="Center"/>
                             </StackPanel>
                             <TextBlock Text="{Binding UnterMindestbestandWert}" FontSize="32" FontWeight="Bold"/>
@@ -57,10 +57,11 @@
                     </Border>
                 </Button>
 
+                <!-- Kachel nur zur Anzeige; wird mit #129 (Bestellmaske) anklickbar -->
                 <Border Grid.Row="1" Grid.Column="1" Classes="Karte">
                     <StackPanel Spacing="4">
                         <StackPanel Orientation="Horizontal" Spacing="8">
-                            <icons:MaterialIcon Width="24" Height="24" Foreground="{DynamicResource MaterialPrimaryMidBrush}"/>
+                            <icons:MaterialIcon Kind="TruckDelivery" Width="24" Height="24" Foreground="{DynamicResource MaterialPrimaryMidBrush}"/>
                             <TextBlock Text="Offene Bestellungen" FontWeight="SemiBold" VerticalAlignment="Center"/>
                         </StackPanel>
                         <TextBlock Text="{Binding OffeneBestellungenWert}" FontSize="32" FontWeight="Bold"/>

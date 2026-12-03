@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
+using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using PCVerwaltung.Classes;
@@ -30,6 +31,18 @@ namespace PCVerwaltung.ViewModels
             _weitereListen = weitereListen;
         }
 
+        /// <summary>
+        /// Erstellt das ViewModel mit den globalen Listen der Anwendung.
+        /// </summary>
+        public StartViewModel(Action<Ansicht> oeffnen)
+            : this(oeffnen, App.Rechnungen, App.Bestellungen, App.Lagerbewegungen, AlleTeile,
+                new INotifyCollectionChanged[] { App.Cases, App.CPUs, App.Mainboards, App.Rams, App.SSDs, App.Netzteile })
+        {
+        }
+
+        private static IEnumerable<Komponente> AlleTeile() =>
+            App.Cases.Cast<Komponente>().Concat(App.CPUs).Concat(App.Mainboards).Concat(App.Rams).Concat(App.SSDs).Concat(App.Netzteile);
+
         [ObservableProperty]
         private string _offeneRechnungenWert = "";
 
@@ -54,7 +67,7 @@ namespace PCVerwaltung.ViewModels
         [ObservableProperty]
         private string _offeneBestellungenUntertitel = "";
 
-        private void OnCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
+        private void BeiListeGeaendert(object? sender, NotifyCollectionChangedEventArgs e)
         {
             Aktualisieren();
         }
@@ -67,7 +80,7 @@ namespace PCVerwaltung.ViewModels
             Trennen();
             foreach (var liste in AlleListen())
             {
-                liste.CollectionChanged += OnCollectionChanged;
+                liste.CollectionChanged += BeiListeGeaendert;
             }
 
             Aktualisieren();
@@ -80,7 +93,7 @@ namespace PCVerwaltung.ViewModels
         {
             foreach (var liste in AlleListen())
             {
-                liste.CollectionChanged -= OnCollectionChanged;
+                liste.CollectionChanged -= BeiListeGeaendert;
             }
         }
 

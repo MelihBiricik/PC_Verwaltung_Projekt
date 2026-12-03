@@ -47,7 +47,7 @@ namespace PCVerwaltung.ViewModels
             if (teile == null) throw new ArgumentNullException(nameof(teile));
 
             // Offene Rechnungen: Anzahl und Summe
-            var offeneRechnungen = rechnungen.Where(r => r.IstOffen(rechnungen));
+            var offeneRechnungen = rechnungen.Where(r => r.IstOffen(rechnungen)).ToList();
             var offeneRechnungenAnzahl = offeneRechnungen.Count();
             var offeneRechnungenSumme = offeneRechnungen.Sum(r => r.Endpreis);
 
@@ -59,7 +59,7 @@ namespace PCVerwaltung.ViewModels
             var teileUnterMindestbestand = teile.Count(t => t.UnterMindestbestand);
 
             // Offene Bestellungen (Status == Bestellstatus.Bestellt)
-            var bestellungenBestellt = bestellungen.Where(b => b.Status == Bestellstatus.Bestellt);
+            var bestellungenBestellt = bestellungen.Where(b => b.Status == Bestellstatus.Bestellt).ToList();
             var offeneBestellungenAnzahl = bestellungenBestellt.Count();
             var offeneBestellungenSumme = bestellungenBestellt.Sum(b => b.Gesamtbetrag);
 

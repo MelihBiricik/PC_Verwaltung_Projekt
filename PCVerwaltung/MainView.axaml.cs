@@ -39,7 +39,7 @@ namespace PCVerwaltung
         {
             switch (ansicht)
             {
-                case Ansicht.Start: return new StartView();
+                case Ansicht.Start: return new StartView(_vm);
                 case Ansicht.Gehaeuse:
                     var gehaeuse = new GehaeuseView();
                     gehaeuse.Gespeichert += daten => App.Cases.Add(daten);
