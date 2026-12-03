@@ -79,10 +79,24 @@ namespace PCVerwaltung.ViewModels
         {
             Aktualisieren();
         }
-
         [ObservableProperty]
+        [NotifyCanExecuteChangedFor(nameof(NachbestellenCommand))]
+        [NotifyPropertyChangedFor(nameof(NachbestellenHinweis))]
         private LagerZeile? _ausgewaehlteZeile;
 
+        public string NachbestellenHinweis => AusgewaehlteZeile is null ? "Bitte zuerst ein Teil auswählen." : "Neue Bestellung mit diesem Teil anlegen";
+        public event System.Action<Komponente, int>? NachbestellenAngefordert;
+
+        [RelayCommand(CanExecute = nameof(KannNachbestellen))]
+        private void Nachbestellen()
+        {
+            if (AusgewaehlteZeile is not null)
+            {
+                NachbestellenAngefordert?.Invoke(AusgewaehlteZeile.Teil, AusgewaehlteZeile.Vorschlagsmenge);
+            }
+        }
+
+        private bool KannNachbestellen() => AusgewaehlteZeile is not null;
         // Zeilen-Collection
         public ObservableCollection<LagerZeile> Zeilen { get; } = new ObservableCollection<LagerZeile>();
 

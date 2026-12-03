@@ -20,6 +20,7 @@
             <TextBlock Text="{Binding HinweisText}" FontWeight="Bold" VerticalAlignment="Center"/>
             <Button Content="Zubuchen" Command="{Binding ZubuchenCommand}"/>
             <Button Content="Korrigieren" Command="{Binding KorrigierenCommand}"/>
+            <Button Content="Nachbestellen" Command="{Binding NachbestellenCommand}" ToolTip.Tip="{Binding NachbestellenHinweis}"/>
         </WrapPanel>
 
         <!-- Row 2: DataGrid -->
