@@ -22,6 +22,7 @@ namespace PCVerwaltung.ViewModels
         PcZusammenstellen,
         Rechnung,
         Firmendaten,
+        Einstellungen,
         Umsatz,
         KundeEinpflegen,
         KundenListe,

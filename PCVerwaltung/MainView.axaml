@@ -209,6 +209,14 @@
                                 <TextBlock Text="Firmendaten" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Button>
+                        <Button Classes="nav" Command="{Binding OeffnenCommand}" CommandParameter="{x:Static vm:Ansicht.Einstellungen}"
+                                Classes.aktiv="{Binding AktiveAnsicht, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static vm:Ansicht.Einstellungen}}"
+                                ToolTip.Tip="Einstellungen">
+                            <StackPanel Orientation="Horizontal" Spacing="16">
+                                <icons:MaterialIcon Kind="Cog" Width="24" Height="24"/>
+                                <TextBlock Text="Einstellungen" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
                         </StackPanel>
                     </ScrollViewer>
                 </DockPanel>
