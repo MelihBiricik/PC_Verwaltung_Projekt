@@ -8,12 +8,12 @@ namespace PCVerwaltung.Persistenz
     public static class Datenverwaltung
     {
         /// <summary>
-        /// Lädt Demodaten und speichert die Firma.
+        /// Lädt die Demodaten aus dem Demo-Unterordner (bei Bedarf neu erzeugt) und ersetzt den Bestand.
         /// </summary>
         public static void DemoDatenLaden()
         {
-            Demodaten.Laden();
-            Datenspeicher.FirmaSpeichern(App.Firma);
+            Demodaten.DemoOrdnerSicherstellen();
+            Datenspeicher.AusOrdnerLaden(Demodaten.DemoOrdner);
         }
 
         /// <summary>

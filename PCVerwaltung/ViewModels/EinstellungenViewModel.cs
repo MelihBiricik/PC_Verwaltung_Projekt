@@ -24,7 +24,7 @@ namespace PCVerwaltung.ViewModels
 
         private void DarstellungSetzen(Darstellung darstellung)
         {
-            App.Einstellungen = new Einstellungen(darstellung);
+            App.Einstellungen = App.Einstellungen.MitDarstellung(darstellung);
             OnPropertyChanged(nameof(IstHell));
             OnPropertyChanged(nameof(IstDunkel));
             OnPropertyChanged(nameof(IstSystem));
