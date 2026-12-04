@@ -81,6 +81,19 @@ namespace PCVerwaltung
             });
         }
 
+        /// <summary>Schreibt den Demo-Ordner; ein Schreibfehler wird gemeldet statt die App zu beenden.</summary>
+        private static void DemoOrdnerBereitstellen()
+        {
+            try
+            {
+                Demodaten.DemoOrdnerSchreiben();
+            }
+            catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException)
+            {
+                Datenspeicher.Meldungen.Add($"Demo-Daten konnten nicht bereitgestellt werden: {ex.Message}");
+            }
+        }
+
         private static async Task MeldungenAnzeigen(MainView fenster)
         {
             if (Datenspeicher.Meldungen.Count == 0)
@@ -101,7 +114,7 @@ namespace PCVerwaltung
                 Datenspeicher.AllesLaden();
                 EinstellungenOhneSpeichern(Datenspeicher.EinstellungenLaden());
                 Themenwechsel.Anwenden(Einstellungen.Darstellung);
-                Demodaten.DemoOrdnerSchreiben();
+                DemoOrdnerBereitstellen();
                 bool ersterStartFrage = Demodaten.ErstenStartFragen(Einstellungen);
                 Datenspeicher.AenderungenVerbinden();
                 Datenspeicher.FehlerAufgetreten += FehlerAnzeigen;

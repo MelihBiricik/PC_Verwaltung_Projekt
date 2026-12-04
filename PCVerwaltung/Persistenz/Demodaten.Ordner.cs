@@ -23,23 +23,23 @@ public static partial class Demodaten
         // Beim Erzeugen laufen die Nummernzähler hoch; die echten Nummern dürfen davon nicht betroffen sein.
         int rechnungsStand = Rechnung.ZaehlerStand();
         int bestellStand = Bestellung.ZaehlerStand();
-        var b = Erzeugen();
+        var bestand = Erzeugen();
         Rechnung.ZaehlerWiederherstellen(rechnungsStand);
         Bestellung.ZaehlerWiederherstellen(bestellStand);
-        string o = DemoOrdner;
-        JsonSpeicher.Speichern("gehaeuse.json", b.Cases.Select(GehaeuseDatensatz.AusModell), o);
-        JsonSpeicher.Speichern("cpus.json", b.CPUs.Select(CpuDatensatz.AusModell), o);
-        JsonSpeicher.Speichern("mainboards.json", b.Mainboards.Select(MainboardDatensatz.AusModell), o);
-        JsonSpeicher.Speichern("rams.json", b.Rams.Select(RamDatensatz.AusModell), o);
-        JsonSpeicher.Speichern("ssds.json", b.SSDs.Select(SsdDatensatz.AusModell), o);
-        JsonSpeicher.Speichern("netzteile.json", b.Netzteile.Select(NetzteilDatensatz.AusModell), o);
-        JsonSpeicher.Speichern("kunden.json", b.Kunden.Select(KundeDatensatz.AusModell), o);
-        JsonSpeicher.Speichern("pcs.json", b.PCs.Select(PcDatensatz.AusModell), o);
-        JsonSpeicher.Speichern("rechnungen.json", b.Rechnungen.Select(RechnungDatensatz.AusModell), o);
-        JsonSpeicher.Speichern("lagerbewegungen.json", b.Lagerbewegungen.Select(LagerbewegungDatensatz.AusModell), o);
-        JsonSpeicher.Speichern("lieferanten.json", b.Lieferanten.Select(LieferantDatensatz.AusModell), o);
-        JsonSpeicher.Speichern("bestellungen.json", b.Bestellungen.Select(BestellungDatensatz.AusModell), o);
-        JsonSpeicher.Speichern("firma.json", new[] { FirmaDatensatz.AusModell(b.Firma) }, o);
+        string ordner = DemoOrdner;
+        JsonSpeicher.Speichern("gehaeuse.json", bestand.Cases.Select(GehaeuseDatensatz.AusModell), ordner);
+        JsonSpeicher.Speichern("cpus.json", bestand.CPUs.Select(CpuDatensatz.AusModell), ordner);
+        JsonSpeicher.Speichern("mainboards.json", bestand.Mainboards.Select(MainboardDatensatz.AusModell), ordner);
+        JsonSpeicher.Speichern("rams.json", bestand.Rams.Select(RamDatensatz.AusModell), ordner);
+        JsonSpeicher.Speichern("ssds.json", bestand.SSDs.Select(SsdDatensatz.AusModell), ordner);
+        JsonSpeicher.Speichern("netzteile.json", bestand.Netzteile.Select(NetzteilDatensatz.AusModell), ordner);
+        JsonSpeicher.Speichern("kunden.json", bestand.Kunden.Select(KundeDatensatz.AusModell), ordner);
+        JsonSpeicher.Speichern("pcs.json", bestand.PCs.Select(PcDatensatz.AusModell), ordner);
+        JsonSpeicher.Speichern("rechnungen.json", bestand.Rechnungen.Select(RechnungDatensatz.AusModell), ordner);
+        JsonSpeicher.Speichern("lagerbewegungen.json", bestand.Lagerbewegungen.Select(LagerbewegungDatensatz.AusModell), ordner);
+        JsonSpeicher.Speichern("lieferanten.json", bestand.Lieferanten.Select(LieferantDatensatz.AusModell), ordner);
+        JsonSpeicher.Speichern("bestellungen.json", bestand.Bestellungen.Select(BestellungDatensatz.AusModell), ordner);
+        JsonSpeicher.Speichern("firma.json", new[] { FirmaDatensatz.AusModell(bestand.Firma) }, ordner);
     }
 
     /// <summary>Prüft, ob alle Demo-Dateien vorhanden und lesbares JSON sind.</summary>

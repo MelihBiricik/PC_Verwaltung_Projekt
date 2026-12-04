@@ -74,6 +74,21 @@ namespace PCVerwaltung.Tests
         }
 
         [Fact]
+        public void DemoOrdnerSchreibenLaesstNummernzaehlerUnveraendert()
+        {
+            MitTempOrdner(_ =>
+            {
+                int rechnungsStand = Rechnung.ZaehlerStand();
+                int bestellStand = Bestellung.ZaehlerStand();
+
+                Demodaten.DemoOrdnerSchreiben();
+
+                Assert.Equal(rechnungsStand, Rechnung.ZaehlerStand());
+                Assert.Equal(bestellStand, Bestellung.ZaehlerStand());
+            });
+        }
+
+        [Fact]
         public void DemoDatenLadenUebernimmtDatenAusDemoOrdner()
         {
             MitTempOrdner(_ =>
