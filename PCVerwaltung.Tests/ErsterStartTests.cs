@@ -1,53 +1,171 @@
 using System;
 using System.IO;
-using Xunit;
+using PCVerwaltung.Classes;
 using PCVerwaltung.Persistenz;
+using Xunit;
 
 namespace PCVerwaltung.Tests
 {
-    [Collection("Persistenz")]
+    [Collection("Lagerbuch")]
     public class ErsterStartTests
     {
-        [Fact]
-        public void ErsterStartMitLeerenDateienIstTrue()
+        /// <summary>Führt eine Aktion in einem frischen Temp-Datenordner mit leeren Listen aus und räumt danach auf.</summary>
+        private static void MitTempOrdner(Action<string> aktion)
         {
-            string originalOrdner = JsonSpeicher.Ordner;
-            string tempPath = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString());
-
+            string original = JsonSpeicher.Ordner;
+            string temp = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString());
             try
             {
-                JsonSpeicher.OrdnerSetzen(tempPath);
-                Directory.CreateDirectory(tempPath);
-
-                Assert.True(Demodaten.IstErsterStart());
+                JsonSpeicher.OrdnerSetzen(temp);
+                Directory.CreateDirectory(temp);
+                Datenverwaltung.AlleDatenZuruecksetzen();
+                aktion(temp);
             }
             finally
             {
-                JsonSpeicher.OrdnerSetzen(originalOrdner);
-                Directory.Delete(tempPath, recursive: true);
+                Datenverwaltung.AlleDatenZuruecksetzen();
+                JsonSpeicher.OrdnerSetzen(original);
+                if (Directory.Exists(temp))
+                    Directory.Delete(temp, recursive: true);
             }
         }
 
         [Fact]
-        public void ErsterStartNachAnlegenEinerDateiIstFalse()
+        public void FragenBeiLeerenListenUndOhneFlag()
         {
-            string originalOrdner = JsonSpeicher.Ordner;
-            string tempPath = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString());
+            MitTempOrdner(_ => Assert.True(Demodaten.ErstenStartFragen(Einstellungen.Standard)));
+        }
 
-            try
+        [Fact]
+        public void NichtFragenWennFlagGesetzt()
+        {
+            MitTempOrdner(_ => Assert.False(Demodaten.ErstenStartFragen(Einstellungen.Standard.MitErsterStartBeantwortet())));
+        }
+
+        [Fact]
+        public void NichtFragenBeiVorhandenenDatenUndDatenBleiben()
+        {
+            MitTempOrdner(_ =>
             {
-                JsonSpeicher.OrdnerSetzen(tempPath);
-                Directory.CreateDirectory(tempPath);
+                var cpu = Demodaten.Erzeugen().CPUs[0];
+                App.CPUs.Add(cpu);
 
-                File.WriteAllText(Path.Combine(tempPath, "cpus.json"), "[]");
+                Assert.False(Demodaten.ErstenStartFragen(Einstellungen.Standard));
+                Assert.Single(App.CPUs);
+            });
+        }
 
-                Assert.False(Demodaten.IstErsterStart());
-            }
-            finally
+        [Fact]
+        public void DemoOrdnerSchreibenErzeugtAlleDateienUndLaesstEchteDateienUnberuehrt()
+        {
+            MitTempOrdner(temp =>
             {
-                JsonSpeicher.OrdnerSetzen(originalOrdner);
-                Directory.Delete(tempPath, recursive: true);
-            }
+                string echt = Path.Combine(temp, "cpus.json");
+                File.WriteAllText(echt, "[]");
+
+                Demodaten.DemoOrdnerSchreiben();
+
+                Assert.Equal("[]", File.ReadAllText(echt));
+                Assert.True(Demodaten.DemoOrdnerGueltig());
+                Assert.True(File.Exists(Path.Combine(temp, "Demo", "cpus.json")));
+                Assert.True(File.Exists(Path.Combine(temp, "Demo", "firma.json")));
+                Assert.False(File.Exists(Path.Combine(temp, "kunden.json")));
+            });
+        }
+
+        [Fact]
+        public void DemoOrdnerSchreibenLaesstNummernzaehlerUnveraendert()
+        {
+            MitTempOrdner(_ =>
+            {
+                int rechnungsStand = Rechnung.ZaehlerStand();
+                int bestellStand = Bestellung.ZaehlerStand();
+
+                Demodaten.DemoOrdnerSchreiben();
+
+                Assert.Equal(rechnungsStand, Rechnung.ZaehlerStand());
+                Assert.Equal(bestellStand, Bestellung.ZaehlerStand());
+            });
+        }
+
+        [Fact]
+        public void DemoDatenLadenUebernimmtDatenAusDemoOrdner()
+        {
+            MitTempOrdner(_ =>
+            {
+                Demodaten.DemoOrdnerSchreiben();
+
+                Datenverwaltung.DemoDatenLaden();
+
+                Assert.NotEmpty(App.CPUs);
+                Assert.NotEmpty(App.Kunden);
+                Assert.NotEmpty(App.PCs);
+                Assert.NotEmpty(App.Rechnungen);
+                Assert.True(File.Exists(Path.Combine(JsonSpeicher.Ordner, "cpus.json")));
+            });
+        }
+
+        [Fact]
+        public void FehlenderDemoOrdnerWirdNeuErzeugt()
+        {
+            MitTempOrdner(temp =>
+            {
+                Assert.False(Demodaten.DemoOrdnerGueltig());
+
+                Datenverwaltung.DemoDatenLaden();
+
+                Assert.True(Directory.Exists(Path.Combine(temp, "Demo")));
+                Assert.NotEmpty(App.CPUs);
+            });
+        }
+
+        [Fact]
+        public void DefekterDemoOrdnerWirdNeuErzeugt()
+        {
+            MitTempOrdner(temp =>
+            {
+                Demodaten.DemoOrdnerSchreiben();
+                File.WriteAllText(Path.Combine(temp, "Demo", "cpus.json"), "{kaputt");
+                Assert.False(Demodaten.DemoOrdnerGueltig());
+
+                Demodaten.DemoOrdnerSicherstellen();
+
+                Assert.True(Demodaten.DemoOrdnerGueltig());
+            });
+        }
+
+        [Fact]
+        public void AlteEinstellungenOhneFlagLadenMitFalse()
+        {
+            MitTempOrdner(temp =>
+            {
+                File.WriteAllText(Path.Combine(temp, "einstellungen.json"), "[{\"Darstellung\":\"Dunkel\"}]");
+
+                var einstellungen = Datenspeicher.EinstellungenLaden();
+
+                Assert.Equal(Darstellung.Dunkel, einstellungen.Darstellung);
+                Assert.False(einstellungen.ErsterStartBeantwortet);
+            });
+        }
+
+        [Fact]
+        public void FlagWirdGespeichertUndGeladen()
+        {
+            MitTempOrdner(_ =>
+            {
+                Datenspeicher.EinstellungenSpeichern(Einstellungen.Standard.MitErsterStartBeantwortet());
+
+                Assert.True(Datenspeicher.EinstellungenLaden().ErsterStartBeantwortet);
+            });
+        }
+
+        [Fact]
+        public void MitDarstellungBehaeltDasFlag()
+        {
+            var e = Einstellungen.Standard.MitErsterStartBeantwortet().MitDarstellung(Darstellung.Hell);
+
+            Assert.True(e.ErsterStartBeantwortet);
+            Assert.Equal(Darstellung.Hell, e.Darstellung);
         }
     }
 }

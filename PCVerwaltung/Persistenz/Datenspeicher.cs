@@ -160,11 +160,13 @@ namespace PCVerwaltung.Persistenz
                 FehlerAufgetreten?.Invoke(meldung);
             }
         }
+        /// <summary>Flag, um das automatische Speichern zu pausieren.</summary>
+        private static bool _speichernPausiert;
 
         private static void VerbindeSpeichern<TModell, TDatensatz>(
             ObservableCollection<TModell> sammlung, string dateiname, Func<TModell, TDatensatz> ausModell)
         {
-            sammlung.CollectionChanged += (_, _) => DateiSpeichern(sammlung, dateiname, ausModell);
+            sammlung.CollectionChanged += (_, _) => { if (!_speichernPausiert) DateiSpeichern(sammlung, dateiname, ausModell); };
         }
     }
 }

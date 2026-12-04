@@ -539,5 +539,11 @@ namespace PCVerwaltung.Classes
                 }
             } while (Interlocked.CompareExchange(ref _zaehler, letzteNummer, aktuell) != aktuell);
         }
+
+        /// <summary>Gibt den aktuellen Stand des Nummernzählers zurück.</summary>
+        internal static int ZaehlerStand() => Volatile.Read(ref _zaehler);
+
+        /// <summary>Setzt den Nummernzähler auf einen früheren Stand zurück (z. B. nach dem Erzeugen von Demo-Daten).</summary>
+        internal static void ZaehlerWiederherstellen(int stand) => Volatile.Write(ref _zaehler, stand);
     }
 }

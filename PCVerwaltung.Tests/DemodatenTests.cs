@@ -7,6 +7,7 @@ using PCVerwaltung.Persistenz;
 
 namespace PCVerwaltung.Tests
 {
+    [Collection("Lagerbuch")]
     public class DemodatenTests
     {
         private static DemoBestand _demoBestand;

@@ -40,11 +40,13 @@ namespace PCVerwaltung.Persistenz
         /// </summary>
         /// <typeparam name="T">Der Typ der Daten.</typeparam>
         /// <param name="dateiname">Der Name der Datei.</param>
+        /// <param name="ordner">Der Ordnerpfad. Wenn null, wird der Standardordner verwendet.</param>
         /// <returns>Eine Liste der geladenen Daten oder null, wenn die Datei fehlt.</returns>
-        public static List<T>? Laden<T>(string dateiname)
+        public static List<T>? Laden<T>(string dateiname, string? ordner = null)
         {
-            Directory.CreateDirectory(Ordner);
-            string pfad = Path.Combine(Ordner, dateiname);
+            string pfadOrdner = ordner ?? Ordner;
+            Directory.CreateDirectory(pfadOrdner);
+            string pfad = Path.Combine(pfadOrdner, dateiname);
             if (!File.Exists(pfad))
             {
                 return null;
@@ -59,10 +61,12 @@ namespace PCVerwaltung.Persistenz
         /// <typeparam name="T">Der Typ der Daten.</typeparam>
         /// <param name="dateiname">Der Name der Datei.</param>
         /// <param name="daten">Die zu speichernden Daten.</param>
-        public static void Speichern<T>(string dateiname, IEnumerable<T> daten)
+        /// <param name="ordner">Der Ordnerpfad. Wenn null, wird der Standardordner verwendet.</param>
+        public static void Speichern<T>(string dateiname, IEnumerable<T> daten, string? ordner = null)
         {
-            Directory.CreateDirectory(Ordner);
-            string ziel = Path.Combine(Ordner, dateiname);
+            string pfadOrdner = ordner ?? Ordner;
+            Directory.CreateDirectory(pfadOrdner);
+            string ziel = Path.Combine(pfadOrdner, dateiname);
             string temp = ziel + ".tmp";
             string jsonText = JsonSerializer.Serialize(daten, _jsonOptions);
             File.WriteAllText(temp, jsonText, new System.Text.UTF8Encoding(false));

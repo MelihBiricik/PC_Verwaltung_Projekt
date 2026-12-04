@@ -81,6 +81,19 @@ namespace PCVerwaltung
             });
         }
 
+        /// <summary>Schreibt den Demo-Ordner; ein Schreibfehler wird gemeldet statt die App zu beenden.</summary>
+        private static void DemoOrdnerBereitstellen()
+        {
+            try
+            {
+                Demodaten.DemoOrdnerSchreiben();
+            }
+            catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException)
+            {
+                Datenspeicher.Meldungen.Add($"Demo-Daten konnten nicht bereitgestellt werden: {ex.Message}");
+            }
+        }
+
         private static async Task MeldungenAnzeigen(MainView fenster)
         {
             if (Datenspeicher.Meldungen.Count == 0)
@@ -98,30 +111,38 @@ namespace PCVerwaltung
 
             if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
             {
-                bool erstStart = Demodaten.IstErsterStart();
                 Datenspeicher.AllesLaden();
                 EinstellungenOhneSpeichern(Datenspeicher.EinstellungenLaden());
                 Themenwechsel.Anwenden(Einstellungen.Darstellung);
+                DemoOrdnerBereitstellen();
+                bool ersterStartFrage = Demodaten.ErstenStartFragen(Einstellungen);
                 Datenspeicher.AenderungenVerbinden();
                 Datenspeicher.FehlerAufgetreten += FehlerAnzeigen;
 
                 var fenster = new MainView();
-                fenster.Opened += async (_, _) => { if (erstStart) await ErstenStartBehandeln(fenster); await MeldungenAnzeigen(fenster); };
+                fenster.Opened += async (_, _) => await FensterGeoeffnet(fenster, ersterStartFrage);
                 desktop.MainWindow = fenster;
             }
 
             base.OnFrameworkInitializationCompleted();
         }
 
-        /// <summary>Behandelt den ersten Start der Anwendung, fragt den Benutzer, ob Demo-Daten geladen werden sollen, und speichert die Firmendaten.</summary>
+        private static async Task FensterGeoeffnet(MainView fenster, bool ersterStartFrage)
+        {
+            if (ersterStartFrage)
+                await ErstenStartBehandeln(fenster);
+            await MeldungenAnzeigen(fenster);
+        }
+
+        /// <summary>Fragt, ob mit Demo-Daten gestartet werden soll; Schließen des Dialogs zählt als Nein. Danach gilt die Frage als beantwortet.</summary>
         private static async Task ErstenStartBehandeln(MainView fenster)
         {
             bool demo = await Dialogs.Bestaetigen(fenster, "Erster Start", "Mit Demo-Daten starten?\nBei Nein startet die App mit leeren Listen.");
             if (demo)
             {
-                Demodaten.Laden();
+                Datenverwaltung.DemoDatenLaden();
             }
-            Datenspeicher.FirmaSpeichern(Firma);
+            Einstellungen = Einstellungen.MitErsterStartBeantwortet();
         }
     }
 }

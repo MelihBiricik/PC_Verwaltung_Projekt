@@ -41,7 +41,7 @@ namespace PCVerwaltung
         private void BeimThemaUmschaltenKlicken(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
         {
             var neu = Themenwechsel.IstDunkel() ? Darstellung.Hell : Darstellung.Dunkel;
-            App.Einstellungen = new Einstellungen(neu);
+            App.Einstellungen = App.Einstellungen.MitDarstellung(neu);
         }
 
         private object AnsichtErstellen(Ansicht ansicht)

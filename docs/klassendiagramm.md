@@ -58,6 +58,9 @@ classDiagram
     }
     class Einstellungen {
         +Darstellung Darstellung
+        +bool ErsterStartBeantwortet
+        +MitDarstellung(Darstellung) Einstellungen
+        +MitErsterStartBeantwortet() Einstellungen
         +Standard Einstellungen$
     }
     class Bestellstatus {
@@ -298,9 +301,9 @@ Gespeichert wird als JSON (`PCVerwaltung/Persistenz/`). Die Modellklassen werden
 
 - `JsonSpeicher` (static): liest und schreibt die JSON-Dateien.
 - `Datenspeicher` (static partial, `Datenspeicher*.cs`): lädt und speichert die Daten der statischen Listen in `App`.
-- `Demodaten` (static partial, `Demodaten*.cs`) mit `DemoBestand`: erzeugt den erfundenen Beispielbestand nur im Code (`Erzeugen()`); `Laden()` füllt beim ersten Start ohne Datendateien alle `App`-Listen (Teile, Kunden, Lieferanten, PCs, Bestellungen, Rechnungen, Lagerbewegungen, Firma).
+- `Demodaten` (static partial, `Demodaten*.cs`) mit `DemoBestand`: erzeugt den erfundenen Beispielbestand nur im Code (`Erzeugen()`); `DemoOrdnerSchreiben()` legt bei jedem Start `<Datenordner>/Demo/*.json` neu an; `Datenverwaltung.DemoDatenLaden()` übernimmt sie über `Datenspeicher.AusOrdnerLaden`; `ErstenStartFragen` = Flag nicht gesetzt und alle Listen leer.
 - Bauteile: `GehaeuseDatensatz`, `CpuDatensatz`, `MainboardDatensatz`, `RamDatensatz`, `SsdDatensatz`, `NetzteilDatensatz`.
-- `KundeDatensatz`, `LieferantDatensatz` (`lieferanten.json`), `BestellungDatensatz`/`BestellpositionDatensatz` (`bestellungen.json`, Teile per Id), `FirmaDatensatz`, `EinstellungenDatensatz` (`einstellungen.json`, fehlende Datei = System).
+- `KundeDatensatz`, `LieferantDatensatz` (`lieferanten.json`), `BestellungDatensatz`/`BestellpositionDatensatz` (`bestellungen.json`, Teile per Id), `FirmaDatensatz`, `EinstellungenDatensatz` (`einstellungen.json`, fehlende Datei = System, fehlendes `ErsterStartBeantwortet` = false).
 - `PcDatensatz` verweist per `Guid` auf die sechs Bauteile.
 - `RechnungDatensatz` verweist per `Guid` auf Kunde und (optional) PC; Teile-Rechnungen speichern `ArtikelpositionDatensatz` (Teil-Id, Menge, Einzelpreis), alte Rechnungen ohne dieses Feld laden als PC-Rechnung.
 - Hilfsklassen: `FinanzierungJsonConverter`, `PreisHilfe`.

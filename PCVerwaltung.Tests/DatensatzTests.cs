@@ -5,6 +5,7 @@ using Xunit;
 
 namespace PCVerwaltung.Tests;
 
+[Collection("Lagerbuch")]
 public class DatensatzTests
 {
     // Serialisiert nach JSON und liest wieder ein (ohne Dateisystem).
