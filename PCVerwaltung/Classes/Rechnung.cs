@@ -162,6 +162,8 @@ namespace PCVerwaltung.Classes
             PflichtfelderPruefen(kunde, pc, artikelListe);
             AnzahlUndRabattPruefen(anzahl, rabattProzent);
             KonditionenPruefen(finanzierung, jahreszins, laufzeitMonate);
+            if (pcEinkaufsPreis < 0)
+                throw new ArgumentException("Der Einkaufspreis des PCs darf nicht negativ sein.", nameof(pcEinkaufsPreis));
             Anzahl = anzahl;
             RabattProzent = rabattProzent;
             Faellig = faellig;
