@@ -80,11 +80,13 @@ namespace PCVerwaltung.Tests
             {
                 int rechnungsStand = Rechnung.ZaehlerStand();
                 int bestellStand = Bestellung.ZaehlerStand();
+                int angebotStand = Angebot.ZaehlerStand();
 
                 Demodaten.DemoOrdnerSchreiben();
 
                 Assert.Equal(rechnungsStand, Rechnung.ZaehlerStand());
                 Assert.Equal(bestellStand, Bestellung.ZaehlerStand());
+                Assert.Equal(angebotStand, Angebot.ZaehlerStand());
             });
         }
 

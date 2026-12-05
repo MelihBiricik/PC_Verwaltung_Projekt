@@ -24,7 +24,7 @@ namespace PCVerwaltung.Persistenz
         };
 
         /// <summary>Optionale Dateien, die im Backup fehlen dürfen (ältere Backups).</summary>
-        public static readonly IReadOnlyList<string> OptionaleDatenDateien = new[] { "mahnungen.json" };
+        public static readonly IReadOnlyList<string> OptionaleDatenDateien = new[] { "mahnungen.json", "angebote.json" };
 
         /// <summary>
         /// Erstellt ein ZIP-Backup der Datendateien im angegebenen Ziel.

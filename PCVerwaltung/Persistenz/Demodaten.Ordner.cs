@@ -23,9 +23,11 @@ public static partial class Demodaten
         // Beim Erzeugen laufen die Nummernzähler hoch; die echten Nummern dürfen davon nicht betroffen sein.
         int rechnungsStand = Rechnung.ZaehlerStand();
         int bestellStand = Bestellung.ZaehlerStand();
+        int angebotStand = Angebot.ZaehlerStand();
         var bestand = Erzeugen();
         Rechnung.ZaehlerWiederherstellen(rechnungsStand);
         Bestellung.ZaehlerWiederherstellen(bestellStand);
+        Angebot.ZaehlerWiederherstellen(angebotStand);
         string ordner = DemoOrdner;
         JsonSpeicher.Speichern("gehaeuse.json", bestand.Cases.Select(GehaeuseDatensatz.AusModell), ordner);
         JsonSpeicher.Speichern("cpus.json", bestand.CPUs.Select(CpuDatensatz.AusModell), ordner);
@@ -39,6 +41,7 @@ public static partial class Demodaten
         JsonSpeicher.Speichern("lagerbewegungen.json", bestand.Lagerbewegungen.Select(LagerbewegungDatensatz.AusModell), ordner);
         JsonSpeicher.Speichern("lieferanten.json", bestand.Lieferanten.Select(LieferantDatensatz.AusModell), ordner);
         JsonSpeicher.Speichern("bestellungen.json", bestand.Bestellungen.Select(BestellungDatensatz.AusModell), ordner);
+        JsonSpeicher.Speichern("angebote.json", System.Array.Empty<AngebotDatensatz>(), ordner);
         JsonSpeicher.Speichern("firma.json", new[] { FirmaDatensatz.AusModell(bestand.Firma) }, ordner);
     }
 
