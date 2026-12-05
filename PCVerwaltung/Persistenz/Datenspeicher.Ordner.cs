@@ -20,6 +20,7 @@ namespace PCVerwaltung.Persistenz
             BestellungenSpeichern();
             MahnungenSpeichern();
             AngeboteSpeichern();
+            LagerwerteSpeichern();
             FirmaSpeichern(App.Firma);
         }
 

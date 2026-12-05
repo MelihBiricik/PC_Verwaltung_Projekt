@@ -34,6 +34,8 @@ namespace PCVerwaltung
 
         public static ObservableCollection<Angebot> Angebote { get; } = new();
 
+        public static ObservableCollection<Lagerwertstand> Lagerwerte { get; } = new();
+
         public static ObservableCollection<PC> PCs { get; } = new();
 
         public static ObservableCollection<Rechnung> Rechnungen { get; } = new();
@@ -121,6 +123,9 @@ namespace PCVerwaltung
                 DemoOrdnerBereitstellen();
                 bool ersterStartFrage = Demodaten.ErstenStartFragen(Einstellungen);
                 Datenspeicher.AenderungenVerbinden();
+                // Beim ersten Start erst nach der Demo-Frage, sonst wäre der Tageswert 0.
+                if (!ersterStartFrage)
+                    Lagerwertverlauf.HeutigenSchnappschussAnlegen();
                 Datenspeicher.FehlerAufgetreten += FehlerAnzeigen;
 
                 var fenster = new MainView();
@@ -147,6 +152,7 @@ namespace PCVerwaltung
                 Datenverwaltung.DemoDatenLaden();
             }
             Einstellungen = Einstellungen.MitErsterStartBeantwortet();
+            Lagerwertverlauf.HeutigenSchnappschussAnlegen();
         }
     }
 }

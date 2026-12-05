@@ -122,6 +122,10 @@ classDiagram
         +string Referenz
         +string Bemerkung
     }
+    class Lagerwertstand {
+        +DateTime Datum
+        +decimal Wert
+    }
     class Komponente {
         <<abstract>>
         +Guid Id
