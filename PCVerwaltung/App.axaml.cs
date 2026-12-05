@@ -30,6 +30,8 @@ namespace PCVerwaltung
 
         public static ObservableCollection<Bestellung> Bestellungen { get; } = new();
 
+        public static ObservableCollection<Mahnung> Mahnungen { get; } = new();
+
         public static ObservableCollection<PC> PCs { get; } = new();
 
         public static ObservableCollection<Rechnung> Rechnungen { get; } = new();

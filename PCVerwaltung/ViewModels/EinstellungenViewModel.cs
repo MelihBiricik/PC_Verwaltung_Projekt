@@ -31,6 +31,22 @@ namespace PCVerwaltung.ViewModels
             OnPropertyChanged(nameof(IstSystem));
         }
 
+        // Verzugszinsprozent-Eigenschaft mit Validierung (0 bis 20)
+        public decimal VerzugszinsProzent
+        {
+            get => App.Einstellungen.VerzugszinsProzent;
+            set
+            {
+                if (value < 0 || value > 20)
+                {
+                    OnPropertyChanged(nameof(VerzugszinsProzent));
+                    return;
+                }
+                App.Einstellungen = App.Einstellungen.MitVerzugszinsProzent(value);
+                OnPropertyChanged(nameof(VerzugszinsProzent));
+            }
+        }
+
         // Events
         public event Func<string, string, Task>? MeldungAnzeigen;
         public event Func<string, string, Task<bool>>? BestaetigungAnfordern;

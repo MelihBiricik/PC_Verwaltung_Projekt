@@ -18,26 +18,38 @@ namespace PCVerwaltung.Classes
         public bool ErsterStartBeantwortet { get; }
 
         /// <summary>
+        /// Ruft den Verzugszinssatz in Prozent ab.
+        /// </summary>
+        public decimal VerzugszinsProzent { get; }
+
+        /// <summary>
         /// Initialisiert eine neue Instanz der Einstellungen-Klasse.
         /// </summary>
         /// <param name="darstellung">Die zu verwendende Darstellung.</param>
         /// <param name="ersterStartBeantwortet">Gibt an, ob der erste Start beantwortet wurde.</param>
-        /// <exception cref="ArgumentException">Wird ausgelöst, wenn die Darstellung ungültig ist.</exception>
-        public Einstellungen(Darstellung darstellung, bool ersterStartBeantwortet = false)
+        /// <param name="verzugszinsProzent">Der Verzugszinssatz in Prozent (Standard: 5).</param>
+        /// <exception cref="ArgumentException">Wird ausgelöst, wenn die Darstellung oder der Verzugszinssatz ungültig ist.</exception>
+        public Einstellungen(Darstellung darstellung, bool ersterStartBeantwortet = false, decimal verzugszinsProzent = 5m)
         {
             if (!Enum.IsDefined(darstellung))
             {
                 throw new ArgumentException("Ungültige Darstellung.");
             }
 
+            if (verzugszinsProzent < 0 || verzugszinsProzent > 20)
+            {
+                throw new ArgumentException("Der Verzugszins muss zwischen 0 und 20 Prozent liegen.");
+            }
+
             Darstellung = darstellung;
             ErsterStartBeantwortet = ersterStartBeantwortet;
+            VerzugszinsProzent = verzugszinsProzent;
         }
 
         /// <summary>
         /// Gibt die Standard-Einstellungen zurück.
         /// </summary>
-        public static Einstellungen Standard => new(Darstellung.System, false);
+        public static Einstellungen Standard => new(Darstellung.System, false, 5m);
 
         /// <summary>
         /// Erstellt eine neue Instanz mit geänderter Darstellung.
@@ -46,7 +58,7 @@ namespace PCVerwaltung.Classes
         /// <returns>Neue Einstellungen-Instanz.</returns>
         public Einstellungen MitDarstellung(Darstellung darstellung)
         {
-            return new Einstellungen(darstellung, ErsterStartBeantwortet);
+            return new Einstellungen(darstellung, ErsterStartBeantwortet, VerzugszinsProzent);
         }
 
         /// <summary>
@@ -55,7 +67,17 @@ namespace PCVerwaltung.Classes
         /// <returns>Neue Einstellungen-Instanz.</returns>
         public Einstellungen MitErsterStartBeantwortet()
         {
-            return new Einstellungen(Darstellung, true);
+            return new Einstellungen(Darstellung, true, VerzugszinsProzent);
+        }
+
+        /// <summary>
+        /// Erstellt eine neue Instanz mit geändertem Verzugszinssatz.
+        /// </summary>
+        /// <param name="verzugszinsProzent">Der neue Verzugszinssatz in Prozent.</param>
+        /// <returns>Neue Einstellungen-Instanz.</returns>
+        public Einstellungen MitVerzugszinsProzent(decimal verzugszinsProzent)
+        {
+            return new Einstellungen(Darstellung, ErsterStartBeantwortet, verzugszinsProzent);
         }
 
         /// <summary>
@@ -64,7 +86,7 @@ namespace PCVerwaltung.Classes
         /// <returns>Die Zeichenfolgendarstellung.</returns>
         public override string ToString()
         {
-            return $"Darstellung: {Darstellung}, ErsterStart beantwortet: {ErsterStartBeantwortet}";
+            return $"Darstellung: {Darstellung}, ErsterStart beantwortet: {ErsterStartBeantwortet}, Verzugszins: {VerzugszinsProzent} %";
         }
     }
 }
