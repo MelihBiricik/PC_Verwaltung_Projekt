@@ -1,0 +1,91 @@
+using System;
+using System.Collections.Generic;
+using PCVerwaltung.Classes;
+using Xunit;
+
+namespace PCVerwaltung.Tests;
+
+[Collection("Lagerbuch")]
+public class GewinnberechnungTests
+{
+    private static Kunde NeuerKunde() => new Kunde("Muster", "12345", "Berlin");
+
+    private static CPU NeueCpu() => new CPU("AMD", "5600X", 150m, 200m, 3.7, SockelTyp.AM4);
+
+    private static PC NeuerPc()
+    {
+        var gehaeuse = new Case("NZXT", "H5", 60m, 100m, Formfaktor.ATX);
+        var cpu = NeueCpu();
+        var mainboard = new Mainboard("MSI", "B550", 40m, 50m, Formfaktor.ATX, SockelTyp.AM4, RamTyp.DDR4, 4);
+        var ram = new Ram("Corsair", "Vengeance", 50m, 80m, 16, RamTyp.DDR4, 3200, 2);
+        var ssd = new SSD("Samsung", "980", 40m, 70m, 1000, SsdSchnittstelle.NVMe);
+        var netzteil = new Netzteil("be quiet!", "Pure Power", 60m, 90m, 650, Effizienz.Gold);
+        return new PC(gehaeuse, cpu, mainboard, ram, ssd, netzteil, 50m, "Test-PC");
+    }
+
+    private static Rechnung NeueTeileRechnung(CPU cpu) =>
+        new Rechnung(NeuerKunde(), null, Finanzierung.Barkauf, 1, 0, null, 0, 0, new List<Artikelposition> { new Artikelposition(cpu, 2, 200m) });
+
+    [Fact]
+    public void NeueTeileRechnung_SpeichertEinkaufspreis()
+    {
+        var cpu = NeueCpu();
+        var r = NeueTeileRechnung(cpu);
+
+        Assert.Equal(150m, r.Artikelpositionen[0].EinkaufsPreis);
+        Assert.False(Gewinnberechnung.IstGeschaetzt(r));
+        Assert.Equal(r.Nettosumme - 300m, Gewinnberechnung.Gewinn(r));
+    }
+
+    [Fact]
+    public void SpaetereEkAenderung_AendertGewinnNichtMehr()
+    {
+        var cpu = NeueCpu();
+        var r = NeueTeileRechnung(cpu);
+        decimal vorher = Gewinnberechnung.Gewinn(r);
+
+        cpu.EinkaufspreisAendern(180m);
+
+        Assert.Equal(vorher, Gewinnberechnung.Gewinn(r));
+    }
+
+    [Fact]
+    public void AlteTeileRechnung_OhneEk_IstGeschaetzt()
+    {
+        var cpu = NeueCpu();
+        var r = new Rechnung(NeuerKunde(), null, Finanzierung.Barkauf, "RE-2020-0001", new DateTime(2020, 1, 1), 1, 0m, null, null, 0m, 0,
+            new List<Artikelposition> { new Artikelposition(cpu, 1, 200m) });
+
+        Assert.True(Gewinnberechnung.IstGeschaetzt(r));
+        Assert.Equal(r.Nettosumme - cpu.EinkaufsPreis, Gewinnberechnung.Gewinn(r));
+    }
+
+    [Fact]
+    public void Storno_WirdMitNegativemVorzeichenVerrechnet()
+    {
+        var original = NeueTeileRechnung(NeueCpu());
+        var storno = Rechnung.StornoErstellen(original);
+
+        Assert.Equal(-Gewinnberechnung.Gewinn(original), Gewinnberechnung.Gewinn(storno));
+        Assert.False(Gewinnberechnung.IstGeschaetzt(storno));
+    }
+
+    [Fact]
+    public void NeueRechnung_Pc_SpeichertSummeDerEinkaufspreise()
+    {
+        var r = new Rechnung(NeuerKunde(), NeuerPc(), Finanzierung.Barkauf, 2);
+
+        Assert.Equal(400m, r.PcEinkaufsPreis);
+        Assert.Equal(r.Nettosumme - 800m, Gewinnberechnung.Gewinn(r));
+        Assert.False(Gewinnberechnung.IstGeschaetzt(r));
+    }
+
+    [Fact]
+    public void AltePcRechnung_OhneEk_IstGeschaetzt()
+    {
+        var r = new Rechnung(NeuerKunde(), NeuerPc(), Finanzierung.Barkauf, "RE-2020-0002", new DateTime(2020, 1, 1));
+
+        Assert.Null(r.PcEinkaufsPreis);
+        Assert.True(Gewinnberechnung.IstGeschaetzt(r));
+    }
+}

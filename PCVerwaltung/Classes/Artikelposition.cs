@@ -23,13 +23,19 @@ namespace PCVerwaltung.Classes
         public decimal Einzelpreis { get; }
 
         /// <summary>
+        /// Der Einkaufspreis pro Stück zum Zeitpunkt der Rechnung (null bei alten Daten).
+        /// </summary>
+        public decimal? EinkaufsPreis { get; }
+
+        /// <summary>
         /// Erstellt eine neue Artikelposition.
         /// </summary>
         /// <param name="komponente">Die Komponente (Pflicht).</param>
         /// <param name="menge">Die Menge der Komponenten (muss größer als 0 sein).</param>
         /// <param name="einzelpreis">Der Verkaufspreis (darf nicht negativ sein).</param>
+        /// <param name="einkaufsPreis">Der Einkaufspreis pro Stück zum Zeitpunkt der Rechnung (null bei alten Daten).</param>
         /// <exception cref="ArgumentException">Wird geworfen bei ungültigen Eingaben.</exception>
-        public Artikelposition(Komponente komponente, int menge, decimal einzelpreis)
+        public Artikelposition(Komponente komponente, int menge, decimal einzelpreis, decimal? einkaufsPreis = null)
         {
             if (komponente == null)
             {
@@ -46,15 +52,31 @@ namespace PCVerwaltung.Classes
                 throw new ArgumentException("Einzelpreis darf nicht negativ sein.");
             }
 
+            if (einkaufsPreis.HasValue && einkaufsPreis < 0)
+            {
+                throw new ArgumentException("Einkaufspreis darf nicht negativ sein.");
+            }
+
             Komponente = komponente;
             Menge = menge;
             Einzelpreis = einzelpreis;
+            EinkaufsPreis = einkaufsPreis;
         }
 
         /// <summary>
         /// Berechnet die Gesamtkosten dieser Position.
         /// </summary>
         public decimal Summe => Menge * Einzelpreis;
+
+        /// <summary>
+        /// Erstellt eine neue Artikelposition mit dem angegebenen Einkaufspreis.
+        /// </summary>
+        /// <param name="einkaufsPreis">Der Einkaufspreis pro Stück.</param>
+        /// <returns>Eine neue Artikelposition mit gleicher Komponente, Menge und Einzelpreis.</returns>
+        public Artikelposition MitEinkaufsPreis(decimal einkaufsPreis)
+        {
+            return new Artikelposition(this.Komponente, this.Menge, this.Einzelpreis, einkaufsPreis);
+        }
 
         /// <summary>
         /// Gibt eine lesbare Darstellung der Artikelposition zurück.

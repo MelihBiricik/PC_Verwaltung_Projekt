@@ -5,12 +5,12 @@ using PCVerwaltung.Classes;
 
 namespace PCVerwaltung.Persistenz
 {
-    public sealed record ArtikelpositionDatensatz(Guid KomponenteId, int Menge, decimal Einzelpreis)
+    public sealed record ArtikelpositionDatensatz(Guid KomponenteId, int Menge, decimal Einzelpreis, decimal? EinkaufsPreis = null)
     {
         /// <summary>Erstellt einen Datensatz aus einer Artikelposition.</summary>
         public static ArtikelpositionDatensatz AusModell(Artikelposition m)
         {
-            return new ArtikelpositionDatensatz(m.Komponente.Id, m.Menge, m.Einzelpreis);
+            return new ArtikelpositionDatensatz(m.Komponente.Id, m.Menge, m.Einzelpreis, m.EinkaufsPreis);
         }
 
         /// <summary>Erstellt eine Artikelposition aus diesem Datensatz.</summary>
@@ -21,7 +21,7 @@ namespace PCVerwaltung.Persistenz
             {
                 throw new ArgumentException("Komponente nicht gefunden.");
             }
-            return new Artikelposition(komponente, Menge, Einzelpreis);
+            return new Artikelposition(komponente, Menge, Einzelpreis, EinkaufsPreis);
         }
     }
 }
