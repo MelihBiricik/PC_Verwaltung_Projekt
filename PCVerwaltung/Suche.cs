@@ -18,8 +18,8 @@ namespace PCVerwaltung
         /// <returns>Eine Liste von Suchtreffern.</returns>
         public static List<Suchtreffer> Ausfuehren(string begriff)
         {
-            string trimmedBegriff = begriff?.Trim() ?? string.Empty;
-            if (trimmedBegriff.Length < 2)
+            string bereinigterBegriff = begriff?.Trim() ?? string.Empty;
+            if (bereinigterBegriff.Length < 2)
             {
                 return new List<Suchtreffer>();
             }
@@ -27,17 +27,17 @@ namespace PCVerwaltung
             var treffer = new List<Suchtreffer>();
 
             // Teile
-            treffer.AddRange(SucheTeile(trimmedBegriff));
+            treffer.AddRange(SucheTeile(bereinigterBegriff));
             // Kunden
-            treffer.AddRange(SucheKunden(trimmedBegriff));
+            treffer.AddRange(SucheKunden(bereinigterBegriff));
             // Rechnungen
-            treffer.AddRange(SucheRechnungen(trimmedBegriff));
+            treffer.AddRange(SucheRechnungen(bereinigterBegriff));
             // Bestellungen
-            treffer.AddRange(SucheBestellungen(trimmedBegriff));
+            treffer.AddRange(SucheBestellungen(bereinigterBegriff));
             // Lieferanten
-            treffer.AddRange(SucheLieferanten(trimmedBegriff));
+            treffer.AddRange(SucheLieferanten(bereinigterBegriff));
             // PCs
-            treffer.AddRange(SuchePCs(trimmedBegriff));
+            treffer.AddRange(SuchePCs(bereinigterBegriff));
 
             return treffer;
         }
@@ -71,12 +71,12 @@ namespace PCVerwaltung
             komponenten.AddRange(App.SSDs);
             komponenten.AddRange(App.Netzteile);
 
-            foreach (var k in komponenten)
+            foreach (var komponente in komponenten)
             {
-                if (Enthaelt(k.Hersteller, begriff) || Enthaelt(k.Modell, begriff))
+                if (Enthaelt(komponente.Hersteller, begriff) || Enthaelt(komponente.Modell, begriff))
                 {
-                    string anzeigetext = $"{k.Hersteller} {k.Modell}";
-                    ergebnis.Add(new Suchtreffer("Teil", anzeigetext, Ansicht.AlleListen, k));
+                    string anzeigetext = $"{komponente.Hersteller} {komponente.Modell}";
+                    ergebnis.Add(new Suchtreffer(Suchart.Teil, anzeigetext, Ansicht.AlleListen, komponente));
                 }
             }
 
@@ -92,12 +92,12 @@ namespace PCVerwaltung
         {
             var ergebnis = new List<Suchtreffer>();
 
-            foreach (var k in App.Kunden)
+            foreach (var kunde in App.Kunden)
             {
-                if (Enthaelt(k.Vorname, begriff) || Enthaelt(k.Nachname, begriff) ||
-                    Enthaelt(k.Ort, begriff) || Enthaelt(k.Email, begriff) || Enthaelt(k.Telefon, begriff))
+                if (Enthaelt(kunde.Vorname, begriff) || Enthaelt(kunde.Nachname, begriff) ||
+                    Enthaelt(kunde.Ort, begriff) || Enthaelt(kunde.Email, begriff) || Enthaelt(kunde.Telefon, begriff))
                 {
-                    ergebnis.Add(new Suchtreffer("Kunde", k.ToString(), Ansicht.KundenListe, k));
+                    ergebnis.Add(new Suchtreffer(Suchart.Kunde, kunde.ToString(), Ansicht.KundenListe, kunde));
                 }
             }
 
@@ -113,11 +113,11 @@ namespace PCVerwaltung
         {
             var ergebnis = new List<Suchtreffer>();
 
-            foreach (var r in App.Rechnungen)
+            foreach (var rechnung in App.Rechnungen)
             {
-                if (Enthaelt(r.Rechnungsnummer, begriff) || Enthaelt(r.Kunde.Nachname, begriff) || Enthaelt(r.Kunde.Vorname, begriff))
+                if (Enthaelt(rechnung.Rechnungsnummer, begriff) || Enthaelt(rechnung.Kunde.Nachname, begriff) || Enthaelt(rechnung.Kunde.Vorname, begriff))
                 {
-                    ergebnis.Add(new Suchtreffer("Rechnung", r.ToString(), Ansicht.AlleListen, r));
+                    ergebnis.Add(new Suchtreffer(Suchart.Rechnung, rechnung.ToString(), Ansicht.AlleListen, rechnung));
                 }
             }
 
@@ -133,11 +133,11 @@ namespace PCVerwaltung
         {
             var ergebnis = new List<Suchtreffer>();
 
-            foreach (var b in App.Bestellungen)
+            foreach (var bestellung in App.Bestellungen)
             {
-                if (Enthaelt(b.Nummer, begriff) || Enthaelt(b.Lieferant.Name, begriff))
+                if (Enthaelt(bestellung.Nummer, begriff) || Enthaelt(bestellung.Lieferant.Name, begriff))
                 {
-                    ergebnis.Add(new Suchtreffer("Bestellung", b.ToString(), Ansicht.BestellungenListe, b));
+                    ergebnis.Add(new Suchtreffer(Suchart.Bestellung, bestellung.ToString(), Ansicht.BestellungenListe, bestellung));
                 }
             }
 
@@ -153,11 +153,11 @@ namespace PCVerwaltung
         {
             var ergebnis = new List<Suchtreffer>();
 
-            foreach (var l in App.Lieferanten)
+            foreach (var lieferant in App.Lieferanten)
             {
-                if (Enthaelt(l.Name, begriff) || Enthaelt(l.Ort, begriff) || Enthaelt(l.Email, begriff))
+                if (Enthaelt(lieferant.Name, begriff) || Enthaelt(lieferant.Ort, begriff) || Enthaelt(lieferant.Email, begriff))
                 {
-                    ergebnis.Add(new Suchtreffer("Lieferant", l.Name, Ansicht.LieferantenListe, l));
+                    ergebnis.Add(new Suchtreffer(Suchart.Lieferant, lieferant.Name, Ansicht.LieferantenListe, lieferant));
                 }
             }
 
@@ -173,11 +173,11 @@ namespace PCVerwaltung
         {
             var ergebnis = new List<Suchtreffer>();
 
-            foreach (var p in App.PCs)
+            foreach (var pc in App.PCs)
             {
-                if (Enthaelt(p.Name, begriff) || Enthaelt(p.ToString(), begriff))
+                if (Enthaelt(pc.ToString(), begriff))
                 {
-                    ergebnis.Add(new Suchtreffer("PC", p.ToString(), Ansicht.AlleListen, p));
+                    ergebnis.Add(new Suchtreffer(Suchart.PC, pc.ToString(), Ansicht.AlleListen, pc));
                 }
             }
 

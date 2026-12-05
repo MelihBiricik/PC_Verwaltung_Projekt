@@ -6,6 +6,7 @@ using PCVerwaltung.ViewModels;
 
 namespace PCVerwaltung.Tests;
 
+[Collection("Lagerbuch")]
 public class SucheTests : IDisposable
 {
     private readonly CPU cpu;
@@ -66,136 +67,136 @@ public class SucheTests : IDisposable
     public void Suche_TeilNachHersteller()
     {
         App.CPUs.Add(cpu);
-        var result = Suche.Ausfuehren("AMD");
+        var ergebnis = Suche.Ausfuehren("AMD");
 
-        Assert.Single(result);
-        Assert.Equal("Teil", result[0].Art);
-        Assert.Equal(Ansicht.AlleListen, result[0].Ziel);
-        Assert.Equal(cpu, result[0].Objekt);
+        Assert.Single(ergebnis);
+        Assert.Equal(Suchart.Teil, ergebnis[0].Art);
+        Assert.Equal(Ansicht.AlleListen, ergebnis[0].Ziel);
+        Assert.Equal(cpu, ergebnis[0].Objekt);
     }
 
     [Fact]
     public void Suche_TeilNachModell()
     {
         App.CPUs.Add(cpu);
-        var result = Suche.Ausfuehren("5600X");
+        var ergebnis = Suche.Ausfuehren("5600X");
 
-        Assert.Single(result);
-        Assert.Equal("Teil", result[0].Art);
-        Assert.Equal(Ansicht.AlleListen, result[0].Ziel);
-        Assert.Equal(cpu, result[0].Objekt);
+        Assert.Single(ergebnis);
+        Assert.Equal(Suchart.Teil, ergebnis[0].Art);
+        Assert.Equal(Ansicht.AlleListen, ergebnis[0].Ziel);
+        Assert.Equal(cpu, ergebnis[0].Objekt);
     }
 
     [Fact]
     public void Suche_KundeNachOrt()
     {
         App.Kunden.Add(kunde);
-        var result = Suche.Ausfuehren("Berlin");
+        var ergebnis = Suche.Ausfuehren("Berlin");
 
-        Assert.Single(result);
-        Assert.Equal("Kunde", result[0].Art);
-        Assert.Equal(Ansicht.KundenListe, result[0].Ziel);
-        Assert.Equal(kunde, result[0].Objekt);
+        Assert.Single(ergebnis);
+        Assert.Equal(Suchart.Kunde, ergebnis[0].Art);
+        Assert.Equal(Ansicht.KundenListe, ergebnis[0].Ziel);
+        Assert.Equal(kunde, ergebnis[0].Objekt);
     }
 
     [Fact]
     public void Suche_KundeNachEmail()
     {
         App.Kunden.Add(kunde);
-        var result = Suche.Ausfuehren("max@test.de");
+        var ergebnis = Suche.Ausfuehren("max@test.de");
 
-        Assert.Single(result);
-        Assert.Equal("Kunde", result[0].Art);
-        Assert.Equal(Ansicht.KundenListe, result[0].Ziel);
-        Assert.Equal(kunde, result[0].Objekt);
+        Assert.Single(ergebnis);
+        Assert.Equal(Suchart.Kunde, ergebnis[0].Art);
+        Assert.Equal(Ansicht.KundenListe, ergebnis[0].Ziel);
+        Assert.Equal(kunde, ergebnis[0].Objekt);
     }
 
     [Fact]
     public void Suche_KundeNachTelefon()
     {
         App.Kunden.Add(kunde);
-        var result = Suche.Ausfuehren("0301234");
+        var ergebnis = Suche.Ausfuehren("0301234");
 
-        Assert.Single(result);
-        Assert.Equal("Kunde", result[0].Art);
-        Assert.Equal(Ansicht.KundenListe, result[0].Ziel);
-        Assert.Equal(kunde, result[0].Objekt);
+        Assert.Single(ergebnis);
+        Assert.Equal(Suchart.Kunde, ergebnis[0].Art);
+        Assert.Equal(Ansicht.KundenListe, ergebnis[0].Ziel);
+        Assert.Equal(kunde, ergebnis[0].Objekt);
     }
 
     [Fact]
     public void Suche_RechnungNachKundenname()
     {
         App.Rechnungen.Add(rechnung);
-        var result = Suche.Ausfuehren("Muster");
+        var ergebnis = Suche.Ausfuehren("Muster");
 
-        Assert.Single(result);
-        Assert.Equal("Rechnung", result[0].Art);
-        Assert.Equal(Ansicht.AlleListen, result[0].Ziel);
-        Assert.Equal(rechnung, result[0].Objekt);
+        Assert.Single(ergebnis);
+        Assert.Equal(Suchart.Rechnung, ergebnis[0].Art);
+        Assert.Equal(Ansicht.AlleListen, ergebnis[0].Ziel);
+        Assert.Equal(rechnung, ergebnis[0].Objekt);
     }
 
     [Fact]
     public void Suche_RechnungNachRechnungsnummer()
     {
         App.Rechnungen.Add(rechnung);
-        var result = Suche.Ausfuehren(rechnung.Rechnungsnummer.ToString());
+        var ergebnis = Suche.Ausfuehren(rechnung.Rechnungsnummer.ToString());
 
-        Assert.Single(result);
-        Assert.Equal("Rechnung", result[0].Art);
-        Assert.Equal(Ansicht.AlleListen, result[0].Ziel);
-        Assert.Equal(rechnung, result[0].Objekt);
+        Assert.Single(ergebnis);
+        Assert.Equal(Suchart.Rechnung, ergebnis[0].Art);
+        Assert.Equal(Ansicht.AlleListen, ergebnis[0].Ziel);
+        Assert.Equal(rechnung, ergebnis[0].Objekt);
     }
 
     [Fact]
     public void Suche_BestellungNachLieferantenname()
     {
         App.Bestellungen.Add(bestellung);
-        var result = Suche.Ausfuehren("Teile GmbH");
+        var ergebnis = Suche.Ausfuehren("Teile GmbH");
 
-        Assert.Single(result);
-        Assert.Equal("Bestellung", result[0].Art);
-        Assert.Equal(Ansicht.BestellungenListe, result[0].Ziel);
-        Assert.Equal(bestellung, result[0].Objekt);
+        Assert.Single(ergebnis);
+        Assert.Equal(Suchart.Bestellung, ergebnis[0].Art);
+        Assert.Equal(Ansicht.BestellungenListe, ergebnis[0].Ziel);
+        Assert.Equal(bestellung, ergebnis[0].Objekt);
     }
 
     [Fact]
     public void Suche_LieferantNachOrt()
     {
         App.Lieferanten.Add(lieferant);
-        var result = Suche.Ausfuehren("Hamburg");
+        var ergebnis = Suche.Ausfuehren("Hamburg");
 
-        Assert.Single(result);
-        Assert.Equal("Lieferant", result[0].Art);
-        Assert.Equal(Ansicht.LieferantenListe, result[0].Ziel);
-        Assert.Equal(lieferant, result[0].Objekt);
+        Assert.Single(ergebnis);
+        Assert.Equal(Suchart.Lieferant, ergebnis[0].Art);
+        Assert.Equal(Ansicht.LieferantenListe, ergebnis[0].Ziel);
+        Assert.Equal(lieferant, ergebnis[0].Objekt);
     }
 
     [Fact]
     public void Suche_LieferantNachEmail()
     {
         App.Lieferanten.Add(lieferant);
-        var result = Suche.Ausfuehren("info@teile.de");
+        var ergebnis = Suche.Ausfuehren("info@teile.de");
 
-        Assert.Single(result);
-        Assert.Equal("Lieferant", result[0].Art);
-        Assert.Equal(Ansicht.LieferantenListe, result[0].Ziel);
-        Assert.Equal(lieferant, result[0].Objekt);
+        Assert.Single(ergebnis);
+        Assert.Equal(Suchart.Lieferant, ergebnis[0].Art);
+        Assert.Equal(Ansicht.LieferantenListe, ergebnis[0].Ziel);
+        Assert.Equal(lieferant, ergebnis[0].Objekt);
     }
 
     [Fact]
     public void Suche_PCNachName()
     {
         App.PCs.Add(pc);
-        var result = Suche.Ausfuehren("Suchtest-Rechner");
+        var ergebnis = Suche.Ausfuehren("Suchtest-Rechner");
 
-        Assert.Single(result);
-        Assert.Equal("PC", result[0].Art);
-        Assert.Equal(Ansicht.AlleListen, result[0].Ziel);
-        Assert.Equal(pc, result[0].Objekt);
+        Assert.Single(ergebnis);
+        Assert.Equal(Suchart.PC, ergebnis[0].Art);
+        Assert.Equal(Ansicht.AlleListen, ergebnis[0].Ziel);
+        Assert.Equal(pc, ergebnis[0].Objekt);
     }
 
     [Fact]
-    public void Suche_Empty_Null_OneChar_Whitespace()
+    public void Suche_LeererOderZuKurzerBegriff_ErgibtKeineTreffer()
     {
         App.CPUs.Add(cpu);
         App.Kunden.Add(kunde);
@@ -211,45 +212,132 @@ public class SucheTests : IDisposable
     }
 
     [Fact]
-    public void Suche_Ordering_Muster()
+    public void Suche_TrefferNachArtGruppiert()
     {
-        // Kunde Nachname Muster
+        // Kunde mit Nachname Muster
         App.Kunden.Add(kunde);
 
-        // Lieferant 'Muster GmbH'
+        // Lieferant "Muster GmbH"
         var lieferantMuster = new Lieferant("Muster GmbH", "99999", "Musterstadt", "", "muster@test.de");
         App.Lieferanten.Add(lieferantMuster);
 
-        // CPU Hersteller Muster
+        // CPU mit Hersteller Muster
         var cpuMuster = new CPU("Muster", "123", 10m, 20m, 3.0, SockelTyp.AM4, null);
         App.CPUs.Add(cpuMuster);
 
-        // PC name 'Muster-PC'
+        // PC mit Name "Muster-PC"
         var pcMuster = ErstellePc("Muster-PC");
         App.PCs.Add(pcMuster);
 
-        // Rechnung via that Kunde
+        // Rechnung über diesen Kunden
         var rechnungMuster = new Rechnung(kunde, null, Finanzierung.Barkauf, 1, 0, null, 0, 0, new[] { new Artikelposition(cpuMuster, 1, 20m) });
         App.Rechnungen.Add(rechnungMuster);
 
-        // Bestellung via that Lieferant
+        // Bestellung über diesen Lieferanten
         var bestellungMuster = new Bestellung(lieferantMuster, new[] { new Bestellposition(cpuMuster, 1, 20m) });
         App.Bestellungen.Add(bestellungMuster);
 
-        var result = Suche.Ausfuehren("Muster");
+        var ergebnis = Suche.Ausfuehren("Muster");
 
-        Assert.Equal(6, result.Count);
+        Assert.Equal(6, ergebnis.Count);
 
-        var distinctArts = result.Select(r => r.Art).Distinct().ToList();
-        Assert.Equal(new[] { "Teil", "Kunde", "Rechnung", "Bestellung", "Lieferant", "PC" }, distinctArts);
+        var verschiedeneArten = ergebnis.Select(treffer => treffer.Art).Distinct().ToList();
+        Assert.Equal(new[] { Suchart.Teil, Suchart.Kunde, Suchart.Rechnung, Suchart.Bestellung, Suchart.Lieferant, Suchart.PC }, verschiedeneArten);
     }
 
     [Fact]
-    public void Suche_NoMatch()
+    public void Suche_KeinTreffer()
     {
         App.CPUs.Add(cpu);
         App.Kunden.Add(kunde);
 
         Assert.Empty(Suche.Ausfuehren("NichtDa"));
+    }
+
+    [Fact]
+    public void Suche_GrossKleinschreibungEgal_Hersteller()
+    {
+        App.CPUs.Add(cpu);
+        var ergebnis = Suche.Ausfuehren("amd");
+
+        Assert.Single(ergebnis);
+        Assert.Equal(Suchart.Teil, ergebnis[0].Art);
+    }
+
+    [Fact]
+    public void Suche_GrossKleinschreibungEgal_Ort()
+    {
+        App.Kunden.Add(kunde);
+        var ergebnis = Suche.Ausfuehren("BERLIN");
+
+        Assert.Single(ergebnis);
+        Assert.Equal(Suchart.Kunde, ergebnis[0].Art);
+    }
+
+    [Fact]
+    public void Suche_KundeNachVorname()
+    {
+        App.Kunden.Add(kunde);
+        var ergebnis = Suche.Ausfuehren("Max");
+
+        Assert.Single(ergebnis);
+        Assert.Equal(Suchart.Kunde, ergebnis[0].Art);
+        Assert.Equal(kunde, ergebnis[0].Objekt);
+    }
+
+    [Fact]
+    public void Suche_KundeNachNachname()
+    {
+        App.Kunden.Add(kunde);
+        var ergebnis = Suche.Ausfuehren("Muster");
+
+        Assert.Single(ergebnis);
+        Assert.Equal(Suchart.Kunde, ergebnis[0].Art);
+        Assert.Equal(kunde, ergebnis[0].Objekt);
+    }
+
+    [Fact]
+    public void Suche_RechnungNachKundenVorname()
+    {
+        App.Rechnungen.Add(rechnung);
+        var ergebnis = Suche.Ausfuehren("Max");
+
+        Assert.Single(ergebnis);
+        Assert.Equal(Suchart.Rechnung, ergebnis[0].Art);
+        Assert.Equal(rechnung, ergebnis[0].Objekt);
+    }
+
+    [Fact]
+    public void Suche_LieferantNachName()
+    {
+        App.Lieferanten.Add(lieferant);
+        var ergebnis = Suche.Ausfuehren("Teile GmbH");
+
+        Assert.Single(ergebnis);
+        Assert.Equal(Suchart.Lieferant, ergebnis[0].Art);
+        Assert.Equal(lieferant, ergebnis[0].Objekt);
+    }
+
+    [Fact]
+    public void Suche_BestellungNachNummer()
+    {
+        App.Bestellungen.Add(bestellung);
+        var ergebnis = Suche.Ausfuehren(bestellung.Nummer);
+
+        Assert.Single(ergebnis);
+        Assert.Equal(Suchart.Bestellung, ergebnis[0].Art);
+        Assert.Equal(bestellung, ergebnis[0].Objekt);
+    }
+
+    [Fact]
+    public void Suche_PCNachToStringInhalt()
+    {
+        App.PCs.Add(pc);
+        // "Gehäuse" ist nicht der PC-Name, steht aber in der Textdarstellung (Gehäuse-Hersteller)
+        var ergebnis = Suche.Ausfuehren("Gehäuse");
+
+        Assert.Single(ergebnis);
+        Assert.Equal(Suchart.PC, ergebnis[0].Art);
+        Assert.Equal(pc, ergebnis[0].Objekt);
     }
 }
