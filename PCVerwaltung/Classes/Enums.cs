@@ -59,4 +59,15 @@ namespace PCVerwaltung.Classes
         Storno,
         Korrektur
     }
+
+    /// <summary>
+    /// Status eines Angebots.
+    /// </summary>
+    public enum Angebotsstatus
+    {
+        Offen,
+        Angenommen,
+        Abgelehnt,
+        Abgelaufen
+    }
 }

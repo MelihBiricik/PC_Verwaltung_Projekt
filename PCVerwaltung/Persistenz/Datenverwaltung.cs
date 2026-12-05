@@ -32,6 +32,7 @@ namespace PCVerwaltung.Persistenz
             App.PCs.Clear();
             App.Bestellungen.Clear();
             App.Mahnungen.Clear();
+            App.Angebote.Clear();
             App.Rechnungen.Clear();
             App.Lagerbewegungen.Clear();
             App.Firma = new Firma("PC-Verwaltung GmbH", "Musterstraße 1", "10115", "Berlin", 14);

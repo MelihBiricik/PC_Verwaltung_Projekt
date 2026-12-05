@@ -75,6 +75,29 @@ classDiagram
         +decimal Gesamtbetrag
         +string PdfDatei
     }
+    class Angebot {
+        +string Angebotsnummer
+        +DateTime Datum
+        +DateTime GueltigBis
+        +Kunde Kunde
+        +PC PC
+        +Finanzierung Finanzierung
+        +int Anzahl
+        +decimal RabattProzent
+        +decimal Jahreszins
+        +int LaufzeitMonate
+        +Angebotsstatus Status
+        +string RechnungsnummerUmgewandelt
+        +Ablehnen()
+        +AlsAngenommenMarkieren(string)
+    }
+    class Angebotsstatus {
+        <<enumeration>>
+        Offen
+        Angenommen
+        Abgelehnt
+        Abgelaufen
+    }
     class Bestellstatus {
         <<enumeration>>
         Bestellt
@@ -288,6 +311,10 @@ classDiagram
     Bestellung --> Bestellstatus
     Rechnung "*" --> "1" Kunde
     Mahnung "*" --> "1" Rechnung
+    Angebot "*" --> "1" Kunde
+    Angebot "*" --> "0..1" PC
+    Angebot "1" *-- "0..*" Artikelposition
+    Angebot --> Angebotsstatus
     Rechnung "*" --> "0..1" PC : PC-Rechnung
     Rechnung "1" *-- "0..*" Artikelposition : Teile-Rechnung
     Artikelposition "*" --> "1" Komponente
@@ -316,7 +343,7 @@ Gespeichert wird als JSON (`PCVerwaltung/Persistenz/`). Die Modellklassen werden
 - `Datenspeicher` (static partial, `Datenspeicher*.cs`): lädt und speichert die Daten der statischen Listen in `App`.
 - `Demodaten` (static partial, `Demodaten*.cs`) mit `DemoBestand`: erzeugt den erfundenen Beispielbestand nur im Code (`Erzeugen()`); `DemoOrdnerSchreiben()` legt bei jedem Start `<Datenordner>/Demo/*.json` neu an; `Datenverwaltung.DemoDatenLaden()` übernimmt sie über `Datenspeicher.AusOrdnerLaden`; `ErstenStartFragen` = Flag nicht gesetzt und alle Listen leer.
 - Bauteile: `GehaeuseDatensatz`, `CpuDatensatz`, `MainboardDatensatz`, `RamDatensatz`, `SsdDatensatz`, `NetzteilDatensatz`.
-- `KundeDatensatz`, `LieferantDatensatz` (`lieferanten.json`), `BestellungDatensatz`/`BestellpositionDatensatz` (`bestellungen.json`, Teile per Id), `FirmaDatensatz`, `EinstellungenDatensatz` (`einstellungen.json`, fehlende Datei = System, fehlendes `ErsterStartBeantwortet` = false, fehlendes `VerzugszinsProzent` = 5), `MahnungDatensatz` (`mahnungen.json`, Rechnung per Rechnungsnummer).
+- `KundeDatensatz`, `LieferantDatensatz` (`lieferanten.json`), `BestellungDatensatz`/`BestellpositionDatensatz` (`bestellungen.json`, Teile per Id), `FirmaDatensatz`, `EinstellungenDatensatz` (`einstellungen.json`, fehlende Datei = System, fehlendes `ErsterStartBeantwortet` = false, fehlendes `VerzugszinsProzent` = 5), `MahnungDatensatz` (`mahnungen.json`, Rechnung per Rechnungsnummer), `AngebotDatensatz` (`angebote.json`, Kunde/PC/Teile per Id, gespeicherter Status; Abgelaufen wird berechnet).
 - `PcDatensatz` verweist per `Guid` auf die sechs Bauteile.
 - `RechnungDatensatz` verweist per `Guid` auf Kunde und (optional) PC; Teile-Rechnungen speichern `ArtikelpositionDatensatz` (Teil-Id, Menge, Einzelpreis), alte Rechnungen ohne dieses Feld laden als PC-Rechnung.
 - Hilfsklassen: `FinanzierungJsonConverter`, `PreisHilfe`, `Mahnwesen` (static: `Gebuehr`, `Verzugszinsen`, `AktuelleStufe`; `Rechnung.AktuelleMahnstufe` wird daraus abgeleitet).
