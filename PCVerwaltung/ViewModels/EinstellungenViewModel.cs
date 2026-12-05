@@ -1,3 +1,4 @@
+using System.IO;
 using Darstellung = PCVerwaltung.Classes.Darstellung;
 using Einstellungen = PCVerwaltung.Classes.Einstellungen;
 using System;
@@ -117,6 +118,11 @@ namespace PCVerwaltung.ViewModels
             await MeldungZeigenAsync("Alle Daten zurücksetzen", "Alle Daten wurden zurückgesetzt.");
         }
 
+        /// <summary>Deutsche Meldung: Prüffehler des Backups direkt, Datei- und Rechtefehler mit allgemeinem Text.</summary>
+        private static string BackupFehlertext(Exception ex) => ex is InvalidDataException
+            ? ex.Message
+            : $"Auf die Datei konnte nicht zugegriffen werden (fehlende Rechte oder kein Speicherplatz). Details: {ex.Message}";
+
         [RelayCommand]
         private async Task BackupErstellen()
         {
@@ -135,9 +141,9 @@ namespace PCVerwaltung.ViewModels
             {
                 Persistenz.Datensicherung.BackupErstellen(ziel);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is InvalidDataException or IOException or UnauthorizedAccessException)
             {
-                await MeldungZeigenAsync("Backup erstellen", ex.Message);
+                await MeldungZeigenAsync("Backup erstellen", BackupFehlertext(ex));
                 return;
             }
 
@@ -167,9 +173,9 @@ namespace PCVerwaltung.ViewModels
             {
                 Persistenz.Datensicherung.BackupWiederherstellen(quelle);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is InvalidDataException or IOException or UnauthorizedAccessException)
             {
-                await MeldungZeigenAsync("Backup wiederherstellen", ex.Message);
+                await MeldungZeigenAsync("Backup wiederherstellen", BackupFehlertext(ex));
                 return;
             }
 

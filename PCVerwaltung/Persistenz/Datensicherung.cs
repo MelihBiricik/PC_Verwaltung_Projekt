@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
 using System.Text.Json;
@@ -13,7 +14,7 @@ namespace PCVerwaltung.Persistenz
         /// <summary>
         /// Liste der Dateinamen, die bei Backups berücksichtigt werden.
         /// </summary>
-        public static readonly string[] DatenDateien = new string[]
+        public static readonly IReadOnlyList<string> DatenDateien = new[]
         {
             "gehaeuse.json", "cpus.json", "mainboards.json", "rams.json",
             "ssds.json", "netzteile.json", "kunden.json", "pcs.json",
@@ -56,7 +57,7 @@ namespace PCVerwaltung.Persistenz
         }
 
         /// <summary>
-        /// Stellt ein Backup aus der angegebenen ZIP-Datei wiederher.
+        /// Stellt ein Backup aus der angegebenen ZIP-Datei wieder her.
         /// </summary>
         /// <param name="zipDatei">Pfad zur ZIP-Datei.</param>
         public static void BackupWiederherstellen(string zipDatei)
@@ -67,7 +68,7 @@ namespace PCVerwaltung.Persistenz
             {
                 foreach (var eintrag in zip.Entries)
                 {
-                    if (Array.IndexOf(DatenDateien, eintrag.FullName) >= 0)
+                    if (DatenDateien.Contains(eintrag.FullName))
                     {
                         var ziel = Path.Combine(JsonSpeicher.Ordner, eintrag.FullName);
                         var tmp = ziel + ".tmp";
@@ -93,6 +94,8 @@ namespace PCVerwaltung.Persistenz
                 {
                     using var stream = eintrag.Open();
                     using var dokument = JsonDocument.Parse(stream);
+                    if (dokument.RootElement.ValueKind != JsonValueKind.Array)
+                        throw new InvalidDataException();
                 }
                 catch (Exception ex) when (ex is JsonException || ex is InvalidDataException)
                 {
