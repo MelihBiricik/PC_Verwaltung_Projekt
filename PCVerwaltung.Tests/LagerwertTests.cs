@@ -41,7 +41,7 @@ namespace PCVerwaltung.Tests
         }
 
         [Fact]
-        public void Negativer_Wert_Datum_Strippt_Zeit()
+        public void Datum_Schneidet_Uhrzeit_ab()
         {
             var now = DateTime.UtcNow;
             var stand = new Lagerwertstand(now, 10m);
@@ -97,9 +97,9 @@ namespace PCVerwaltung.Tests
                 Datenspeicher.AllesLaden();
                 
                 Assert.Single(App.Lagerwerte);
-                var entry = App.Lagerwerte.First();
-                Assert.Equal(new DateTime(2026, 1, 5), entry.Datum);
-                Assert.Equal(123.45m, entry.Wert);
+                var eintrag = App.Lagerwerte.First();
+                Assert.Equal(new DateTime(2026, 1, 5), eintrag.Datum);
+                Assert.Equal(123.45m, eintrag.Wert);
             });
         }
     }

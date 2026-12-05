@@ -123,7 +123,9 @@ namespace PCVerwaltung
                 DemoOrdnerBereitstellen();
                 bool ersterStartFrage = Demodaten.ErstenStartFragen(Einstellungen);
                 Datenspeicher.AenderungenVerbinden();
-                Lagerwertverlauf.HeutigenSchnappschussAnlegen();
+                // Beim ersten Start erst nach der Demo-Frage, sonst wäre der Tageswert 0.
+                if (!ersterStartFrage)
+                    Lagerwertverlauf.HeutigenSchnappschussAnlegen();
                 Datenspeicher.FehlerAufgetreten += FehlerAnzeigen;
 
                 var fenster = new MainView();
@@ -150,6 +152,7 @@ namespace PCVerwaltung
                 Datenverwaltung.DemoDatenLaden();
             }
             Einstellungen = Einstellungen.MitErsterStartBeantwortet();
+            Lagerwertverlauf.HeutigenSchnappschussAnlegen();
         }
     }
 }

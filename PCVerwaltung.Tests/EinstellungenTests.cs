@@ -8,6 +8,7 @@ using Xunit;
 
 namespace PCVerwaltung.Tests
 {
+    [Collection("Lagerbuch")]
     public class EinstellungenTests
     {
         [Fact]
