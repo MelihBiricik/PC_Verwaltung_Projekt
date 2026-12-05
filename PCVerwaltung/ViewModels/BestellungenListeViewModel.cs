@@ -203,40 +203,7 @@ namespace PCVerwaltung.ViewModels
         [RelayCommand]
         private async Task Exportieren()
         {
-            // Prüfen, ob der Event-Handler gesetzt ist
-            if (CsvZielAnfordern == null)
-            {
-                return;
-            }
-
-            // Ziel-Datei anfordern
-            var ziel = await CsvZielAnfordern("Bestellungen.csv");
-
-            // Prüfen, ob ein Ziel gewählt wurde
-            if (ziel == null)
-            {
-                return;
-            }
-
-            try
-            {
-                // Export durchführen
-                CsvExport.Schreiben(Bestellungen, CsvExport.BestellungenSpalten, ziel);
-
-                // Anzahl der exportierten Einträge
-                var anzahl = Bestellungen.Count;
-
-                // Erfolgsmeldung anzeigen
-                await MeldungZeigenAsync("Export", $"{anzahl} Einträge nach '{ziel}' exportiert.");
-            }
-            catch (System.IO.IOException ex)
-            {
-                await MeldungZeigenAsync("Export fehlgeschlagen", ex.Message);
-            }
-            catch (UnauthorizedAccessException ex)
-            {
-                await MeldungZeigenAsync("Export fehlgeschlagen", ex.Message);
-            }
+            await CsvExport.ExportierenAsync(Bestellungen, CsvExport.BestellungenSpalten, "Bestellungen.csv", CsvZielAnfordern, MeldungAnzeigen);
         }
 
         #endregion

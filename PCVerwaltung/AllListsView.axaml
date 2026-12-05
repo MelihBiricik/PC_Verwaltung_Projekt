@@ -213,6 +213,24 @@
                     </DataGrid>
                 </DockPanel>
             </TabItem>
+            <!-- Rechnungen (alle Status) -->
+            <TabItem Header="Rechnungen">
+                <DockPanel>
+                    <Button DockPanel.Dock="Bottom" Content="Exportieren (CSV)" Margin="4" HorizontalAlignment="Left"
+                            Command="{Binding ExportierenRechnungenCommand}"/>
+                    <DataGrid ItemsSource="{Binding Rechnungen}" CanUserSortColumns="True"
+                              AutoGenerateColumns="False" IsReadOnly="True"
+                              HeadersVisibility="Column" Margin="4">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn x:DataType="vm:RechnungExportZeile" Header="Nummer" Binding="{Binding Rechnungsnummer}" Width="*" />
+                            <DataGridTextColumn x:DataType="vm:RechnungExportZeile" Header="Datum" Binding="{Binding DatumText}" Width="*" />
+                            <DataGridTextColumn x:DataType="vm:RechnungExportZeile" Header="Kunde" Binding="{Binding Kunde}" Width="2*" />
+                            <DataGridTextColumn x:DataType="vm:RechnungExportZeile" Header="Betrag" Binding="{Binding BetragText}" Width="*" />
+                            <DataGridTextColumn x:DataType="vm:RechnungExportZeile" Header="Status" Binding="{Binding Status}" Width="*" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </TabItem>
         </TabControl>
     </Grid>
 </UserControl>

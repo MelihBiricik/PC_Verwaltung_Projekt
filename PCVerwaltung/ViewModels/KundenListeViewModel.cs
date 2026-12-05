@@ -146,32 +146,7 @@ public partial class KundenListeViewModel : ObservableObject
     [RelayCommand]
     private async Task Exportieren()
     {
-        if (CsvZielAnfordern == null)
-        {
-            return;
-        }
-
-        string? ziel = await CsvZielAnfordern("Kunden.csv");
-
-        if (ziel == null)
-        {
-            return;
-        }
-
-        try
-        {
-            CsvExport.Schreiben(Kunden, CsvExport.KundenSpalten, ziel);
-            int anzahl = Kunden.Count;
-            await MeldungZeigenAsync("Export", $"{anzahl} Einträge nach '{ziel}' exportiert.");
-        }
-        catch (System.IO.IOException ex)
-        {
-            await MeldungZeigenAsync("Export fehlgeschlagen", ex.Message);
-        }
-        catch (UnauthorizedAccessException ex)
-        {
-            await MeldungZeigenAsync("Export fehlgeschlagen", ex.Message);
-        }
+        await CsvExport.ExportierenAsync(Kunden, CsvExport.KundenSpalten, "Kunden.csv", CsvZielAnfordern, MeldungAnzeigen);
     }
 
     #endregion

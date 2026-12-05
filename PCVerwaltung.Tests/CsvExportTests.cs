@@ -5,9 +5,11 @@ using System.Globalization;
 using System.IO;
 using System.Text;
 using PCVerwaltung.Classes;
+using PCVerwaltung.ViewModels;
 
 namespace PCVerwaltung.Tests
 {
+    [Collection("Lagerbuch")]
     public class CsvExportTests
     {
         [Fact]
@@ -122,15 +124,19 @@ namespace PCVerwaltung.Tests
                 ("H", s => s)
             };
 
-            // Act
-            CsvExport.Schreiben(zeilen, spalten, datei);
+            try
+            {
+                // Act
+                CsvExport.Schreiben(zeilen, spalten, datei);
 
-            // Assert
-            var bytes = File.ReadAllBytes(datei);
-            Assert.NotEqual(0xEF, bytes[0]); // UTF-8 ohne BOM
-
-            // Cleanup
-            File.Delete(datei);
+                // Assert
+                var bytes = File.ReadAllBytes(datei);
+                Assert.NotEqual(0xEF, bytes[0]); // UTF-8 ohne BOM
+            }
+            finally
+            {
+                File.Delete(datei);
+            }
         }
 
         [Fact]
@@ -144,6 +150,75 @@ namespace PCVerwaltung.Tests
 
             // Assert
             Assert.StartsWith("Vorname,Nachname,Straße,PLZ,Ort,E-Mail,Telefon,Ranking\r\n", result);
+        }
+
+        [Fact]
+        public void Formatieren_DoubleIntUndEnumWerdenInvariantFormatiert()
+        {
+            var alteKultur = CultureInfo.CurrentCulture;
+            try
+            {
+                CultureInfo.CurrentCulture = new CultureInfo("de-DE");
+
+                Assert.Equal("3.5", CsvExport.Formatieren(3.5));
+                Assert.Equal("42", CsvExport.Formatieren(42));
+                Assert.Equal("PRIME", CsvExport.Formatieren(Ranking.PRIME));
+            }
+            finally
+            {
+                CultureInfo.CurrentCulture = alteKultur;
+            }
+        }
+
+        [Fact]
+        public void Erzeugen_OhneSpaltenWirftNichtUndLiefertLeereZeilen()
+        {
+            var result = CsvExport.Erzeugen(new List<string> { "A" }, new List<(string Ueberschrift, Func<string, object?> Wert)>());
+
+            Assert.Equal("\r\n\r\n", result);
+        }
+
+        [Fact]
+        public void RechnungenSpalten_ExportiertAlleStatusInklusiveStornoUndBezahlt()
+        {
+            var offen = NeueRechnung();
+            var bezahlt = NeueRechnung();
+            bezahlt.AlsBezahltMarkieren(DateTime.Today);
+            var original = NeueRechnung();
+            var storno = Rechnung.StornoErstellen(original);
+            var heute = DateTime.Today;
+            var zeilen = new List<RechnungExportZeile>
+            {
+                new(offen, heute), new(bezahlt, heute), new(storno, heute)
+            };
+
+            var result = CsvExport.Erzeugen(zeilen, CsvExport.RechnungenSpalten);
+
+            Assert.StartsWith("Nummer,Datum,Kunde,Betrag,Status\r\n", result);
+            Assert.Contains(",Offen\r\n", result);
+            Assert.Contains(",Bezahlt\r\n", result);
+            Assert.Contains(",Storno\r\n", result);
+            Assert.Contains(",-", result);
+        }
+
+        [Fact]
+        public void RechnungenSpalten_LeereListeLiefertNurKopfzeile()
+        {
+            var result = CsvExport.Erzeugen(new List<RechnungExportZeile>(), CsvExport.RechnungenSpalten);
+
+            Assert.Equal("Nummer,Datum,Kunde,Betrag,Status\r\n", result);
+        }
+
+        private static Rechnung NeueRechnung()
+        {
+            var gehaeuse = new Case("NZXT", "H5", 0m, 100m, Formfaktor.ATX);
+            var cpu = new CPU("AMD", "5600X", 0m, 200m, 3.7, SockelTyp.AM4);
+            var mainboard = new Mainboard("MSI", "B550", 0m, 50m, Formfaktor.ATX, SockelTyp.AM4, RamTyp.DDR4, 4);
+            var ram = new Ram("Corsair", "Vengeance", 0m, 80m, 16, RamTyp.DDR4, 3200, 2);
+            var ssd = new SSD("Samsung", "980", 0m, 70m, 1000, SsdSchnittstelle.NVMe);
+            var netzteil = new Netzteil("be quiet!", "Pure Power", 0m, 90m, 650, Effizienz.Gold);
+            var pc = new PC(gehaeuse, cpu, mainboard, ram, ssd, netzteil, 50m, "Test-PC");
+            return new Rechnung(new Kunde("Muster", "12345", "Berlin"), pc, Finanzierung.Barkauf);
         }
     }
 }

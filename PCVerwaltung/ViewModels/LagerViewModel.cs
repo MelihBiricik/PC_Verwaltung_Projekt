@@ -272,45 +272,18 @@ namespace PCVerwaltung.ViewModels
             Aktualisieren();
         }
 
-    /// <summary>
-    /// Event zum Anfordern des Zielpfades für den CSV-Export.
-    /// </summary>
-    public event Func<string, Task<string?>>? CsvZielAnfordern;
+        /// <summary>
+        /// Event zum Anfordern des Zielpfades für den CSV-Export.
+        /// </summary>
+        public event Func<string, Task<string?>>? CsvZielAnfordern;
 
-    /// <summary>
-    /// Asynchroner Befehl zum Exportieren der Daten in eine CSV-Datei.
-    /// </summary>
-    [RelayCommand]
-    private async Task Exportieren()
-    {
-        // Prüfen, ob der Event-Handler gesetzt ist
-        if (CsvZielAnfordern == null)
-            return;
-
-        // Zielpfad anfordern
-        var ziel = await CsvZielAnfordern("Lager.csv");
-
-        // Prüfen, ob ein Pfad gewählt wurde
-        if (ziel == null)
-            return;
-
-        try
+        /// <summary>
+        /// Asynchroner Befehl zum Exportieren der Daten in eine CSV-Datei.
+        /// </summary>
+        [RelayCommand]
+        private async Task Exportieren()
         {
-            // Anzahl der Einträge ermitteln
-            var anzahl = Zeilen.Count;
-
-            CsvExport.Schreiben(Zeilen, CsvExport.LagerSpalten, ziel);
-
-            await MeldungAnzeigenAsync("Export", $"{anzahl} Einträge nach '{ziel}' exportiert.");
+            await CsvExport.ExportierenAsync(Zeilen, CsvExport.LagerSpalten, "Lager.csv", CsvZielAnfordern, MeldungAnzeigen);
         }
-        catch (System.IO.IOException ex)
-        {
-            await MeldungAnzeigenAsync("Export fehlgeschlagen", ex.Message);
-        }
-        catch (UnauthorizedAccessException ex)
-        {
-            await MeldungAnzeigenAsync("Export fehlgeschlagen", ex.Message);
-        }
-    }
     }
 }

@@ -14,7 +14,6 @@ public partial class OffeneRechnungenView : UserControl
         _viewModel = new OffeneRechnungenViewModel(App.Rechnungen);
         DataContext = _viewModel;
         _viewModel.MeldungAnzeigen += (titel, text) => Dialogs.ShowMessage(this, titel, text);
-        _viewModel.CsvZielAnfordern += name => Dateiauswahl.CsvZielWaehlenAsync(this, name);
     }
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)

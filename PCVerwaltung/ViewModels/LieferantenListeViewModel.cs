@@ -144,34 +144,7 @@ public partial class LieferantenListeViewModel : ObservableObject
     [RelayCommand]
     private async Task Exportieren()
     {
-        // Prüfen, ob der Event-Handler für das Anfordern des Ziels gesetzt ist.
-        if (CsvZielAnfordern == null)
-            return;
-
-        // Anfordern des Zielpfades.
-        var ziel = await CsvZielAnfordern("Lieferanten.csv");
-
-        // Prüfen, ob ein Pfad zurückgegeben wurde.
-        if (ziel == null)
-            return;
-
-        try
-        {
-            // Ausführen des Exports.
-            CsvExport.Schreiben(Lieferanten, CsvExport.LieferantenSpalten, ziel);
-
-            // Anzeigen der Erfolgsmeldung.
-            var n = Lieferanten.Count;
-            await MeldungZeigenAsync("Export", $"{n} Einträge nach '{ziel}' exportiert.");
-        }
-        catch (System.IO.IOException ex)
-        {
-            await MeldungZeigenAsync("Export fehlgeschlagen", ex.Message);
-        }
-        catch (UnauthorizedAccessException ex)
-        {
-            await MeldungZeigenAsync("Export fehlgeschlagen", ex.Message);
-        }
+        await CsvExport.ExportierenAsync(Lieferanten, CsvExport.LieferantenSpalten, "Lieferanten.csv", CsvZielAnfordern, MeldungAnzeigen);
     }
 
     #endregion
