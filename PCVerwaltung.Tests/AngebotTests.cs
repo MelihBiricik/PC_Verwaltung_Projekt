@@ -53,28 +53,28 @@ namespace PCVerwaltung.Tests
             var a = new Angebot(NeuerKunde(), NeuerPc(), Finanzierung.Barkauf);
             Assert.Matches(@"^AN-\d{4}-\d{4}$", a.Angebotsnummer);
 
-            string lastSegmentA = a.Angebotsnummer.Split('-').Last();
-            Assert.True(int.Parse(lastSegmentA) >= 42);
+            string letzteNummerA = a.Angebotsnummer.Split('-').Last();
+            Assert.True(int.Parse(letzteNummerA) >= 42);
 
             var b = new Angebot(NeuerKunde(), NeuerPc(), Finanzierung.Barkauf);
-            string lastSegmentB = b.Angebotsnummer.Split('-').Last();
-            Assert.Equal(int.Parse(lastSegmentA) + 1, int.Parse(lastSegmentB));
+            string letzteNummerB = b.Angebotsnummer.Split('-').Last();
+            Assert.Equal(int.Parse(letzteNummerA) + 1, int.Parse(letzteNummerB));
         }
 
         [Fact]
         public void ZaehlerFortsetzen_mit_niedrigerer_Zahl_erhoeht_nicht_den_Zaehler()
         {
             var a = new Angebot(NeuerKunde(), NeuerPc(), Finanzierung.Barkauf);
-            string lastSegmentA = a.Angebotsnummer.Split('-').Last();
-            int lastSegmentAInt = int.Parse(lastSegmentA);
+            string letzteNummerA = a.Angebotsnummer.Split('-').Last();
+            int letzteNummerAZahl = int.Parse(letzteNummerA);
 
             Angebot.ZaehlerFortsetzen(1);
 
             var b = new Angebot(NeuerKunde(), NeuerPc(), Finanzierung.Barkauf);
-            string lastSegmentB = b.Angebotsnummer.Split('-').Last();
-            int lastSegmentBInt = int.Parse(lastSegmentB);
+            string letzteNummerB = b.Angebotsnummer.Split('-').Last();
+            int letzteNummerBZahl = int.Parse(letzteNummerB);
 
-            Assert.True(lastSegmentBInt > lastSegmentAInt);
+            Assert.True(letzteNummerBZahl > letzteNummerAZahl);
         }
 
         [Fact]
@@ -184,13 +184,13 @@ namespace PCVerwaltung.Tests
                 Datenspeicher.AllesLaden();
 
                 Assert.Single(App.Angebote);
-                var loaded = App.Angebote.First();
-                Assert.Equal("AN-2026-0007", loaded.Angebotsnummer);
-                Assert.Equal(Angebotsstatus.Angenommen, loaded.Status);
-                Assert.Equal("RE-2026-0003", loaded.RechnungsnummerUmgewandelt);
-                Assert.Equal(5, loaded.RabattProzent);
-                Assert.Equal(kunde.Id, loaded.Kunde.Id);
-                Assert.Equal(pc.Id, loaded.PC.Id);
+                var geladen = App.Angebote.First();
+                Assert.Equal("AN-2026-0007", geladen.Angebotsnummer);
+                Assert.Equal(Angebotsstatus.Angenommen, geladen.Status);
+                Assert.Equal("RE-2026-0003", geladen.RechnungsnummerUmgewandelt);
+                Assert.Equal(5, geladen.RabattProzent);
+                Assert.Equal(kunde.Id, geladen.Kunde.Id);
+                Assert.Equal(pc.Id, geladen.PC.Id);
             });
         }
 
@@ -219,13 +219,13 @@ namespace PCVerwaltung.Tests
                 App.Angebote.Clear();
                 Datenspeicher.AllesLaden();
 
-                var loaded = App.Angebote.First();
-                Assert.Equal(Angebotsstatus.Abgelaufen, loaded.Status);
+                var geladen = App.Angebote.First();
+                Assert.Equal(Angebotsstatus.Abgelaufen, geladen.Status);
 
                 Angebot.ZaehlerFortsetzen(7);
-                var next = new Angebot(kunde, pc, Finanzierung.Barkauf);
-                string lastSegment = next.Angebotsnummer.Split('-').Last();
-                Assert.True(int.Parse(lastSegment) > 7);
+                var naechstes = new Angebot(kunde, pc, Finanzierung.Barkauf);
+                string letzteNummer = naechstes.Angebotsnummer.Split('-').Last();
+                Assert.True(int.Parse(letzteNummer) > 7);
             });
         }
     }

@@ -90,7 +90,7 @@ public class Angebot
     /// <param name="artikelpositionen">Liste der Artikelpositionen (kann null sein).</param>
     public Angebot(Kunde kunde, PC? pc, Finanzierung finanzierung, int anzahl = 1, decimal rabattProzent = 0, decimal jahreszins = 0, int laufzeitMonate = 0, IEnumerable<Artikelposition>? artikelpositionen = null)
     {
-        Validate(kunde, pc, artikelpositionen, anzahl, rabattProzent, finanzierung, jahreszins, laufzeitMonate);
+        Pruefen(kunde, pc, artikelpositionen, anzahl, rabattProzent, finanzierung, jahreszins, laufzeitMonate);
 
         Kunde = kunde;
         PC = pc;
@@ -140,7 +140,7 @@ public class Angebot
             throw new ArgumentException("Angebotsnummer darf nicht leer sein.");
         }
 
-        Validate(kunde, pc, artikelpositionen, anzahl, rabattProzent, finanzierung, jahreszins, laufzeitMonate);
+        Pruefen(kunde, pc, artikelpositionen, anzahl, rabattProzent, finanzierung, jahreszins, laufzeitMonate);
 
         Kunde = kunde;
         PC = pc;
@@ -178,7 +178,7 @@ public class Angebot
         RechnungsnummerUmgewandelt = rechnungsnummerUmgewandelt;
     }
 
-    private static void Validate(Kunde kunde, PC? pc, IEnumerable<Artikelposition>? artikelpositionen, int anzahl, decimal rabattProzent, Finanzierung finanzierung, decimal jahreszins, int laufzeitMonate)
+    private static void Pruefen(Kunde kunde, PC? pc, IEnumerable<Artikelposition>? artikelpositionen, int anzahl, decimal rabattProzent, Finanzierung finanzierung, decimal jahreszins, int laufzeitMonate)
     {
         if (kunde == null)
         {
@@ -289,14 +289,14 @@ public class Angebot
     /// <param name="letzteNummer">Die letzte Nummer.</param>
     public static void ZaehlerFortsetzen(int letzteNummer)
     {
-        int current = Volatile.Read(ref _zaehler);
-        while (current < letzteNummer)
+        int aktuell = Volatile.Read(ref _zaehler);
+        while (aktuell < letzteNummer)
         {
-            int expected = current;
-            int desired = letzteNummer;
-            int result = Interlocked.CompareExchange(ref _zaehler, desired, expected);
-            if (result == expected) break;
-            current = result;
+            int erwartet = aktuell;
+            int gewuenscht = letzteNummer;
+            int vorgefunden = Interlocked.CompareExchange(ref _zaehler, gewuenscht, erwartet);
+            if (vorgefunden == erwartet) break;
+            aktuell = vorgefunden;
         }
     }
 
