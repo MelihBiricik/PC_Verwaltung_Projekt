@@ -42,6 +42,7 @@ public static partial class Demodaten
         JsonSpeicher.Speichern("lieferanten.json", bestand.Lieferanten.Select(LieferantDatensatz.AusModell), ordner);
         JsonSpeicher.Speichern("bestellungen.json", bestand.Bestellungen.Select(BestellungDatensatz.AusModell), ordner);
         JsonSpeicher.Speichern("angebote.json", System.Array.Empty<AngebotDatensatz>(), ordner);
+        JsonSpeicher.Speichern("lagerwerte.json", System.Array.Empty<LagerwertstandDatensatz>(), ordner);
         JsonSpeicher.Speichern("firma.json", new[] { FirmaDatensatz.AusModell(bestand.Firma) }, ordner);
     }
 
