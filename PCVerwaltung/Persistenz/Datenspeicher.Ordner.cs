@@ -18,6 +18,7 @@ namespace PCVerwaltung.Persistenz
             DateiSpeichern(App.Lagerbewegungen, "lagerbewegungen.json", LagerbewegungDatensatz.AusModell);
             DateiSpeichern(App.Lieferanten, "lieferanten.json", LieferantDatensatz.AusModell);
             BestellungenSpeichern();
+            MahnungenSpeichern();
             FirmaSpeichern(App.Firma);
         }
 

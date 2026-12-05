@@ -271,6 +271,11 @@ namespace PCVerwaltung.Classes
             return Faellig.HasValue && BezahltAm == null && Faellig.Value.Date < heute.Date;
         }
 
+        /// <summary>
+        /// Die höchste Mahnstufe aus App.Mahnungen (0 = keine Mahnung), abgeleitet und nicht gespeichert.
+        /// </summary>
+        public int AktuelleMahnstufe => Mahnwesen.AktuelleStufe(this);
+
         private static void PflichtfelderPruefen(Kunde kunde, PC? pc, IReadOnlyList<Artikelposition> artikelpositionen)
         {
             if (kunde == null)

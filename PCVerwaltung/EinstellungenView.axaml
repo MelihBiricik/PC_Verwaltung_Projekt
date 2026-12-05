@@ -42,6 +42,13 @@
                 </StackPanel>
             </StackPanel>
 
+            <!-- Section: Mahnwesen -->
+            <StackPanel Spacing="8">
+                <TextBlock Text="Mahnwesen" FontWeight="SemiBold" />
+                <TextBlock Text="Verzugszins in Prozent pro Jahr (0 bis 20)" />
+                <NumericUpDown x:Name="VerzugszinsFeld" Minimum="0" Maximum="20" Increment="0.5" FormatString="0.##" HorizontalAlignment="Left" Width="160" Value="{Binding VerzugszinsProzent, Mode=TwoWay}" />
+            </StackPanel>
+
         </StackPanel>
     </ScrollViewer>
 
