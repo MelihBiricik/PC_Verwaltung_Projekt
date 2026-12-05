@@ -1,6 +1,6 @@
 # Klassendiagramm
 
-Dieses Diagramm beschreibt das Domänenmodell in `PCVerwaltung/Classes/`. Es muss bei jeder Modelländerung (neue Klasse, Property oder Beziehung) mit aktualisiert werden. Nullable-Typen (`DateTime?`, `string?`) stehen ohne `?`, weil Mermaid das Fragezeichen nicht zuverlässig verarbeitet: `Faellig`, `StornoVon` und `BezahltAm` dürfen leer sein; `PC` ist bei Teile-Rechnungen leer (dann gibt es `Artikelpositionen`).
+Dieses Diagramm beschreibt das Domänenmodell in `PCVerwaltung/Classes/`. Es muss bei jeder Modelländerung (neue Klasse, Property oder Beziehung) mit aktualisiert werden. Nullable-Typen (`DateTime?`, `string?`) stehen ohne `?`, weil Mermaid das Fragezeichen nicht zuverlässig verarbeitet: `Faellig`, `StornoVon`, `BezahltAm`, `PcEinkaufsPreis` und `Artikelposition.EinkaufsPreis` dürfen leer sein (leer = alte Rechnung ohne gespeicherten Einkaufspreis, `Gewinnberechnung` rechnet dann mit dem aktuellen EK und kennzeichnet das Ergebnis als Schätzung); `PC` ist bei Teile-Rechnungen leer (dann gibt es `Artikelpositionen`).
 
 ## Modell
 
@@ -223,7 +223,9 @@ classDiagram
         +Komponente Komponente
         +int Menge
         +decimal Einzelpreis
+        +decimal EinkaufsPreis
         +decimal Summe
+        +MitEinkaufsPreis(decimal) Artikelposition
     }
     class Rechnung {
         +string Rechnungsnummer
@@ -241,6 +243,7 @@ classDiagram
         +DateTime Faellig
         +string StornoVon
         +DateTime BezahltAm
+        +decimal PcEinkaufsPreis
         +bool IstStorno
         +bool IstFinanzierung
         +string RabattText
@@ -345,8 +348,8 @@ Gespeichert wird als JSON (`PCVerwaltung/Persistenz/`). Die Modellklassen werden
 - Bauteile: `GehaeuseDatensatz`, `CpuDatensatz`, `MainboardDatensatz`, `RamDatensatz`, `SsdDatensatz`, `NetzteilDatensatz`.
 - `KundeDatensatz`, `LieferantDatensatz` (`lieferanten.json`), `BestellungDatensatz`/`BestellpositionDatensatz` (`bestellungen.json`, Teile per Id), `FirmaDatensatz`, `EinstellungenDatensatz` (`einstellungen.json`, fehlende Datei = System, fehlendes `ErsterStartBeantwortet` = false, fehlendes `VerzugszinsProzent` = 5), `MahnungDatensatz` (`mahnungen.json`, Rechnung per Rechnungsnummer), `AngebotDatensatz` (`angebote.json`, Kunde/PC/Teile per Id, gespeicherter Status; Abgelaufen wird berechnet).
 - `PcDatensatz` verweist per `Guid` auf die sechs Bauteile.
-- `RechnungDatensatz` verweist per `Guid` auf Kunde und (optional) PC; Teile-Rechnungen speichern `ArtikelpositionDatensatz` (Teil-Id, Menge, Einzelpreis), alte Rechnungen ohne dieses Feld laden als PC-Rechnung.
-- Hilfsklassen: `FinanzierungJsonConverter`, `PreisHilfe`, `Mahnwesen` (static: `Gebuehr`, `Verzugszinsen`, `AktuelleStufe`; `Rechnung.AktuelleMahnstufe` wird daraus abgeleitet).
+- `RechnungDatensatz` verweist per `Guid` auf Kunde und (optional) PC; Teile-Rechnungen speichern `ArtikelpositionDatensatz` (Teil-Id, Menge, Einzelpreis, optional EinkaufsPreis); PC-Rechnungen speichern optional `PcEinkaufsPreis` (EK-Summe pro PC zum Verkaufszeitpunkt), alte Rechnungen ohne dieses Feld laden als PC-Rechnung.
+- Hilfsklassen: `Gewinnberechnung` (static: `Gewinn`, `Einkaufskosten`, `IstGeschaetzt`), `FinanzierungJsonConverter`, `PreisHilfe`, `Mahnwesen` (static: `Gebuehr`, `Verzugszinsen`, `AktuelleStufe`; `Rechnung.AktuelleMahnstufe` wird daraus abgeleitet).
 
 ## ViewModels
 

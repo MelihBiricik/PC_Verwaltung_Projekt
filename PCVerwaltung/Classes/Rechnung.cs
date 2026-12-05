@@ -96,6 +96,11 @@ namespace PCVerwaltung.Classes
         public bool IstStorno => StornoVon != null;
 
         /// <summary>
+        /// Summe der Einkaufspreise der verbauten Teile pro PC zum Rechnungszeitpunkt (null bei Teile-Rechnungen und alten Rechnungen ohne gespeicherten EK).
+        /// </summary>
+        public decimal? PcEinkaufsPreis { get; }
+
+        /// <summary>
         /// Vorzeichen-Faktor für alle Beträge (-1 bei Stornorechnungen).
         /// </summary>
         private int Vorzeichen => IstStorno ? -1 : 1;
@@ -131,7 +136,8 @@ namespace PCVerwaltung.Classes
             int laufendeNummer = Interlocked.Increment(ref _zaehler);
             Rechnungsnummer = $"RE-{Datum.Year}-{laufendeNummer:D4}";
 
-            Artikelpositionen = artikelListe.AsReadOnly();
+            PcEinkaufsPreis = pc == null ? null : EinkaufsPreisSumme(pc);
+            Artikelpositionen = artikelListe.Select(a => a.EinkaufsPreis.HasValue ? a : a.MitEinkaufsPreis(a.Komponente.EinkaufsPreis)).ToList().AsReadOnly();
             Positionen = PositionenBauen(pc, Artikelpositionen, Vorzeichen).AsReadOnly();
         }
 
@@ -150,7 +156,7 @@ namespace PCVerwaltung.Classes
         /// <param name="jahreszins">Der Jahreszins in Prozent (nur bei Finanzierung).</param>
         /// <param name="laufzeitMonate">Die Laufzeit in Monaten (nur bei Finanzierung).</param>
         /// <param name="artikelpositionen">Die Artikelpositionen oder null.</param>
-        public Rechnung(Kunde kunde, PC? pc, Finanzierung finanzierung, string rechnungsnummer, DateTime datum, int anzahl = 1, decimal rabattProzent = 0, DateTime? faellig = null, string? stornoVon = null, decimal jahreszins = 0, int laufzeitMonate = 0, IEnumerable<Artikelposition>? artikelpositionen = null)
+        public Rechnung(Kunde kunde, PC? pc, Finanzierung finanzierung, string rechnungsnummer, DateTime datum, int anzahl = 1, decimal rabattProzent = 0, DateTime? faellig = null, string? stornoVon = null, decimal jahreszins = 0, int laufzeitMonate = 0, IEnumerable<Artikelposition>? artikelpositionen = null, decimal? pcEinkaufsPreis = null)
         {
             var artikelListe = (artikelpositionen ?? Array.Empty<Artikelposition>()).ToList();
             PflichtfelderPruefen(kunde, pc, artikelListe);
@@ -169,6 +175,7 @@ namespace PCVerwaltung.Classes
             Datum = datum;
             StornoVon = string.IsNullOrWhiteSpace(stornoVon) ? null : stornoVon;
 
+            PcEinkaufsPreis = pc == null ? null : pcEinkaufsPreis;
             Artikelpositionen = artikelListe.AsReadOnly();
             Positionen = PositionenBauen(pc, Artikelpositionen, Vorzeichen).AsReadOnly();
         }
@@ -193,7 +200,7 @@ namespace PCVerwaltung.Classes
             int laufendeNummer = Interlocked.Increment(ref _zaehler);
             string nummer = $"RE-{heute.Year}-{laufendeNummer:D4}";
             return new Rechnung(original.Kunde, original.PC, original.Finanzierung, nummer, heute,
-                original.Anzahl, original.RabattProzent, null, original.Rechnungsnummer, original.Jahreszins, original.LaufzeitMonate, original.Artikelpositionen);
+                original.Anzahl, original.RabattProzent, null, original.Rechnungsnummer, original.Jahreszins, original.LaufzeitMonate, original.Artikelpositionen, original.PcEinkaufsPreis);
         }
 
         /// <summary>
@@ -275,6 +282,21 @@ namespace PCVerwaltung.Classes
         /// Die höchste Mahnstufe aus App.Mahnungen (0 = keine Mahnung), abgeleitet und nicht gespeichert.
         /// </summary>
         public int AktuelleMahnstufe => Mahnwesen.AktuelleStufe(this);
+
+        /// <summary>
+        /// Berechnet die Summe der Einkaufspreise aller Komponenten eines PCs (ohne Montagepauschale).
+        /// </summary>
+        /// <param name="pc">Der PC, dessen Komponenten geprüft werden.</param>
+        /// <returns>Die Summe der Einkaufspreise.</returns>
+        internal static decimal EinkaufsPreisSumme(PC pc)
+        {
+            return pc.Case.EinkaufsPreis
+                 + pc.Cpu.EinkaufsPreis
+                 + pc.Mainboard.EinkaufsPreis
+                 + pc.Ram.EinkaufsPreis
+                 + pc.Ssd.EinkaufsPreis
+                 + pc.Netzteil.EinkaufsPreis;
+        }
 
         private static void PflichtfelderPruefen(Kunde kunde, PC? pc, IReadOnlyList<Artikelposition> artikelpositionen)
         {

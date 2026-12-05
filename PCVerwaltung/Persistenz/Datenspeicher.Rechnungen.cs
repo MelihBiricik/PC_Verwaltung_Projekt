@@ -46,7 +46,7 @@ public static partial class Datenspeicher
         {
             throw new ArgumentException("Kunde oder PC nicht gefunden.");
         }
-        Rechnung rechnung = new Rechnung(kunde, pc, d.Finanzierung, d.Rechnungsnummer, d.Datum, d.Anzahl < 1 ? 1 : d.Anzahl, d.RabattProzent, d.Faellig, d.StornoVon, jahreszins, laufzeit, artikelpositionen);
+        Rechnung rechnung = new Rechnung(kunde, pc, d.Finanzierung, d.Rechnungsnummer, d.Datum, d.Anzahl < 1 ? 1 : d.Anzahl, d.RabattProzent, d.Faellig, d.StornoVon, jahreszins, laufzeit, artikelpositionen, d.PcEinkaufsPreis);
         if (d.BezahltAm.HasValue)
         {
             rechnung.BezahltAmWiederherstellen(d.BezahltAm.Value);
