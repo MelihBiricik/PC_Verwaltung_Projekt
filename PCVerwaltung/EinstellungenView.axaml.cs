@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using Avalonia.Platform.Storage;
 using PCVerwaltung.Persistenz;
 using PCVerwaltung.ViewModels;
 using System.IO;
@@ -24,6 +25,39 @@ namespace PCVerwaltung
 
             viewModel.MeldungAnzeigen += (titel, text) => Dialogs.ShowMessage(this, titel, text);
             viewModel.BestaetigungAnfordern += (titel, text) => Dialogs.Bestaetigen(this, titel, text);
+            viewModel.BackupZielAnfordern += BackupZielWaehlenAsync;
+            viewModel.BackupQuelleAnfordern += BackupQuelleWaehlenAsync;
+        }
+
+        private static readonly FilePickerFileType ZipTyp = new("ZIP-Backup") { Patterns = new[] { "*.zip" } };
+
+        private async Task<string?> BackupZielWaehlenAsync()
+        {
+            var speicher = TopLevel.GetTopLevel(this)?.StorageProvider;
+            if (speicher == null) return null;
+
+            var datei = await speicher.SaveFilePickerAsync(new FilePickerSaveOptions
+            {
+                Title = "Backup speichern",
+                SuggestedFileName = $"PCVerwaltung-Backup-{System.DateTime.Now:yyyy-MM-dd-HHmm}.zip",
+                DefaultExtension = "zip",
+                FileTypeChoices = new[] { ZipTyp }
+            });
+            return datei?.Path.LocalPath;
+        }
+
+        private async Task<string?> BackupQuelleWaehlenAsync()
+        {
+            var speicher = TopLevel.GetTopLevel(this)?.StorageProvider;
+            if (speicher == null) return null;
+
+            var dateien = await speicher.OpenFilePickerAsync(new FilePickerOpenOptions
+            {
+                Title = "Backup auswählen",
+                AllowMultiple = false,
+                FileTypeFilter = new[] { ZipTyp }
+            });
+            return dateien.Count > 0 ? dateien[0].Path.LocalPath : null;
         }
 
         private async void OrdnerAnzeigen(string pfad)

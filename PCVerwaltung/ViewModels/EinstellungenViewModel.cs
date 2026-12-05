@@ -33,6 +33,10 @@ namespace PCVerwaltung.ViewModels
         // Events
         public event Func<string, string, Task>? MeldungAnzeigen;
         public event Func<string, string, Task<bool>>? BestaetigungAnfordern;
+        // Liefert den Zielpfad der ZIP-Datei oder null bei Abbruch
+        public event Func<Task<string?>>? BackupZielAnfordern;
+        // Liefert den Pfad der ZIP-Datei oder null bei Abbruch
+        public event Func<Task<string?>>? BackupQuelleAnfordern;
 
         // Konstruktor
         public EinstellungenViewModel(string datenordner, Action demoLaden, Action zuruecksetzen, Action<string> ordnerOeffnen)
@@ -111,6 +115,65 @@ namespace PCVerwaltung.ViewModels
             }
 
             await MeldungZeigenAsync("Alle Daten zurücksetzen", "Alle Daten wurden zurückgesetzt.");
+        }
+
+        [RelayCommand]
+        private async Task BackupErstellen()
+        {
+            if (BackupZielAnfordern == null)
+            {
+                return;
+            }
+
+            string? ziel = await BackupZielAnfordern();
+            if (ziel == null)
+            {
+                return;
+            }
+
+            try
+            {
+                Persistenz.Datensicherung.BackupErstellen(ziel);
+            }
+            catch (Exception ex)
+            {
+                await MeldungZeigenAsync("Backup erstellen", ex.Message);
+                return;
+            }
+
+            await MeldungZeigenAsync("Backup erstellen", "Das Backup wurde erstellt.");
+        }
+
+        [RelayCommand]
+        private async Task BackupWiederherstellen()
+        {
+            if (BackupQuelleAnfordern == null)
+            {
+                return;
+            }
+
+            string? quelle = await BackupQuelleAnfordern();
+            if (quelle == null)
+            {
+                return;
+            }
+
+            if (!await BestaetigenAsync("Backup wiederherstellen", "Die aktuellen Daten werden durch das Backup ersetzt. Vorher wird ein Sicherheits-Backup im Ordner Backups angelegt. Fortfahren?"))
+            {
+                return;
+            }
+
+            try
+            {
+                Persistenz.Datensicherung.BackupWiederherstellen(quelle);
+            }
+            catch (Exception ex)
+            {
+                await MeldungZeigenAsync("Backup wiederherstellen", ex.Message);
+                return;
+            }
+
+            await MeldungZeigenAsync("Backup wiederherstellen", "Das Backup wurde wiederhergestellt.");
         }
     }
 }
