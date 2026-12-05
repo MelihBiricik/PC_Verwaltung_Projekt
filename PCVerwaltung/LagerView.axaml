@@ -21,6 +21,7 @@
             <Button Content="Zubuchen" Command="{Binding ZubuchenCommand}"/>
             <Button Content="Korrigieren" Command="{Binding KorrigierenCommand}"/>
             <Button Content="Nachbestellen" Command="{Binding NachbestellenCommand}" ToolTip.Tip="{Binding NachbestellenHinweis}"/>
+            <Button Content="Exportieren (CSV)" Command="{Binding ExportierenCommand}"/>
         </WrapPanel>
 
         <!-- Row 2: DataGrid -->

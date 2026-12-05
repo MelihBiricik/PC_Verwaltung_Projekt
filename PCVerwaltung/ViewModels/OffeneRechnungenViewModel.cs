@@ -87,6 +87,51 @@ namespace PCVerwaltung.ViewModels
             }
         }
 
+        /// <summary>
+        /// Event zum Anfordern des Zielpfades für den CSV-Export.
+        /// </summary>
+        public event Func<string, Task<string?>>? CsvZielAnfordern;
+
+        /// <summary>
+        /// Exportiert die Daten in eine CSV-Datei.
+        /// </summary>
+        [RelayCommand]
+        private async Task Exportieren()
+        {
+            // Wenn kein Event-Handler vorhanden ist, abbrechen
+            if (CsvZielAnfordern == null)
+            {
+                return;
+            }
+
+            // Zielpfad anfordern
+            string? ziel = await CsvZielAnfordern("Rechnungen.csv");
+
+            // Wenn kein Ziel zurückgegeben wurde, abbrechen
+            if (ziel == null)
+            {
+                return;
+            }
+
+            try
+            {
+                // CSV-Export durchführen
+                CsvExport.Schreiben(Zeilen, CsvExport.RechnungenSpalten, ziel);
+
+                // Erfolgsmeldung anzeigen
+                int n = Zeilen.Count;
+                await MeldungAnzeigenAsync("Export", $"{n} Einträge nach '{ziel}' exportiert.");
+            }
+            catch (System.IO.IOException ex)
+            {
+                await MeldungAnzeigenAsync("Export fehlgeschlagen", ex.Message);
+            }
+            catch (UnauthorizedAccessException ex)
+            {
+                await MeldungAnzeigenAsync("Export fehlgeschlagen", ex.Message);
+            }
+        }
+
         [RelayCommand]
         private async Task BezahltMarkieren()
         {

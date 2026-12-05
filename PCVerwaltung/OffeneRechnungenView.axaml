@@ -44,6 +44,7 @@
                 HorizontalAlignment="Left" 
                 Command="{Binding BezahltMarkierenCommand}" 
                 IsVisible="{Binding HatDaten}"/>
+        <Button Content="Exportieren (CSV)" Command="{Binding ExportierenCommand}" HorizontalAlignment="Left" IsVisible="{Binding HatDaten}"/>
     </StackPanel>
 </ScrollViewer>
 </UserControl>

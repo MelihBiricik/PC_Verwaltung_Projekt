@@ -133,5 +133,46 @@ public partial class LieferantenListeViewModel : ObservableObject
         _lieferantenListe.Trennen();
     }
 
+    /// <summary>
+    /// Event zum Anfordern eines Zielpfades für den CSV-Export.
+    /// </summary>
+    public event Func<string, Task<string?>>? CsvZielAnfordern;
+
+    /// <summary>
+    /// Asynchroner Befehl zum Exportieren der Lieferantenliste.
+    /// </summary>
+    [RelayCommand]
+    private async Task Exportieren()
+    {
+        // Prüfen, ob der Event-Handler für das Anfordern des Ziels gesetzt ist.
+        if (CsvZielAnfordern == null)
+            return;
+
+        // Anfordern des Zielpfades.
+        var ziel = await CsvZielAnfordern("Lieferanten.csv");
+
+        // Prüfen, ob ein Pfad zurückgegeben wurde.
+        if (ziel == null)
+            return;
+
+        try
+        {
+            // Ausführen des Exports.
+            CsvExport.Schreiben(Lieferanten, CsvExport.LieferantenSpalten, ziel);
+
+            // Anzeigen der Erfolgsmeldung.
+            var n = Lieferanten.Count;
+            await MeldungZeigenAsync("Export", $"{n} Einträge nach '{ziel}' exportiert.");
+        }
+        catch (System.IO.IOException ex)
+        {
+            await MeldungZeigenAsync("Export fehlgeschlagen", ex.Message);
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            await MeldungZeigenAsync("Export fehlgeschlagen", ex.Message);
+        }
+    }
+
     #endregion
 }

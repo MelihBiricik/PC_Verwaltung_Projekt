@@ -135,5 +135,44 @@ public partial class KundenListeViewModel : ObservableObject
         _kundenListe.Trennen();
     }
 
+    /// <summary>
+    /// Event zum Abfragen des Ziels für den CSV-Export.
+    /// </summary>
+    public event Func<string, Task<string?>>? CsvZielAnfordern;
+
+    /// <summary>
+    /// Asynchroner Befehl zum Exportieren der Kundendaten.
+    /// </summary>
+    [RelayCommand]
+    private async Task Exportieren()
+    {
+        if (CsvZielAnfordern == null)
+        {
+            return;
+        }
+
+        string? ziel = await CsvZielAnfordern("Kunden.csv");
+
+        if (ziel == null)
+        {
+            return;
+        }
+
+        try
+        {
+            CsvExport.Schreiben(Kunden, CsvExport.KundenSpalten, ziel);
+            int anzahl = Kunden.Count;
+            await MeldungZeigenAsync("Export", $"{anzahl} Einträge nach '{ziel}' exportiert.");
+        }
+        catch (System.IO.IOException ex)
+        {
+            await MeldungZeigenAsync("Export fehlgeschlagen", ex.Message);
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            await MeldungZeigenAsync("Export fehlgeschlagen", ex.Message);
+        }
+    }
+
     #endregion
 }
