@@ -192,6 +192,20 @@ namespace PCVerwaltung.ViewModels
             App.Bestellungen.CollectionChanged -= _collectionChangedHandler;
         }
 
+        /// <summary>
+        /// Event zum Abfragen des Zielpfades für den CSV-Export.
+        /// </summary>
+        public event Func<string, Task<string?>>? CsvZielAnfordern;
+
+        /// <summary>
+        /// Asynchroner Befehl zum Exportieren der Bestellungen.
+        /// </summary>
+        [RelayCommand]
+        private async Task Exportieren()
+        {
+            await CsvExport.ExportierenAsync(Bestellungen, CsvExport.BestellungenSpalten, "Bestellungen.csv", CsvZielAnfordern, MeldungAnzeigen);
+        }
+
         #endregion
     }
 }

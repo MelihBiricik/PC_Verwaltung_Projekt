@@ -271,5 +271,19 @@ namespace PCVerwaltung.ViewModels
 
             Aktualisieren();
         }
+
+        /// <summary>
+        /// Event zum Anfordern des Zielpfades für den CSV-Export.
+        /// </summary>
+        public event Func<string, Task<string?>>? CsvZielAnfordern;
+
+        /// <summary>
+        /// Asynchroner Befehl zum Exportieren der Daten in eine CSV-Datei.
+        /// </summary>
+        [RelayCommand]
+        private async Task Exportieren()
+        {
+            await CsvExport.ExportierenAsync(Zeilen, CsvExport.LagerSpalten, "Lager.csv", CsvZielAnfordern, MeldungAnzeigen);
+        }
     }
 }

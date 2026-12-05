@@ -36,6 +36,7 @@
         <StackPanel Grid.Row="3" Orientation="Horizontal" Spacing="8">
             <Button Content="Als geliefert buchen" Command="{Binding LieferungBuchenCommand}" ToolTip.Tip="{Binding BuchenTooltip}" ToolTip.ShowOnDisabled="True"/>
             <Button Content="Stornieren" Command="{Binding StornierenCommand}" ToolTip.Tip="{Binding BuchenTooltip}" ToolTip.ShowOnDisabled="True"/>
+            <Button Content="Exportieren (CSV)" Command="{Binding ExportierenCommand}"/>
         </StackPanel>
 
         <StackPanel Grid.Row="4" Orientation="Vertical" Spacing="8">

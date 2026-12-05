@@ -19,6 +19,7 @@
                 <Button Content="Löschen" 
                         IsEnabled="{Binding SelectedItem, ElementName=LieferantenTabelle, Converter={x:Static ObjectConverters.IsNotNull}}"
                         Command="{Binding LoeschenCommand}"/>
+                <Button Content="Exportieren (CSV)" Command="{Binding ExportierenCommand}"/>
             </StackPanel>
 
             <DataGrid x:Name="LieferantenTabelle" ItemsSource="{Binding Lieferanten}" SelectedItem="{Binding AusgewaehlterLieferant, Mode=TwoWay}" CanUserSortColumns="True"

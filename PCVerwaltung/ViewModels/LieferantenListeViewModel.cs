@@ -133,5 +133,19 @@ public partial class LieferantenListeViewModel : ObservableObject
         _lieferantenListe.Trennen();
     }
 
+    /// <summary>
+    /// Event zum Anfordern eines Zielpfades für den CSV-Export.
+    /// </summary>
+    public event Func<string, Task<string?>>? CsvZielAnfordern;
+
+    /// <summary>
+    /// Asynchroner Befehl zum Exportieren der Lieferantenliste.
+    /// </summary>
+    [RelayCommand]
+    private async Task Exportieren()
+    {
+        await CsvExport.ExportierenAsync(Lieferanten, CsvExport.LieferantenSpalten, "Lieferanten.csv", CsvZielAnfordern, MeldungAnzeigen);
+    }
+
     #endregion
 }

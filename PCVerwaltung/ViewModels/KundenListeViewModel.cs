@@ -135,5 +135,19 @@ public partial class KundenListeViewModel : ObservableObject
         _kundenListe.Trennen();
     }
 
+    /// <summary>
+    /// Event zum Abfragen des Ziels für den CSV-Export.
+    /// </summary>
+    public event Func<string, Task<string?>>? CsvZielAnfordern;
+
+    /// <summary>
+    /// Asynchroner Befehl zum Exportieren der Kundendaten.
+    /// </summary>
+    [RelayCommand]
+    private async Task Exportieren()
+    {
+        await CsvExport.ExportierenAsync(Kunden, CsvExport.KundenSpalten, "Kunden.csv", CsvZielAnfordern, MeldungAnzeigen);
+    }
+
     #endregion
 }

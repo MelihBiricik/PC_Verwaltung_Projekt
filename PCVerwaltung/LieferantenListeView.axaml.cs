@@ -22,6 +22,7 @@ namespace PCVerwaltung
             _viewModel.BestaetigungAnfordern += async (titel, text) => await Dialogs.Bestaetigen(this, titel, text);
             _viewModel.BearbeitenAngefordert += BeiBearbeitenAngefordert;
             _viewModel.NeuAngefordert += BeiNeuAngefordert;
+            _viewModel.CsvZielAnfordern += name => Dateiauswahl.CsvZielWaehlenAsync(this, name);
         }
 
         protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)

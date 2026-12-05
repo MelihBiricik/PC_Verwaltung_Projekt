@@ -15,6 +15,7 @@ public partial class LagerView : UserControl
         _viewModel = new LagerViewModel();
         DataContext = _viewModel;
         _viewModel.MeldungAnzeigen += (titel, text) => Dialogs.ShowMessage(this, titel, text);
+        _viewModel.CsvZielAnfordern += name => Dateiauswahl.CsvZielWaehlenAsync(this, name);
         _viewModel.ZahlAbfragen += (titel, text) => Dialogs.ZahlAbfragen(this, titel, text);
         _viewModel.KorrekturAbfragen += (titel, text) => Dialogs.KorrekturAbfragen(this, titel, text);
         _viewModel.NachbestellenAngefordert += BeiNachbestellenAngefordert;

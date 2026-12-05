@@ -257,6 +257,7 @@ namespace PCVerwaltung.ViewModels
             _ssdListe.Trennen();
             _netzteilListe.Trennen();
             _pcListe.Trennen();
+            RechnungenTrennen();
         }
 
         #endregion
