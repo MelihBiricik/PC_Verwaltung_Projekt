@@ -25,9 +25,9 @@
 
             <Border DockPanel.Dock="Bottom" IsVisible="{Binding HatHistorie}" Margin="4" Padding="8" Height="220">
                 <Grid ColumnDefinitions="2*,*">
-                    <StackPanel Grid.Column="0">
+                    <Grid Grid.Column="0" RowDefinitions="Auto,*">
                         <TextBlock Text="Rechnungen" FontWeight="Bold"/>
-                        <DataGrid ItemsSource="{Binding HistorienRechnungen}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column">
+                        <DataGrid Grid.Row="1" ItemsSource="{Binding HistorienRechnungen}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column">
                             <DataGrid.Columns>
                                 <DataGridTextColumn x:DataType="local:HistorienRechnung" Header="Nummer" Binding="{Binding Rechnungsnummer}" Width="*" />
                                 <DataGridTextColumn x:DataType="local:HistorienRechnung" Header="Datum" Binding="{Binding DatumText}" Width="*" />
@@ -35,14 +35,14 @@
                                 <DataGridTextColumn x:DataType="local:HistorienRechnung" Header="Status" Binding="{Binding Status}" Width="*" />
                             </DataGrid.Columns>
                         </DataGrid>
-                    </StackPanel>
+                    </Grid>
 
-                    <StackPanel Grid.Column="1">
+                    <Grid Grid.Column="1" RowDefinitions="Auto,Auto,Auto,*">
                         <TextBlock Text="{Binding GesamtumsatzText, StringFormat='Gesamtumsatz: {0}'}"/>
-                        <TextBlock Text="{Binding OffenerBetragText, StringFormat='Offener Betrag: {0}'}"/>
-                        <TextBlock Text="Gekaufte PCs" FontWeight="Bold"/>
-                        <ListBox ItemsSource="{Binding GekauftePcs}"/>
-                    </StackPanel>
+                        <TextBlock Grid.Row="1" Text="{Binding OffenerBetragText, StringFormat='Offener Betrag: {0}'}"/>
+                        <TextBlock Grid.Row="2" Text="Gekaufte PCs" FontWeight="Bold"/>
+                        <ListBox Grid.Row="3" ItemsSource="{Binding GekauftePcs}"/>
+                    </Grid>
                 </Grid>
             </Border>
 

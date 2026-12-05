@@ -127,6 +127,8 @@ namespace PCVerwaltung
         /// <param name="kunde">Der Kunde, für den der offene Betrag berechnet werden soll.</param>
         /// <param name="alle">Alle verfügbaren Rechnungen.</param>
         /// <returns>Der offene Betrag des Kunden.</returns>
+        /// <remarks>Summiert bewusst den Endpreis (inkl. Finanzierungszinsen), also das, was der Kunde noch zahlen muss;
+        /// der Gesamtumsatz nutzt dagegen die Bruttosumme wie die Umsatzauswertung.</remarks>
         /// <exception cref="ArgumentNullException">Wird ausgelöst, wenn kunde oder alle null sind.</exception>
         public static decimal OffenerBetrag(Kunde kunde, IEnumerable<Rechnung> alle)
         {
