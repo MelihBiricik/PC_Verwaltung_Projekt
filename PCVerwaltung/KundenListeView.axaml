@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:PCVerwaltung.ViewModels"
              xmlns:klassen="using:PCVerwaltung.Classes"
+             xmlns:local="using:PCVerwaltung"
              x:DataType="vm:KundenListeViewModel">
 
     <Grid Margin="16" RowDefinitions="Auto,*">
@@ -21,6 +22,29 @@
                         Command="{Binding LoeschenCommand}"/>
                 <Button Content="Exportieren (CSV)" Command="{Binding ExportierenCommand}"/>
             </StackPanel>
+
+            <Border DockPanel.Dock="Bottom" IsVisible="{Binding HatHistorie}" Margin="4" Padding="8" Height="220">
+                <Grid ColumnDefinitions="2*,*">
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="Rechnungen" FontWeight="Bold"/>
+                        <DataGrid ItemsSource="{Binding HistorienRechnungen}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn x:DataType="local:HistorienRechnung" Header="Nummer" Binding="{Binding Rechnungsnummer}" Width="*" />
+                                <DataGridTextColumn x:DataType="local:HistorienRechnung" Header="Datum" Binding="{Binding DatumText}" Width="*" />
+                                <DataGridTextColumn x:DataType="local:HistorienRechnung" Header="Betrag" Binding="{Binding BetragText}" Width="*" />
+                                <DataGridTextColumn x:DataType="local:HistorienRechnung" Header="Status" Binding="{Binding Status}" Width="*" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1">
+                        <TextBlock Text="{Binding GesamtumsatzText, StringFormat='Gesamtumsatz: {0}'}"/>
+                        <TextBlock Text="{Binding OffenerBetragText, StringFormat='Offener Betrag: {0}'}"/>
+                        <TextBlock Text="Gekaufte PCs" FontWeight="Bold"/>
+                        <ListBox ItemsSource="{Binding GekauftePcs}"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
 
             <DataGrid x:Name="KundenTabelle" ItemsSource="{Binding Kunden}" SelectedItem="{Binding AusgewaehlterKunde, Mode=TwoWay}" CanUserSortColumns="True"
                       AutoGenerateColumns="False" IsReadOnly="True"
