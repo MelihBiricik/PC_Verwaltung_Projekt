@@ -25,6 +25,13 @@
                 <Button Content="Alle Daten zurücksetzen" Command="{Binding AlleDatenZuruecksetzenCommand}" />
             </StackPanel>
 
+            <!-- Section: Datensicherung -->
+            <StackPanel Spacing="8">
+                <TextBlock Text="Datensicherung" FontWeight="SemiBold" />
+                <Button Content="Backup erstellen" Command="{Binding BackupErstellenCommand}" />
+                <Button Content="Backup wiederherstellen" Command="{Binding BackupWiederherstellenCommand}" />
+            </StackPanel>
+
             <!-- Section: Darstellung -->
             <StackPanel Spacing="8">
                 <TextBlock Text="Darstellung" FontWeight="SemiBold" />
