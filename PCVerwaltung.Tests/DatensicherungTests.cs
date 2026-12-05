@@ -52,7 +52,72 @@ namespace PCVerwaltung.Tests
 
                 using var archiv = ZipFile.OpenRead(backup);
                 var eintraege = archiv.Entries.Select(e => e.FullName).OrderBy(n => n).ToList();
-                Assert.Equal(Datensicherung.DatenDateien.OrderBy(n => n).ToList(), eintraege);
+                Assert.Equal(Datensicherung.DatenDateien.Concat(Datensicherung.OptionaleDatenDateien).OrderBy(n => n).ToList(), eintraege);
+            });
+        }
+
+        private static Rechnung NeueRechnung()
+        {
+            var gehaeuse = new Case("NZXT", "H5", 0m, 100m, Formfaktor.ATX);
+            var cpu = new CPU("AMD", "5600X", 0m, 200m, 3.7, SockelTyp.AM4);
+            var mainboard = new Mainboard("MSI", "B550", 0m, 50m, Formfaktor.ATX, SockelTyp.AM4, RamTyp.DDR4, 4);
+            var ram = new Ram("Corsair", "Vengeance", 0m, 80m, 16, RamTyp.DDR4, 3200, 2);
+            var ssd = new SSD("Samsung", "980", 0m, 70m, 1000, SsdSchnittstelle.NVMe);
+            var netzteil = new Netzteil("be quiet!", "Pure Power", 0m, 90m, 650, Effizienz.Gold);
+            var pc = new PC(gehaeuse, cpu, mainboard, ram, ssd, netzteil, 50m, "Test-PC");
+            var kunde = new Kunde("Muster", "12345", "Berlin");
+            App.Kunden.Add(kunde);
+            App.Cases.Add(gehaeuse);
+            App.CPUs.Add(cpu);
+            App.Mainboards.Add(mainboard);
+            App.Rams.Add(ram);
+            App.SSDs.Add(ssd);
+            App.Netzteile.Add(netzteil);
+            App.PCs.Add(pc);
+            return new Rechnung(kunde, pc, Finanzierung.Barkauf, "RE-2026-0001", new DateTime(2026, 5, 17));
+        }
+
+        [Fact]
+        public void BackupUndWiederherstellenBehaeltMahnungen()
+        {
+            MitTempOrdner(temp =>
+            {
+                var rechnung = NeueRechnung();
+                App.Rechnungen.Add(rechnung);
+                App.Mahnungen.Add(new Mahnung(rechnung, 1, new DateTime(2026, 6, 20), 0m, 1m, 640m));
+                string backup = Path.Combine(temp, "backup.zip");
+                Datensicherung.BackupErstellen(backup);
+
+                App.Mahnungen.Clear();
+                Datensicherung.BackupWiederherstellen(backup);
+
+                Assert.Single(App.Mahnungen);
+                Assert.Equal("RE-2026-0001", App.Mahnungen[0].Rechnung.Rechnungsnummer);
+            });
+        }
+
+        [Fact]
+        public void AltesBackupOhneMahnungenWirdWiederhergestellt()
+        {
+            MitTempOrdner(temp =>
+            {
+                string backup = Path.Combine(temp, "backup.zip");
+                Datensicherung.BackupErstellen(backup);
+                string alt = Path.Combine(temp, "alt.zip");
+                using (var quelle = ZipFile.OpenRead(backup))
+                using (var ziel = ZipFile.Open(alt, ZipArchiveMode.Create))
+                {
+                    foreach (var eintrag in quelle.Entries.Where(e => e.FullName != "mahnungen.json"))
+                        ziel.CreateEntryFromFile(Path.Combine(temp, eintrag.FullName), eintrag.FullName);
+                }
+                var rechnung = NeueRechnung();
+                App.Rechnungen.Add(rechnung);
+                App.Mahnungen.Add(new Mahnung(rechnung, 1, new DateTime(2026, 6, 20), 0m, 1m, 640m));
+                Datenspeicher.AllesSpeichern();
+
+                Datensicherung.BackupWiederherstellen(alt);
+
+                Assert.Empty(App.Mahnungen);
             });
         }
 

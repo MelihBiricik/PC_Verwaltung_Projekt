@@ -3,6 +3,7 @@ using PCVerwaltung.Classes;
 
 namespace PCVerwaltung.Persistenz
 {
+    /// <summary>Datensatz zum Speichern einer Mahnung als JSON; verweist über die Rechnungsnummer auf die Rechnung.</summary>
     public sealed record MahnungDatensatz(string RechnungsNummer, int Stufe, DateTime Datum, decimal Gebuehr, decimal Verzugszinsen, decimal OffenerBetrag, string? PdfDatei)
     {
         /// <summary>Erstellt einen Datensatz aus einem Mahnung-Objekt.</summary>

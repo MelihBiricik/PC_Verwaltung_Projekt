@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
+using System.Linq;
 using System.Text.Json;
 
 namespace PCVerwaltung.Persistenz
@@ -22,6 +23,9 @@ namespace PCVerwaltung.Persistenz
             "lieferanten.json", "bestellungen.json"
         };
 
+        /// <summary>Optionale Dateien, die im Backup fehlen dürfen (ältere Backups).</summary>
+        public static readonly IReadOnlyList<string> OptionaleDatenDateien = new[] { "mahnungen.json" };
+
         /// <summary>
         /// Erstellt ein ZIP-Backup der Datendateien im angegebenen Ziel.
         /// </summary>
@@ -32,7 +36,7 @@ namespace PCVerwaltung.Persistenz
             Datenspeicher.AllesSpeichern();
             Directory.CreateDirectory(Path.GetDirectoryName(zielDatei)!);
             using var zip = ZipFile.Open(zielDatei, ZipArchiveMode.Create);
-            foreach (var datei in DatenDateien)
+            foreach (var datei in DatenDateien.Concat(OptionaleDatenDateien))
             {
                 var quelle = Path.Combine(JsonSpeicher.Ordner, datei);
                 if (File.Exists(quelle))
@@ -68,12 +72,20 @@ namespace PCVerwaltung.Persistenz
             {
                 foreach (var eintrag in zip.Entries)
                 {
-                    if (DatenDateien.Contains(eintrag.FullName))
+                    if (DatenDateien.Contains(eintrag.FullName) || OptionaleDatenDateien.Contains(eintrag.FullName))
                     {
                         var ziel = Path.Combine(JsonSpeicher.Ordner, eintrag.FullName);
                         var tmp = ziel + ".tmp";
                         File.WriteAllBytes(tmp, EintragLesen(eintrag));
                         File.Move(tmp, ziel, true);
+                    }
+                }
+
+                foreach (var name in OptionaleDatenDateien)
+                {
+                    if (zip.GetEntry(name) == null)
+                    {
+                        File.WriteAllText(Path.Combine(JsonSpeicher.Ordner, name), "[]");
                     }
                 }
             }
@@ -83,24 +95,43 @@ namespace PCVerwaltung.Persistenz
         private static void ZipPruefen(string zipDatei)
         {
             using var zip = ZipOeffnen(zipDatei);
+
+            // Alle Pflichtdateien prüfen
             foreach (var datei in DatenDateien)
             {
                 var eintrag = zip.GetEntry(datei);
-                if (eintrag == null)
+                EintragPruefen(eintrag, datei);
+            }
+
+            // Optionale Dateien prüfen, falls vorhanden
+            foreach (var datei in OptionaleDatenDateien)
+            {
+                var eintrag = zip.GetEntry(datei);
+                if (eintrag != null)
                 {
-                    throw new InvalidDataException($"Das Backup ist ungültig: {datei} fehlt.");
+                    EintragPruefen(eintrag, datei);
                 }
-                try
-                {
-                    using var stream = eintrag.Open();
-                    using var dokument = JsonDocument.Parse(stream);
-                    if (dokument.RootElement.ValueKind != JsonValueKind.Array)
-                        throw new InvalidDataException();
-                }
-                catch (Exception ex) when (ex is JsonException || ex is InvalidDataException)
-                {
-                    throw new InvalidDataException($"Das Backup ist ungültig: {datei} ist defekt.");
-                }
+            }
+        }
+
+        private static void EintragPruefen(ZipArchiveEntry? eintrag, string datei)
+        {
+            // Prüfen, ob der Eintrag existiert
+            if (eintrag == null)
+            {
+                throw new InvalidDataException($"Das Backup ist ungültig: {datei} fehlt.");
+            }
+
+            try
+            {
+                using var stream = eintrag.Open();
+                using var dokument = JsonDocument.Parse(stream);
+                if (dokument.RootElement.ValueKind != JsonValueKind.Array)
+                    throw new InvalidDataException();
+            }
+            catch (Exception ex) when (ex is JsonException || ex is InvalidDataException)
+            {
+                throw new InvalidDataException($"Das Backup ist ungültig: {datei} ist defekt.");
             }
         }
 

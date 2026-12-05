@@ -5,7 +5,7 @@ using System.Linq;
 namespace PCVerwaltung
 {
     /// <summary>
-    /// Statische Hilfsklassen für das Mahnwesen.
+    /// Statische Hilfsklasse für das Mahnwesen.
     /// </summary>
     public static class Mahnwesen
     {
@@ -51,8 +51,6 @@ namespace PCVerwaltung
         /// <returns>Die höchste Stufe oder 0, wenn keine Mahnungen existieren.</returns>
         public static int AktuelleStufe(Rechnung rechnung)
         {
-            if (App.Mahnungen == null) return 0;
-
             return App.Mahnungen
                 .Where(m => m.Rechnung == rechnung)
                 .Select(m => m.Stufe)

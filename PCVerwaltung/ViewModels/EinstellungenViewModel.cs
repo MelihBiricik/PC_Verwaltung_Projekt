@@ -46,6 +46,7 @@ namespace PCVerwaltung.ViewModels
                 OnPropertyChanged(nameof(VerzugszinsProzent));
             }
         }
+
         // Events
         public event Func<string, string, Task>? MeldungAnzeigen;
         public event Func<string, string, Task<bool>>? BestaetigungAnfordern;
