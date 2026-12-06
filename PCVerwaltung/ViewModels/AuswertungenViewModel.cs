@@ -1,0 +1,178 @@
+using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.Collections.Specialized;
+using System.Linq;
+using CommunityToolkit.Mvvm.ComponentModel;
+using LiveChartsCore;
+using LiveChartsCore.SkiaSharpView;
+using LiveChartsCore.SkiaSharpView.Painting;
+using PCVerwaltung.Classes;
+using SkiaSharp;
+
+namespace PCVerwaltung.ViewModels
+{
+    public partial class AuswertungenViewModel : ObservableObject
+    {
+        private readonly ObservableCollection<Rechnung> _rechnungen;
+        private readonly Func<DateTime> _heute;
+        private bool _setztDatum;
+        private SKColor _saeulenfarbe = SKColors.SteelBlue;
+        private SKColor _textfarbe = SKColors.Gray;
+
+        public AuswertungenViewModel(ObservableCollection<Rechnung> rechnungen, Func<DateTime>? heute = null)
+        {
+            _rechnungen = rechnungen;
+            _heute = heute ?? (() => DateTime.Today);
+
+            VoreinstellungAnwenden(Voreinstellung);
+
+            Verbinden();
+        }
+
+        public ZeitraumVoreinstellung[] Voreinstellungen => Enum.GetValues(typeof(ZeitraumVoreinstellung)) as ZeitraumVoreinstellung[] ?? Array.Empty<ZeitraumVoreinstellung>();
+
+        [ObservableProperty]
+        private ZeitraumVoreinstellung _voreinstellung = ZeitraumVoreinstellung.DiesesJahr;
+
+        partial void OnVoreinstellungChanged(ZeitraumVoreinstellung value)
+        {
+            VoreinstellungAnwenden(value);
+        }
+
+        private void VoreinstellungAnwenden(ZeitraumVoreinstellung wert)
+        {
+            if (wert == ZeitraumVoreinstellung.Frei) return;
+            var zeitraum = Zeitraum.Aus(wert, _heute());
+            _setztDatum = true;
+            VonDatum = zeitraum.Von;
+            BisDatum = zeitraum.Bis;
+            _setztDatum = false;
+            Aktualisieren();
+        }
+
+        [ObservableProperty]
+        private DateTimeOffset? _vonDatum;
+
+        partial void OnVonDatumChanged(DateTimeOffset? value)
+        {
+            if (!_setztDatum)
+            {
+                if (Voreinstellung != ZeitraumVoreinstellung.Frei)
+                {
+                    Voreinstellung = ZeitraumVoreinstellung.Frei;
+                }
+                Aktualisieren();
+            }
+        }
+
+        [ObservableProperty]
+        private DateTimeOffset? _bisDatum;
+
+        partial void OnBisDatumChanged(DateTimeOffset? value)
+        {
+            if (!_setztDatum)
+            {
+                if (Voreinstellung != ZeitraumVoreinstellung.Frei)
+                {
+                    Voreinstellung = ZeitraumVoreinstellung.Frei;
+                }
+                Aktualisieren();
+            }
+        }
+
+        /// <summary>
+        /// Gibt den gewählten Zeitraum zurück oder null, wenn Von nach Bis liegt.
+        /// </summary>
+        public Zeitraum? AktuellerZeitraum
+        {
+            get
+            {
+                var von = VonDatum?.Date;
+                var bis = BisDatum?.Date;
+                return von > bis ? null : new Zeitraum(von, bis);
+            }
+        }
+
+        [ObservableProperty]
+        private string _fehlerText = "";
+
+        [ObservableProperty]
+        private bool _hatDaten;
+
+        [ObservableProperty]
+        private ISeries[] _serien = Array.Empty<ISeries>();
+
+        [ObservableProperty]
+        private Axis[] _xAchsen = { new Axis() };
+
+        [ObservableProperty]
+        private Axis[] _yAchsen = { new Axis() };
+
+        public void FarbenSetzen(SKColor saeulenfarbe, SKColor textfarbe)
+        {
+            _saeulenfarbe = saeulenfarbe;
+            _textfarbe = textfarbe;
+            Aktualisieren();
+        }
+
+        private void Aktualisieren()
+        {
+            var zeitraum = AktuellerZeitraum;
+            FehlerText = zeitraum == null ? "Das Von-Datum darf nicht nach dem Bis-Datum liegen." : "";
+            var gefiltert = zeitraum == null ? Enumerable.Empty<Rechnung>() : zeitraum.Filtern(_rechnungen);
+            var monate = Umsatzauswertung.NachMonatGruppieren(gefiltert);
+
+            // Newest first -> Reverse to chronological
+            monate.Reverse();
+
+            Serien = new ISeries[]
+            {
+                new ColumnSeries<decimal> 
+                { 
+                    Name = "Umsatz netto", 
+                    Values = monate.Select(m => m.SummeNetto).ToArray(), 
+                    Fill = new SolidColorPaint(_saeulenfarbe) 
+                }
+            };
+
+            var monatsnamen = monate.Select(m => m.Monatsname).ToArray();
+            XAchsen = new Axis[] 
+            { 
+                new Axis 
+                { 
+                    Labels = monatsnamen, 
+                    LabelsPaint = new SolidColorPaint(_textfarbe) 
+                } 
+            };
+
+            YAchsen = new Axis[] 
+            { 
+                new Axis 
+                { 
+                    Labeler = value => value.ToString("N0") + " €", 
+                    LabelsPaint = new SolidColorPaint(_textfarbe) 
+                } 
+            };
+
+            HatDaten = monate.Count > 0;
+        }
+
+        public void Verbinden()
+        {
+            _rechnungen.CollectionChanged -= AuswertungenViewModelOnCollectionChanged;
+            _rechnungen.CollectionChanged += AuswertungenViewModelOnCollectionChanged;
+            Aktualisieren();
+        }
+
+        private void AuswertungenViewModelOnCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
+        {
+            Aktualisieren();
+        }
+
+        public void Trennen()
+        {
+            _rechnungen.CollectionChanged -= AuswertungenViewModelOnCollectionChanged;
+        }
+    }
+}

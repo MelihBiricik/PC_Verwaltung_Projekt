@@ -189,6 +189,14 @@
                                 <TextBlock Text="Umsatz" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Button>
+                        <Button Classes="nav" Command="{Binding OeffnenCommand}" CommandParameter="{x:Static vm:Ansicht.Auswertungen}"
+                                Classes.aktiv="{Binding AktiveAnsicht, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static vm:Ansicht.Auswertungen}}"
+                                ToolTip.Tip="Auswertungen">
+                            <StackPanel Orientation="Horizontal" Spacing="16">
+                                <icons:MaterialIcon Kind="ChartBar" Width="24" Height="24"/>
+                                <TextBlock Text="Auswertungen" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
                         <Button Classes="nav" Command="{Binding OeffnenCommand}" CommandParameter="{x:Static vm:Ansicht.OffeneRechnungen}"
                                 Classes.aktiv="{Binding AktiveAnsicht, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static vm:Ansicht.OffeneRechnungen}}"
                                 ToolTip.Tip="Offene Rechnungen">

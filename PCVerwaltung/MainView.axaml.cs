@@ -84,6 +84,7 @@ namespace PCVerwaltung
                 case Ansicht.Firmendaten: return new FirmendatenView();
                 case Ansicht.Einstellungen: return new EinstellungenView();
                 case Ansicht.Umsatz: return new UmsatzView();
+                case Ansicht.Auswertungen: return new AuswertungenView();
                 case Ansicht.IpAdressen: return new IpAdressenView();
                 case Ansicht.OffeneRechnungen: return new OffeneRechnungenView();
                 case Ansicht.Lager: return new LagerView();
