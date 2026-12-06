@@ -30,14 +30,14 @@ namespace PCVerwaltung
         /// </summary>
         public static string? Bezeichnung { get; private set; }
 
-        // Interne Zustandsvariablen
-        private static Func<bool>? _rememberedAction;
+        // Gemerkte Wiederherstellung und Zeitpunkt der Löschung
+        private static Func<bool>? _gemerkteAktion;
         private static DateTime? _gemerktZeitpunkt;
 
         /// <summary>
         /// Gibt an, ob die Rückgängig-Funktion verfügbar ist.
         /// </summary>
-        public static bool IstVerfuegbar => _rememberedAction != null && (Jetzt() - _gemerktZeitpunkt) < Gueltigkeit;
+        public static bool IstVerfuegbar => _gemerkteAktion != null && (Jetzt() - _gemerktZeitpunkt) < Gueltigkeit;
 
         /// <summary>
         /// Merkt eine Aktion für die Rückgängig-Funktion.
@@ -46,7 +46,7 @@ namespace PCVerwaltung
         /// <param name="wiederherstellen">Die Funktion zum Wiederherstellen.</param>
         public static void Merken(string bezeichnung, Func<bool> wiederherstellen)
         {
-            _rememberedAction = wiederherstellen;
+            _gemerkteAktion = wiederherstellen;
             _gemerktZeitpunkt = Jetzt();
             Bezeichnung = bezeichnung;
             Geaendert?.Invoke();
@@ -64,12 +64,12 @@ namespace PCVerwaltung
                 return false;
             }
 
-            bool result = _rememberedAction!();
-            _rememberedAction = null;
+            bool ergebnis = _gemerkteAktion!();
+            _gemerkteAktion = null;
             _gemerktZeitpunkt = null;
             Bezeichnung = null;
             Geaendert?.Invoke();
-            return result;
+            return ergebnis;
         }
 
         /// <summary>
@@ -77,7 +77,7 @@ namespace PCVerwaltung
         /// </summary>
         public static void Verwerfen()
         {
-            _rememberedAction = null;
+            _gemerkteAktion = null;
             _gemerktZeitpunkt = null;
             Bezeichnung = null;
             Geaendert?.Invoke();
@@ -99,7 +99,7 @@ namespace PCVerwaltung
 
             Merken(bezeichnung, () =>
             {
-                // Restore Logic
+                // Nur wiederherstellen, wenn der Eintrag fehlt und seine Bezüge noch bestehen.
                 if (sammlung.Contains(eintrag)) return false;
                 if (!KannWiederhergestelltWerden(eintrag)) return false;
 

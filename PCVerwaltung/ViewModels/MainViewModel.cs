@@ -131,14 +131,13 @@ namespace PCVerwaltung.ViewModels
         [RelayCommand]
         private void LoeschungRueckgaengigMachen()
         {
-            bool ok = Rueckgaengig.Ausfuehren();
+            bool erfolgreich = Rueckgaengig.Ausfuehren();
             SnackbarAktualisieren();
 
-            if (!ok)
+            if (!erfolgreich)
             {
                 SnackbarText = "Wiederherstellen nicht mehr möglich";
                 IstSnackbarSichtbar = true;
-                // IstRueckgaengigSichtbar bleibt false
             }
         }
 

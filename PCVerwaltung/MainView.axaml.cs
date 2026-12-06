@@ -23,19 +23,20 @@ namespace PCVerwaltung
                 _vm.SnackbarAusblenden();
             };
             Rueckgaengig.Geaendert += BeiRueckgaengigGeaendert;
-            Closed += (_, _) => Rueckgaengig.Geaendert -= BeiRueckgaengigGeaendert;
+            Closed += (_, _) =>
+            {
+                _snackbarZeitgeber.Stop();
+                Rueckgaengig.Geaendert -= BeiRueckgaengigGeaendert;
+            };
         }
 
-        /// <summary>Zeigt die Snackbar nach einer Löschung und startet die Ablaufzeit neu.</summary>
+        /// <summary>Zeigt die Snackbar nach einer Löschung und startet die Ablaufzeit neu; der Zeitgeber blendet auch den Hinweis „Wiederherstellen nicht mehr möglich“ wieder aus.</summary>
         private void BeiRueckgaengigGeaendert()
         {
             _vm.SnackbarAktualisieren();
             _snackbarZeitgeber.Stop();
             _snackbarZeitgeber.Interval = Rueckgaengig.Gueltigkeit;
-            if (Rueckgaengig.IstVerfuegbar)
-            {
-                _snackbarZeitgeber.Start();
-            }
+            _snackbarZeitgeber.Start();
         }
 
         /// <summary>
