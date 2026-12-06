@@ -20,9 +20,12 @@ public class AnsichtenTests
         {
             var vm = (MainViewModel)f.DataContext!;
             vm.OeffnenCommand.Execute(ansicht);
+            f.UpdateLayout();
             Dispatcher.UIThread.RunJobs();
             Assert.NotNull(vm.AktuelleAnsicht);
             Assert.Equal(ansicht, vm.AktiveAnsicht);
+            if (ansicht != Ansicht.Start)
+                Assert.IsNotType<StartView>(vm.AktuelleAnsicht);
         }
         finally
         {

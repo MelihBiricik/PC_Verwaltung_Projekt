@@ -1,4 +1,3 @@
-using PCVerwaltung.ViewModels;
 using PCVerwaltung.Persistenz;
 
 namespace PCVerwaltung.Tests.UI;
@@ -16,5 +15,7 @@ internal static class UiTestHilfe
     public static void Schliessen(MainView f)
     {
         f.Close();
+        // Schreibt nur in den temporären Ordner der TestUmgebung.
+        Datenverwaltung.AlleDatenZuruecksetzen();
     }
 }

@@ -1,43 +1,57 @@
+using System.Linq;
+using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using PCVerwaltung.ViewModels;
 using Xunit;
-using System.Reflection;
-using System.Windows.Input;
 
-namespace PCVerwaltung.Tests.UI
+namespace PCVerwaltung.Tests.UI;
+
+[Collection("Lagerbuch")]
+public class DashboardTests
 {
-    [Collection("Lagerbuch")]
-    public class DashboardTests
+    [AvaloniaTheory]
+    [InlineData(0, Ansicht.OffeneRechnungen)]
+    [InlineData(1, Ansicht.Umsatz)]
+    [InlineData(2, Ansicht.Lager)]
+    [InlineData(3, Ansicht.BestellungenListe)]
+    public void KachelKlickTest(int kachelIndex, Ansicht erwartet)
     {
-        [AvaloniaTheory]
-        [InlineData("OffeneRechnungenOeffnenCommand", Ansicht.OffeneRechnungen)]
-        [InlineData("UmsatzOeffnenCommand", Ansicht.Umsatz)]
-        [InlineData("LagerOeffnenCommand", Ansicht.Lager)]
-        [InlineData("OffeneBestellungenOeffnenCommand", Ansicht.BestellungenListe)]
-        public void JederKachelKlickOeffnetErwarteteAnsicht(string commandName, Ansicht erwartet)
+        var f = UiTestHilfe.FensterOeffnen();
+        try
         {
-            var f = UiTestHilfe.FensterOeffnen();
-            try
+            f.UpdateLayout();
+            Dispatcher.UIThread.RunJobs();
+
+            var vm = (MainViewModel)f.DataContext!;
+            var startView = vm.AktuelleAnsicht;
+            var start = Assert.IsType<StartView>(startView);
+
+            var buttons = start.GetVisualDescendants().OfType<Button>().Where(b => b.Content is Border).ToList();
+            Assert.Equal(4, buttons.Count);
+
+            foreach (var kachel in buttons)
             {
-                var vm = (MainViewModel)f.DataContext!;
-                var start = Assert.IsType<StartView>(vm.AktuelleAnsicht);
-                var startVm = (StartViewModel)start.DataContext!;
-
-                // Per Reflection Eigenschaft commandName von startVm holen
-                var command = (ICommand)typeof(StartViewModel).GetProperty(commandName)!.GetValue(startVm);
-                command.Execute(null);
-
-                Dispatcher.UIThread.RunJobs();
-
-                Assert.Equal(erwartet, vm.AktiveAnsicht);
-                Assert.NotNull(vm.AktuelleAnsicht);
-                Assert.IsNotType<StartView>(vm.AktuelleAnsicht);
+                var textBlocks = kachel.GetVisualDescendants().OfType<TextBlock>();
+                foreach (var tb in textBlocks)
+                {
+                    Assert.False(string.IsNullOrWhiteSpace(tb.Text));
+                }
             }
-            finally
-            {
-                UiTestHilfe.Schliessen(f);
-            }
+
+            var button = buttons[kachelIndex];
+            Assert.True(button.Command!.CanExecute(button.CommandParameter));
+            button.Command!.Execute(button.CommandParameter);
+
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal(erwartet, vm.AktiveAnsicht);
+            Assert.IsNotType<StartView>(vm.AktuelleAnsicht);
+        }
+        finally
+        {
+            UiTestHilfe.Schliessen(f);
         }
     }
 }
