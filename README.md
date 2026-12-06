@@ -113,3 +113,7 @@ Work is tracked on a GitHub Project board. The `.claude/` folder contains the Cl
 - [x] Dashboard and light/dark themes
 - [ ] Send invoices by e-mail
 - [ ] Optional database backend
+
+## App-Symbol
+
+`scripts/icons-erzeugen.sh` erzeugt `app.icns` und `app.ico` aus `PCVerwaltung/Images/logo.png` (macOS: `sips`/`iconutil`; die `.ico` nutzt ImageMagick, falls vorhanden, sonst Python 3).
