@@ -32,7 +32,8 @@ namespace PCVerwaltung.ViewModels
         LieferantenListe,
         LieferantEinpflegen,
         Bestellung,
-        BestellungenListe
+        BestellungenListe,
+        Auswertungen
     }
 
     /// <summary>

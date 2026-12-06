@@ -1,0 +1,32 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="using:PCVerwaltung"
+             xmlns:vm="using:PCVerwaltung.ViewModels"
+             xmlns:lvc="using:LiveChartsCore.SkiaSharpView.Avalonia"
+             x:Class="PCVerwaltung.AuswertungenView"
+             x:DataType="vm:AuswertungenViewModel">
+    <DockPanel Margin="16" LastChildFill="True">
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="12">
+            <TextBlock Text="Zeitraum"/>
+            <ComboBox x:Name="VoreinstellungBox" ItemsSource="{Binding Voreinstellungen}" SelectedItem="{Binding Voreinstellung}">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="local:ZeitraumVoreinstellung">
+                        <TextBlock Text="{Binding Converter={x:Static local:ZeitraumAnzeige.Konverter}}"/>
+                    </DataTemplate>
+                </ComboBox.ItemTemplate>
+            </ComboBox>
+            <TextBlock Text="Von"/>
+            <CalendarDatePicker SelectedDate="{Binding VonDatum}"/>
+            <TextBlock Text="Bis"/>
+            <CalendarDatePicker SelectedDate="{Binding BisDatum}"/>
+        </StackPanel>
+
+        <StackPanel DockPanel.Dock="Top" Spacing="8">
+            <TextBlock Text="{Binding FehlerText}" Foreground="Red"/>
+            <TextBlock Text="Umsatz pro Monat (netto)" FontWeight="Bold"/>
+            <TextBlock Text="Keine Rechnungen im gewählten Zeitraum" IsVisible="{Binding !HatDaten}"/>
+        </StackPanel>
+
+        <lvc:CartesianChart x:Name="UmsatzDiagramm" Series="{Binding Serien}" XAxes="{Binding XAchsen}" YAxes="{Binding YAchsen}" MinHeight="320"/>
+    </DockPanel>
+</UserControl>
