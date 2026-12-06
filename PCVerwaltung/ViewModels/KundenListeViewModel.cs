@@ -79,7 +79,7 @@ public partial class KundenListeViewModel : ObservableObject
 
         if (await BestaetigenAsync("Löschen", $"'{AusgewaehlterKunde}' wirklich löschen?"))
         {
-            App.Kunden.Remove(AusgewaehlterKunde);
+            Rueckgaengig.Loeschen(App.Kunden, AusgewaehlterKunde, AusgewaehlterKunde.ToString());
         }
     }
 

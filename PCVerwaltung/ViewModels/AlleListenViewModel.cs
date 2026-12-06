@@ -142,7 +142,7 @@ namespace PCVerwaltung.ViewModels
 
             if (await BestaetigenAsync("Löschen", $"'{eintrag}' wirklich löschen?"))
             {
-                sammlung.Remove(eintrag);
+                Rueckgaengig.Loeschen(sammlung, eintrag, eintrag.ToString() ?? "Eintrag");
             }
         }
 

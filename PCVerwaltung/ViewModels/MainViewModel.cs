@@ -103,6 +103,53 @@ namespace PCVerwaltung.ViewModels
         /// </summary>
         public void LieferantenListeOeffnen() => Oeffnen(Ansicht.LieferantenListe);
 
+        /// <summary>Ruft den Text der Snackbar ab.</summary>
+        [ObservableProperty]
+        private string _snackbarText = "";
+
+        /// <summary>Ruft ab, ob die Snackbar sichtbar ist.</summary>
+        [ObservableProperty]
+        private bool _istSnackbarSichtbar;
+
+        /// <summary>Ruft ab, ob der Rückgängig-Knopf sichtbar ist.</summary>
+        [ObservableProperty]
+        private bool _istRueckgaengigSichtbar;
+
+        /// <summary>
+        /// Aktualisiert den Snackbar-Status basierend auf der Rückgängig-Funktion.
+        /// </summary>
+        public void SnackbarAktualisieren()
+        {
+            IstSnackbarSichtbar = Rueckgaengig.IstVerfuegbar;
+            IstRueckgaengigSichtbar = Rueckgaengig.IstVerfuegbar;
+            SnackbarText = Rueckgaengig.IstVerfuegbar ? $"{Rueckgaengig.Bezeichnung} gelöscht" : "";
+        }
+
+        /// <summary>
+        /// Macht die letzte Löschung rückgängig.
+        /// </summary>
+        [RelayCommand]
+        private void LoeschungRueckgaengigMachen()
+        {
+            bool erfolgreich = Rueckgaengig.Ausfuehren();
+            SnackbarAktualisieren();
+
+            if (!erfolgreich)
+            {
+                SnackbarText = "Wiederherstellen nicht mehr möglich";
+                IstSnackbarSichtbar = true;
+            }
+        }
+
+        /// <summary>
+        /// Blendet den Snackbar aus.
+        /// </summary>
+        public void SnackbarAusblenden()
+        {
+            IstSnackbarSichtbar = false;
+            IstRueckgaengigSichtbar = false;
+        }
+
         /// <summary>
         /// Schaltet die Navigation an oder aus.
         /// </summary>

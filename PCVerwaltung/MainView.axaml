@@ -27,6 +27,7 @@
             <Setter Property="FontWeight" Value="SemiBold"/>
         </Style>
     </Window.Styles>
+    <Grid>
     <SplitView DisplayMode="CompactInline" CompactPaneLength="56" OpenPaneLength="220"
                IsPaneOpen="{Binding IstNavigationOffen}" PanePlacement="Left">
         <SplitView.Pane>
@@ -242,4 +243,11 @@
             </TransitioningContentControl.PageTransition>
         </TransitioningContentControl>
     </SplitView>
+    <Border VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="0,0,0,24" Padding="16,8" CornerRadius="6" Background="{DynamicResource KarteHintergrundBrush}" BorderBrush="{DynamicResource KarteRandBrush}" BorderThickness="1" IsVisible="{Binding IstSnackbarSichtbar}">
+        <StackPanel Orientation="Horizontal" Spacing="16">
+            <TextBlock Text="{Binding SnackbarText}" VerticalAlignment="Center" />
+            <Button Content="Rückgängig" Command="{Binding LoeschungRueckgaengigMachenCommand}" IsVisible="{Binding IstRueckgaengigSichtbar}" x:Name="RueckgaengigKnopf" />
+        </StackPanel>
+    </Border>
+</Grid>
 </Window>
