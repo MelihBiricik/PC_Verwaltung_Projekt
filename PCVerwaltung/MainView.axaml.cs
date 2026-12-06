@@ -1,6 +1,7 @@
 using Darstellung = PCVerwaltung.Classes.Darstellung;
 using Einstellungen = PCVerwaltung.Classes.Einstellungen;
 using Avalonia.Controls;
+using Avalonia.Threading;
 using PCVerwaltung.ViewModels;
 
 namespace PCVerwaltung
@@ -8,12 +9,33 @@ namespace PCVerwaltung
     public partial class MainView : Window
     {
         private readonly MainViewModel _vm;
+        private readonly DispatcherTimer _snackbarZeitgeber;
 
         public MainView()
         {
             InitializeComponent();
             _vm = new MainViewModel(AnsichtErstellen);
             DataContext = _vm;
+            _snackbarZeitgeber = new DispatcherTimer { Interval = Rueckgaengig.Gueltigkeit };
+            _snackbarZeitgeber.Tick += (_, _) =>
+            {
+                _snackbarZeitgeber.Stop();
+                _vm.SnackbarAusblenden();
+            };
+            Rueckgaengig.Geaendert += BeiRueckgaengigGeaendert;
+            Closed += (_, _) => Rueckgaengig.Geaendert -= BeiRueckgaengigGeaendert;
+        }
+
+        /// <summary>Zeigt die Snackbar nach einer Löschung und startet die Ablaufzeit neu.</summary>
+        private void BeiRueckgaengigGeaendert()
+        {
+            _vm.SnackbarAktualisieren();
+            _snackbarZeitgeber.Stop();
+            _snackbarZeitgeber.Interval = Rueckgaengig.Gueltigkeit;
+            if (Rueckgaengig.IstVerfuegbar)
+            {
+                _snackbarZeitgeber.Start();
+            }
         }
 
         /// <summary>

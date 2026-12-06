@@ -77,7 +77,7 @@ public partial class LieferantenListeViewModel : ObservableObject
 
         if (await BestaetigenAsync("Löschen", $"'{AusgewaehlterLieferant}' wirklich löschen?"))
         {
-            App.Lieferanten.Remove(AusgewaehlterLieferant);
+            Rueckgaengig.Loeschen(App.Lieferanten, AusgewaehlterLieferant, AusgewaehlterLieferant.ToString());
         }
     }
 
