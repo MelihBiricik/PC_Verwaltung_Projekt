@@ -15,6 +15,9 @@ Env (set in .claude/settings.json / settings.local.json):
   OMNIROUTE_BASE_URL  default http://localhost:20128/v1
   OMNIROUTE_API_KEY   required (keep it in settings.local.json, never commit)
   OMNIROUTE_MODEL     comma-separated model IDs, tried in order (fallback chain)
+  OMNIROUTE_MODEL_TIMEOUT  hard limit in seconds per model call (default 240); the socket timeout alone
+                      does not stop a server that keeps trickling bytes
+  OMNIROUTE_TOTAL_TIMEOUT  hard limit in seconds for all model attempts together (default 600)
   OMNIROUTE_REGION_FIRST  substring of the model tried first for --region (default "glm": in tests
                       only glm-5.2 returned code for excerpts, deepseek/kimi answered with prose/JSON)
 """
@@ -22,7 +25,9 @@ from __future__ import annotations
 import json
 import os
 import re
+import signal
 import sys
+import time
 import urllib.error
 import urllib.request
 
@@ -60,6 +65,8 @@ FORMAT_REGION = (
     "```csharp\n    public int A() => 1;\n    public int B() => 2;\n}\n```"
 )
 WRITE_ROOTS = ("PCVerwaltung", "PCVerwaltung.Tests")
+MODEL_TIMEOUT = int(os.environ.get("OMNIROUTE_MODEL_TIMEOUT", "240"))
+TOTAL_TIMEOUT = int(os.environ.get("OMNIROUTE_TOTAL_TIMEOUT", "600"))
 SPEC_RE = re.compile(r"^(.+?):(\d+)-(\d+)$")
 
 
@@ -72,22 +79,32 @@ def die(msg: str) -> None:
     sys.exit(1)
 
 
-def request(path: str, body: dict | None = None) -> dict:
+def _deadline_reached(signum, frame):
+    raise TimeoutError("hard deadline")
+
+
+def request(path: str, body: dict | None = None, deadline: int = MODEL_TIMEOUT) -> dict:
+    """HTTP call with a hard wall-clock deadline (SIGALRM), on top of the per-read socket timeout."""
     req = urllib.request.Request(
         BASE + path,
         data=json.dumps(body).encode() if body is not None else None,
         headers={"Authorization": f"Bearer {KEY}", "Content-Type": "application/json"},
         method="POST" if body is not None else "GET",
     )
+    previous = signal.signal(signal.SIGALRM, _deadline_reached)
+    signal.alarm(max(1, deadline))
     try:
-        with urllib.request.urlopen(req, timeout=300) as r:
+        with urllib.request.urlopen(req, timeout=min(300, max(1, deadline))) as r:
             return json.load(r)
     except urllib.error.HTTPError as e:
         raise RouteError(f"HTTP {e.code}: {e.read().decode(errors='replace')[:300]}")
     except urllib.error.URLError as e:
         raise RouteError(f"cannot reach {BASE} ({e.reason}). Is OmniRoute running?")
     except TimeoutError:
-        raise RouteError("timed out")
+        raise RouteError(f"timed out after {deadline}s")
+    finally:
+        signal.alarm(0)
+        signal.signal(signal.SIGALRM, previous)
 
 
 def main() -> None:
@@ -150,11 +167,16 @@ def main() -> None:
             f"fewer/smaller example files, or --region / <path>:<start>-<end> excerpts "
             f"(sizes: task={len(task)}, {sizes})")
 
+    end = time.monotonic() + TOTAL_TIMEOUT
     for model in region_order(MODELS) if region else MODELS:
+        left = int(end - time.monotonic())
+        if left < 10:
+            die(f"total timeout of {TOTAL_TIMEOUT}s reached; hand-write the code instead of retrying")
         try:
             # max_tokens: some providers (Cloudflare) default to a tiny limit and truncate whole files
             resp = request("/chat/completions", {"model": model, "temperature": 0.2, "max_tokens": 8192,
-                                                 "messages": messages})
+                                                 "messages": messages},
+                           deadline=min(MODEL_TIMEOUT, left))
             choice = resp["choices"][0]
             content = choice["message"]["content"]
             if isinstance(content, list):  # content parts instead of a plain string
