@@ -1,4 +1,4 @@
-#!/usr/bin/env bash
+    magick#!/usr/bin/env bash
 # Erzeugt app.icns (macOS) und app.ico (Windows) aus PCVerwaltung/Images/logo.png.
 # Benoetigt macOS (sips, iconutil) und python3 oder ImageMagick fuer die .ico-Datei.
 set -euo pipefail
@@ -37,8 +37,7 @@ for g in "${groessen[@]}"; do
 done
 
 if command -v magick > /dev/null 2>&1; then
-    magick "${groessen[@]/#/$temp/png/}" "$ziel/app.ico" 2>/dev/null \
-        || magick $(for g in "${groessen[@]}"; do echo "$temp/png/$g.png"; done) "$ziel/app.ico"
+    magick $(for g in "${groessen[@]}"; do echo "$temp/png/$g.png"; done) "$ziel/app.ico"
 else
     # Ohne ImageMagick: PNG-in-ICO mit der Standardbibliothek von Python schreiben
     python3 - "$temp/png" "$ziel/app.ico" "${groessen[@]}" <<'PY'
