@@ -37,18 +37,18 @@ public partial class AuswertungenView : UserControl
     {
         // Spaltenfarbe holen
         var saeule = this.TryFindResource("MaterialPrimaryMidBrush", ActualThemeVariant, out var brushObj)
-            ? GetSkColorFromBrush(brushObj, SKColors.SteelBlue)
+            ? SkFarbeAusBrush(brushObj, SKColors.SteelBlue)
             : SKColors.SteelBlue;
 
         // Textfarbe holen
         var text = this.TryFindResource("MaterialBodyBrush", ActualThemeVariant, out var textObj)
-            ? GetSkColorFromBrush(textObj, SKColors.Gray)
+            ? SkFarbeAusBrush(textObj, SKColors.Gray)
             : SKColors.Gray;
 
         _viewModel.FarbenSetzen(saeule, text);
     }
 
-    private SKColor GetSkColorFromBrush(object? brushObj, SKColor fallbackColor)
+    private SKColor SkFarbeAusBrush(object? brushObj, SKColor fallbackColor)
     {
         if (brushObj is ISolidColorBrush solidBrush)
         {

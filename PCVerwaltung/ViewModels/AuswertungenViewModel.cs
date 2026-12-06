@@ -25,12 +25,12 @@ namespace PCVerwaltung.ViewModels
             _rechnungen = rechnungen;
             _heute = heute ?? (() => DateTime.Today);
 
+            // VoreinstellungAnwenden aktualisiert bereits; hier nur anmelden.
+            _rechnungen.CollectionChanged += BeimRechnungenGeaendert;
             VoreinstellungAnwenden(Voreinstellung);
-
-            Verbinden();
         }
 
-        public ZeitraumVoreinstellung[] Voreinstellungen => Enum.GetValues(typeof(ZeitraumVoreinstellung)) as ZeitraumVoreinstellung[] ?? Array.Empty<ZeitraumVoreinstellung>();
+        public ZeitraumVoreinstellung[] Voreinstellungen => Enum.GetValues<ZeitraumVoreinstellung>();
 
         [ObservableProperty]
         private ZeitraumVoreinstellung _voreinstellung = ZeitraumVoreinstellung.DiesesJahr;
@@ -123,7 +123,7 @@ namespace PCVerwaltung.ViewModels
             var gefiltert = zeitraum == null ? Enumerable.Empty<Rechnung>() : zeitraum.Filtern(_rechnungen);
             var monate = Umsatzauswertung.NachMonatGruppieren(gefiltert);
 
-            // Newest first -> Reverse to chronological
+            // Neueste zuerst geliefert -> umdrehen für chronologische Reihenfolge
             monate.Reverse();
 
             Serien = new ISeries[]
@@ -160,19 +160,19 @@ namespace PCVerwaltung.ViewModels
 
         public void Verbinden()
         {
-            _rechnungen.CollectionChanged -= AuswertungenViewModelOnCollectionChanged;
-            _rechnungen.CollectionChanged += AuswertungenViewModelOnCollectionChanged;
+            _rechnungen.CollectionChanged -= BeimRechnungenGeaendert;
+            _rechnungen.CollectionChanged += BeimRechnungenGeaendert;
             Aktualisieren();
         }
 
-        private void AuswertungenViewModelOnCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
+        private void BeimRechnungenGeaendert(object? sender, NotifyCollectionChangedEventArgs e)
         {
             Aktualisieren();
         }
 
         public void Trennen()
         {
-            _rechnungen.CollectionChanged -= AuswertungenViewModelOnCollectionChanged;
+            _rechnungen.CollectionChanged -= BeimRechnungenGeaendert;
         }
     }
 }

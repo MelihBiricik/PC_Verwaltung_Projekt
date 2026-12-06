@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Avalonia.Data.Converters;
 
 namespace PCVerwaltung;
 
@@ -25,6 +26,23 @@ public enum ZeitraumVoreinstellung
     /// Ein freier Zeitraum.
     /// </summary>
     Frei
+}
+
+/// <summary>Deutsche Anzeigetexte der Zeitraum-Voreinstellungen.</summary>
+public static class ZeitraumAnzeige
+{
+    /// <summary>Liefert den Anzeigetext einer Voreinstellung, z. B. "Letzte 12 Monate".</summary>
+    public static string Text(ZeitraumVoreinstellung wert) => wert switch
+    {
+        ZeitraumVoreinstellung.DiesesJahr => "Dieses Jahr",
+        ZeitraumVoreinstellung.Letzte12Monate => "Letzte 12 Monate",
+        ZeitraumVoreinstellung.Gesamt => "Gesamt",
+        ZeitraumVoreinstellung.Frei => "Frei",
+        _ => wert.ToString()
+    };
+
+    /// <summary>Konverter für die Auswahlliste in der Ansicht.</summary>
+    public static readonly FuncValueConverter<ZeitraumVoreinstellung, string> Konverter = new(Text);
 }
 
 /// <summary>
