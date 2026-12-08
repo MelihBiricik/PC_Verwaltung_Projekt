@@ -126,21 +126,22 @@ namespace PCVerwaltung
         }
 
         /// <summary>
-        /// Führt einen Mahnlau aus.
+        /// Führt einen Mahnlauf aus.
         /// </summary>
         /// <param name="heute">Das aktuelle Datum.</param>
         /// <param name="ordner">Der Ordner für die PDF-Dateien.</param>
+        /// <param name="erstellte">Liste der bereits erstellten Mahnungen.</param>
         /// <returns>Liste der erstellten Mahnungen.</returns>
-        public static List<Mahnung> MahnlaufAusfuehren(DateTime heute, string? ordner = null)
+        public static List<Mahnung> MahnlaufAusfuehren(DateTime heute, string? ordner = null, List<Mahnung>? erstellte = null)
         {
             if (ordner is null)
             {
-                ordner = Path.Combine(PCVerwaltung.Persistenz.JsonSpeicher.Ordner, "Mahnungen");
+                ordner = Path.Combine(JsonSpeicher.Ordner, "Mahnungen");
             }
 
             Directory.CreateDirectory(ordner);
 
-            var result = new List<Mahnung>();
+            var result = erstellte ?? new List<Mahnung>();
             foreach (var f in FaelligeMahnungen(heute))
             {
                 decimal gebuehr = Gebuehr(f.Stufe);
@@ -155,6 +156,23 @@ namespace PCVerwaltung
             }
 
             return result;
+        }
+
+        /// <summary>
+        /// Bereitet einen Mahnlauf für den Programmstart vor.
+        /// </summary>
+        /// <param name="modus">Der Modus für den Mahnlauf.</param>
+        /// <param name="heute">Das aktuelle Datum.</param>
+        /// <param name="ordner">Der Ordner für die PDF-Dateien.</param>
+        /// <param name="erstellte">Liste der bereits erstellten Mahnungen.</param>
+        /// <returns>Liste der erstellten Mahnungen.</returns>
+        public static List<Mahnung> MahnlaufFuerStart(Mahnlaufmodus modus, DateTime heute, string? ordner = null, List<Mahnung>? erstellte = null)
+        {
+            if (modus == Mahnlaufmodus.Aus)
+            {
+                return erstellte ?? new List<Mahnung>();
+            }
+            return MahnlaufAusfuehren(heute, ordner, erstellte);
         }
     }
 

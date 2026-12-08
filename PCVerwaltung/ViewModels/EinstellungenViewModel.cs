@@ -1,4 +1,5 @@
 using System.IO;
+using PCVerwaltung.Classes;
 using Darstellung = PCVerwaltung.Classes.Darstellung;
 using Einstellungen = PCVerwaltung.Classes.Einstellungen;
 using System;
@@ -47,11 +48,11 @@ namespace PCVerwaltung.ViewModels
             }
         }
 
-        public bool IstMahnlaufFragen { get => App.Einstellungen.Mahnlauf == PCVerwaltung.Classes.Mahnlaufmodus.Fragen; set { if (value) MahnlaufSetzen(PCVerwaltung.Classes.Mahnlaufmodus.Fragen); } }
-        public bool IstMahnlaufAutomatisch { get => App.Einstellungen.Mahnlauf == PCVerwaltung.Classes.Mahnlaufmodus.Automatisch; set { if (value) MahnlaufSetzen(PCVerwaltung.Classes.Mahnlaufmodus.Automatisch); } }
-        public bool IstMahnlaufAus { get => App.Einstellungen.Mahnlauf == PCVerwaltung.Classes.Mahnlaufmodus.Aus; set { if (value) MahnlaufSetzen(PCVerwaltung.Classes.Mahnlaufmodus.Aus); } }
+        public bool IstMahnlaufFragen { get => App.Einstellungen.Mahnlauf == Mahnlaufmodus.Fragen; set { if (value) MahnlaufSetzen(Mahnlaufmodus.Fragen); } }
+        public bool IstMahnlaufAutomatisch { get => App.Einstellungen.Mahnlauf == Mahnlaufmodus.Automatisch; set { if (value) MahnlaufSetzen(Mahnlaufmodus.Automatisch); } }
+        public bool IstMahnlaufAus { get => App.Einstellungen.Mahnlauf == Mahnlaufmodus.Aus; set { if (value) MahnlaufSetzen(Mahnlaufmodus.Aus); } }
 
-        private void MahnlaufSetzen(PCVerwaltung.Classes.Mahnlaufmodus modus)
+        private void MahnlaufSetzen(Mahnlaufmodus modus)
         {
             App.Einstellungen = App.Einstellungen.MitMahnlauf(modus);
             OnPropertyChanged(nameof(IstMahnlaufFragen));

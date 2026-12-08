@@ -71,6 +71,30 @@ public class MahnlaufAusfuehrenTests
     }
 
     [Fact]
+    public void MahnlaufFuerStart_Aus_ErstelltNichts()
+    {
+        QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community;
+        var ordner = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
+        try
+        {
+            App.Rechnungen.Clear();
+            App.Mahnungen.Clear();
+            App.Rechnungen.Add(NeueRechnung(heute.AddDays(-30)));
+
+            var mahnungen = Mahnwesen.MahnlaufFuerStart(Mahnlaufmodus.Aus, heute, ordner);
+
+            Assert.Empty(mahnungen);
+            Assert.Empty(App.Mahnungen);
+            Assert.False(Directory.Exists(ordner) && Directory.GetFiles(ordner).Length > 0);
+        }
+        finally
+        {
+            if (Directory.Exists(ordner))
+                Directory.Delete(ordner, true);
+        }
+    }
+
+    [Fact]
     public void Pdf_Erstellt()
     {
         QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community;

@@ -161,7 +161,7 @@ namespace PCVerwaltung
         }
 
         /// <summary>
-        /// Verarbeitet den Mahnlauferlauf basierend auf den Einstellungen.
+        /// Verarbeitet den Mahnlauf basierend auf den Einstellungen.
         /// </summary>
         private static async Task MahnlaufBehandeln(MainView fenster)
         {
@@ -180,14 +180,15 @@ namespace PCVerwaltung
                     return;
             }
 
+            var erstellt = new System.Collections.Generic.List<Mahnung>();
             try
             {
-                var erstellt = Mahnwesen.MahnlaufAusfuehren(DateTime.Today);
+                Mahnwesen.MahnlaufFuerStart(modus, DateTime.Today, null, erstellt);
                 Datenspeicher.Meldungen.Add($"{erstellt.Count} Mahnungen erstellt");
             }
-            catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException)
+            catch (Exception ex)
             {
-                Datenspeicher.Meldungen.Add($"Mahnlauf fehlgeschlagen: {ex.Message}");
+                Datenspeicher.Meldungen.Add($"Mahnlauf fehlgeschlagen nach {erstellt.Count} erstellten Mahnungen: {ex.Message}");
             }
         }
 
