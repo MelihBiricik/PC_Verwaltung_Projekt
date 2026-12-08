@@ -30,7 +30,7 @@ Avalonia 11 desktop app (.NET 8, Material.Avalonia) to manage PC hardware, assem
 - **`code-reviewer` agent (sonnet):** reviews every change; its `VERDICT: OK to commit` is the gate for auto-merge.
 - **Board / git / PRs:** `.claude/scripts/taskboard.py` (`taskboard` skill) — no LLM.
 - **`issue-runner` agent (sonnet):** for one issue it writes the spec, has the free models write the code (calls `omniroute.py` itself), builds and opens the PR. The main session only coordinates (agents stay one level deep, because nested agents' reports don't reach their parent).
-- **Automatic pipeline:** `/work-task` takes the next To Do issue → issue-runner (spec + free models) → build → review → PR → auto-merge → Done. `/loop /work-task` processes the whole queue. Issues labelled `needs-design` are skipped until a decision is made.
+- **Automatic pipeline:** `/work-task` takes the next To Do issue → issue-runner (spec + free models) → build → review → PR → auto-merge → Done. `/loop /work-task` processes the whole queue. Issues labelled `needs-design` are skipped until a decision is made; issues whose `Depends on #n` are still open are skipped until those are closed (no label needed); label `last` puts an issue behind the others of its priority. Once every issue with `Teil von #p` is merged, `merge` closes the idea card #p.
 - New component/entity → follow the `new-component` skill.
 - Model changes (new class, property or relationship in `Classes/`) → update the class diagram in `docs/klassendiagramm.md` in the same PR.
 
