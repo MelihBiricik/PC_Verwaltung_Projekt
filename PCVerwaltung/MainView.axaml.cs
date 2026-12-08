@@ -23,11 +23,65 @@ namespace PCVerwaltung
                 _vm.SnackbarAusblenden();
             };
             Rueckgaengig.Geaendert += BeiRueckgaengigGeaendert;
+            _vm.DatensatzAuswahlAngefordert += BeiDatensatzAuswahlAngefordert;
+            _vm.SuchfeldFokusAngefordert += () => Dispatcher.UIThread.Post(() => SuchFeld.Focus());
             Closed += (_, _) =>
             {
                 _snackbarZeitgeber.Stop();
                 Rueckgaengig.Geaendert -= BeiRueckgaengigGeaendert;
             };
+        }
+
+        /// <summary>
+        /// Wird aufgerufen, wenn der ViewModel eine Datensatzauswahl von einer Unteransicht anfordert.
+        /// </summary>
+        /// <param name="ansicht">Die Ansicht, die den Datensatz auswählen soll.</param>
+        /// <param name="datensatz">Der auszuwählende Datensatz.</param>
+        private void BeiDatensatzAuswahlAngefordert(object? ansicht, object datensatz)
+        {
+            Dispatcher.UIThread.Post(() =>
+            {
+                switch (ansicht)
+                {
+                    case LagerView v:
+                        v.Auswaehlen(datensatz);
+                        break;
+                    case KundenListeView v:
+                        v.Auswaehlen(datensatz);
+                        break;
+                    case OffeneRechnungenView v:
+                        v.Auswaehlen(datensatz);
+                        break;
+                    case InvoiceView v:
+                        v.Auswaehlen(datensatz);
+                        break;
+                    case BestellungenListeView v:
+                        v.Auswaehlen(datensatz);
+                        break;
+                    case LieferantenListeView v:
+                        v.Auswaehlen(datensatz);
+                        break;
+                    case AllListsView v:
+                        v.Auswaehlen(datensatz);
+                        break;
+                    case AngeboteListeView v:
+                        v.Auswaehlen(datensatz);
+                        break;
+                }
+            }, DispatcherPriority.Loaded);
+        }
+
+        /// <summary>
+        /// Wird aufgerufen, wenn auf einen Suchtreffer-Button geklickt wird.
+        /// </summary>
+        /// <param name="sender">Der Absender des Ereignisses.</param>
+        /// <param name="e">Die Ereignisargumente.</param>
+        private void BeimTrefferKlicken(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+        {
+            if (sender is Button { DataContext: Suchtreffer treffer })
+            {
+                _vm.TrefferOeffnenCommand.Execute(treffer);
+            }
         }
 
         /// <summary>Zeigt die Snackbar nach einer Löschung und startet die Ablaufzeit neu; der Zeitgeber blendet auch den Hinweis „Wiederherstellen nicht mehr möglich“ wieder aus.</summary>

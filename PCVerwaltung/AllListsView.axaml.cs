@@ -26,6 +26,19 @@ namespace PCVerwaltung
             _viewModel.RechnungenVerbinden();
         }
 
+        /// <summary>
+        /// Wählt einen Datensatz aus.
+        /// </summary>
+        /// <param name="datensatz">Der auszuwählende Datensatz.</param>
+        public void Auswaehlen(object datensatz)
+        {
+            if (datensatz is PC eintrag)
+            {
+                _viewModel.Auswaehlen(eintrag);
+                Avalonia.Threading.Dispatcher.UIThread.Post(() => { if (PcTabelle.SelectedItem is { } gewaehlt) PcTabelle.ScrollIntoView(gewaehlt, null); });
+            }
+        }
+
         protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
         {
             base.OnDetachedFromVisualTree(e);

@@ -3,6 +3,7 @@ using Avalonia;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
 using System;
+using PCVerwaltung.Classes;
 using PCVerwaltung.ViewModels;
 using PCVerwaltung.Persistenz;
 
@@ -22,6 +23,19 @@ namespace PCVerwaltung
             _viewModel.MeldungAnzeigen += async (titel, text) => await Dialogs.ShowMessage(this, titel, text);
             _viewModel.BestaetigungAnfordern += async (titel, text) => await Dialogs.Bestaetigen(this, titel, text);
             // CsvZielAnfordern nicht vorhanden
+        }
+
+        /// <summary>
+        /// Wählt einen Datensatz aus, falls es sich um ein Angebot handelt.
+        /// </summary>
+        /// <param name="datensatz">Der auszuwählende Datensatz.</param>
+        public void Auswaehlen(object datensatz)
+        {
+            if (datensatz is Angebot eintrag)
+            {
+                _viewModel.Auswaehlen(eintrag);
+                Avalonia.Threading.Dispatcher.UIThread.Post(() => { if (AngeboteTabelle.SelectedItem is { } gewaehlt) AngeboteTabelle.ScrollIntoView(gewaehlt, null); });
+            }
         }
 
         protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)

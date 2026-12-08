@@ -23,6 +23,16 @@ namespace PCVerwaltung
             _viewModel.BestaetigungAnfordern += (titel, text) => Dialogs.Bestaetigen(this, titel, text);
         }
 
+        /// <summary>Wählt einen Datensatz aus.</summary>
+        public void Auswaehlen(object datensatz)
+        {
+            if (datensatz is Rechnung eintrag)
+            {
+                _viewModel.Auswaehlen(eintrag);
+                Avalonia.Threading.Dispatcher.UIThread.Post(() => { if (RechnungenListe.SelectedItem is { } gewaehlt) RechnungenListe.ScrollIntoView(gewaehlt); });
+            }
+        }
+
         private async void BeimPdfSpeichernKlick(object? sender, RoutedEventArgs e)
         {
             if (_viewModel.AusgewaehlteRechnung is null)

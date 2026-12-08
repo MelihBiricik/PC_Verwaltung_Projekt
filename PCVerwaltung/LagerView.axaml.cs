@@ -23,6 +23,18 @@ public partial class LagerView : UserControl
         BewegungenTabelle.LoadingRow += BeimLadenDerBewegung;
     }
 
+    /// <summary>
+    /// Wählt das angegebene Teil aus und scrollt zu ihm.
+    /// </summary>
+    public void Auswaehlen(object datensatz)
+    {
+        if (datensatz is Komponente eintrag)
+        {
+            _viewModel.Auswaehlen(eintrag);
+            Avalonia.Threading.Dispatcher.UIThread.Post(() => { if (LagerTabelle.SelectedItem is { } gewaehlt) LagerTabelle.ScrollIntoView(gewaehlt, null); });
+        }
+    }
+
     /// <summary>Öffnet eine neue Bestellung, die mit dem Teil und der Menge vorbelegt ist.</summary>
     private void BeiNachbestellenAngefordert(Komponente teil, int menge)
     {

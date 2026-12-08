@@ -13,7 +13,9 @@ public enum Suchart
     Rechnung,
     Bestellung,
     Lieferant,
-    PC
+    PC,
+    Angebot,
+    Mahnung
 }
 
 /// <summary>
@@ -25,6 +27,22 @@ public sealed class Suchtreffer
     /// Der Typ des Suchtreffers.
     /// </summary>
     public Suchart Art { get; }
+
+    /// <summary>
+    /// Der Pluralname der Art.
+    /// </summary>
+    public string Artbezeichnung => Art switch
+    {
+        Suchart.Teil => "Teile",
+        Suchart.Kunde => "Kunden",
+        Suchart.Rechnung => "Rechnungen",
+        Suchart.Bestellung => "Bestellungen",
+        Suchart.Lieferant => "Lieferanten",
+        Suchart.PC => "PCs",
+        Suchart.Angebot => "Angebote",
+        Suchart.Mahnung => "Mahnungen",
+        _ => throw new ArgumentOutOfRangeException(nameof(Art))
+    };
 
     /// <summary>
     /// Der Text, der für die Anzeige vorgesehen ist.

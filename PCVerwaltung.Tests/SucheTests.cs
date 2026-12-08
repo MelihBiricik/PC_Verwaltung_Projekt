@@ -42,6 +42,8 @@ public class SucheTests : IDisposable
         App.Bestellungen.Clear();
         App.Lieferanten.Clear();
         App.PCs.Clear();
+        App.Angebote.Clear();
+        App.Mahnungen.Clear();
     }
 
     public void Dispose()
@@ -71,7 +73,7 @@ public class SucheTests : IDisposable
 
         Assert.Single(ergebnis);
         Assert.Equal(Suchart.Teil, ergebnis[0].Art);
-        Assert.Equal(Ansicht.AlleListen, ergebnis[0].Ziel);
+        Assert.Equal(Ansicht.Lager, ergebnis[0].Ziel);
         Assert.Equal(cpu, ergebnis[0].Objekt);
     }
 
@@ -83,7 +85,7 @@ public class SucheTests : IDisposable
 
         Assert.Single(ergebnis);
         Assert.Equal(Suchart.Teil, ergebnis[0].Art);
-        Assert.Equal(Ansicht.AlleListen, ergebnis[0].Ziel);
+        Assert.Equal(Ansicht.Lager, ergebnis[0].Ziel);
         Assert.Equal(cpu, ergebnis[0].Objekt);
     }
 
@@ -131,7 +133,7 @@ public class SucheTests : IDisposable
 
         Assert.Single(ergebnis);
         Assert.Equal(Suchart.Rechnung, ergebnis[0].Art);
-        Assert.Equal(Ansicht.AlleListen, ergebnis[0].Ziel);
+        Assert.Equal(Ansicht.OffeneRechnungen, ergebnis[0].Ziel);
         Assert.Equal(rechnung, ergebnis[0].Objekt);
     }
 
@@ -143,7 +145,7 @@ public class SucheTests : IDisposable
 
         Assert.Single(ergebnis);
         Assert.Equal(Suchart.Rechnung, ergebnis[0].Art);
-        Assert.Equal(Ansicht.AlleListen, ergebnis[0].Ziel);
+        Assert.Equal(Ansicht.OffeneRechnungen, ergebnis[0].Ziel);
         Assert.Equal(rechnung, ergebnis[0].Objekt);
     }
 
@@ -328,7 +330,6 @@ public class SucheTests : IDisposable
         Assert.Equal(Suchart.Bestellung, ergebnis[0].Art);
         Assert.Equal(bestellung, ergebnis[0].Objekt);
     }
-
     [Fact]
     public void Suche_PCNachToStringInhalt()
     {
@@ -339,5 +340,40 @@ public class SucheTests : IDisposable
         Assert.Single(ergebnis);
         Assert.Equal(Suchart.PC, ergebnis[0].Art);
         Assert.Equal(pc, ergebnis[0].Objekt);
+    }
+
+    [Fact]
+    public void Suche_AngebotNachNummer()
+    {
+        var angebot = new Angebot(kunde, null, Finanzierung.Barkauf, "AN-TEST-1", DateTime.Today, Angebotsstatus.Offen, null, 1, 0, 0, 0, new[] { new Artikelposition(cpu, 1, 199m) });
+        App.Angebote.Add(angebot);
+        var ergebnis = Suche.Ausfuehren("AN-TEST-1");
+
+        Assert.Single(ergebnis);
+        Assert.Equal(Suchart.Angebot, ergebnis[0].Art);
+        Assert.Equal(angebot, ergebnis[0].Objekt);
+    }
+
+    [Fact]
+    public void Suche_MahnungNachRechnungsnummer()
+    {
+        App.Rechnungen.Add(rechnung);
+        var mahnung = new Mahnung(rechnung, 1, DateTime.Today, 5m, 1m, 100m);
+        App.Mahnungen.Add(mahnung);
+        var results = Suche.Ausfuehren(rechnung.Rechnungsnummer);
+
+        Assert.Contains(results, r => r.Art == Suchart.Mahnung && r.Ziel == Ansicht.OffeneRechnungen && r.Objekt == rechnung);
+        Assert.Contains(results, r => r.Art == Suchart.Rechnung);
+    }
+
+    [Fact]
+    public void Suche_BezahlteRechnung_ZeigtRechnungsansicht()
+    {
+        App.Rechnungen.Add(rechnung);
+        rechnung.AlsBezahltMarkieren(DateTime.Today);
+        var ergebnis = Suche.Ausfuehren(rechnung.Rechnungsnummer);
+
+        Assert.Single(ergebnis);
+        Assert.Equal(Ansicht.Rechnung, ergebnis[0].Ziel);
     }
 }

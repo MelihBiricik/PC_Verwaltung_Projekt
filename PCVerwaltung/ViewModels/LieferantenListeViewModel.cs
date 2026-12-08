@@ -1,5 +1,6 @@
 using System;
 using System.Collections.ObjectModel;
+using System.Linq;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -145,6 +146,16 @@ public partial class LieferantenListeViewModel : ObservableObject
     private async Task Exportieren()
     {
         await CsvExport.ExportierenAsync(Lieferanten, CsvExport.LieferantenSpalten, "Lieferanten.csv", CsvZielAnfordern, MeldungAnzeigen);
+    }
+
+    /// <summary>
+    /// Setzt den Suchtext zurück und wählt den angegebenen Lieferanten aus.
+    /// </summary>
+    /// <param name="lieferant">Der auszuwählende Lieferant.</param>
+    public void Auswaehlen(Lieferant lieferant)
+    {
+        Suchtext = "";
+        AusgewaehlterLieferant = Lieferanten.FirstOrDefault(l => l == lieferant);
     }
 
     #endregion

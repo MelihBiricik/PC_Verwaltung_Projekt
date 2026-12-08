@@ -70,7 +70,7 @@
                     <TextBlock Text="{Binding VorschauEndpreisText}" FontWeight="Bold"/>
                 </StackPanel>
             </StackPanel>
-            <ListBox ItemsSource="{Binding Rechnungen}" SelectedItem="{Binding AusgewaehlteRechnung}" Height="150"/>
+            <ListBox x:Name="RechnungenListe" ItemsSource="{Binding Rechnungen}" SelectedItem="{Binding AusgewaehlteRechnung}" Height="150"/>
             <Border IsVisible="{Binding RechnungSichtbar}" Padding="12">
                 <StackPanel Spacing="4">
                     <TextBlock Text="{Binding NummerText}"/>

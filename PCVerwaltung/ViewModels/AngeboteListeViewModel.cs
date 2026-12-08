@@ -192,6 +192,16 @@ namespace PCVerwaltung.ViewModels
 
         #endregion
 
+        /// <summary>
+        /// Wählt ein Angebot aus.
+        /// </summary>
+        /// <param name="angebot">Das auszuwählende Angebot.</param>
+        public void Auswaehlen(Angebot angebot)
+        {
+            AusgewaehlterStatus = "Alle";
+            AusgewaehltesAngebot = Angebote.FirstOrDefault(a => a == angebot);
+        }
+
         #region Listenaufbau
 
         private void UpdateAngeboteListe()
