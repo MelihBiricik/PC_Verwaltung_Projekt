@@ -50,6 +50,7 @@ namespace PCVerwaltung.ViewModels
         // Events
         public event Func<string, string, Task>? MeldungAnzeigen;
         public event Func<string, string, Task<bool>>? BestaetigungAnfordern;
+        public event Func<Task<string?>>? ExportOrdnerAnfordern; // Liefert den Zielordner des Exports oder null bei Abbruch
         // Liefert den Zielpfad der ZIP-Datei oder null bei Abbruch
         public event Func<Task<string?>>? BackupZielAnfordern;
         // Liefert den Pfad der ZIP-Datei oder null bei Abbruch
@@ -196,6 +197,27 @@ namespace PCVerwaltung.ViewModels
             }
 
             await MeldungZeigenAsync("Backup wiederherstellen", "Das Backup wurde wiederhergestellt.");
+        }
+
+        [RelayCommand]
+        private async Task AllesExportieren()
+        {
+            if (ExportOrdnerAnfordern == null) return;
+            string? ordner = await ExportOrdnerAnfordern();
+            if (ordner == null) return;
+
+            string pfad;
+            try
+            {
+                pfad = CsvExport.AllesExportieren(ordner);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                await MeldungZeigenAsync("Alles exportieren", "Der Export ist fehlgeschlagen: " + ex.Message);
+                return;
+            }
+
+            await MeldungZeigenAsync("Alles exportieren", $"Der Export wurde in den Ordner '{pfad}' geschrieben.");
         }
     }
 }

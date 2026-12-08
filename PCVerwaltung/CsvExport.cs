@@ -65,6 +65,54 @@ namespace PCVerwaltung
             File.WriteAllText(datei, Erzeugen(zeilen, spalten), new UTF8Encoding(false));
         }
 
+        /// <summary>
+        /// Exportiert alle Listen ungefiltert als CSV-Dateien in einen neuen Unterordner (nichts wird überschrieben).
+        /// </summary>
+        /// <param name="ordner">Das Basisverzeichnis für den Export.</param>
+        /// <returns>Der vollständige Pfad des erstellten Unterordners.</returns>
+        public static string AllesExportieren(string ordner)
+        {
+            string folderName = $"Export-{DateTime.Now:yyyy-MM-dd-HHmm}";
+            string folderPath = Path.Combine(ordner, folderName);
+            int suffix = 1;
+
+            while (Directory.Exists(folderPath))
+            {
+                folderPath = Path.Combine(ordner, $"{folderName}-{suffix}");
+                suffix++;
+            }
+
+            Directory.CreateDirectory(folderPath);
+
+            // teile.csv
+            var teileListe = new List<LagerZeile>();
+            teileListe.AddRange(App.Cases.Select(x => new LagerZeile("Gehäuse", x)));
+            teileListe.AddRange(App.CPUs.Select(x => new LagerZeile("CPU", x)));
+            teileListe.AddRange(App.Mainboards.Select(x => new LagerZeile("Mainboard", x)));
+            teileListe.AddRange(App.Rams.Select(x => new LagerZeile("RAM", x)));
+            teileListe.AddRange(App.SSDs.Select(x => new LagerZeile("SSD", x)));
+            teileListe.AddRange(App.Netzteile.Select(x => new LagerZeile("Netzteil", x)));
+            Schreiben(teileListe, LagerSpalten, Path.Combine(folderPath, "teile.csv"));
+
+            // kunden.csv
+            Schreiben(App.Kunden, KundenSpalten, Path.Combine(folderPath, "kunden.csv"));
+
+            // rechnungen.csv
+            var rechnungenListe = App.Rechnungen
+                .OrderBy(r => r.Datum)
+                .ThenBy(r => r.Rechnungsnummer)
+                .Select(r => new RechnungExportZeile(r, DateTime.Today));
+            Schreiben(rechnungenListe, RechnungenSpalten, Path.Combine(folderPath, "rechnungen.csv"));
+
+            // bestellungen.csv
+            Schreiben(App.Bestellungen, BestellungenSpalten, Path.Combine(folderPath, "bestellungen.csv"));
+
+            // lieferanten.csv
+            Schreiben(App.Lieferanten, LieferantenSpalten, Path.Combine(folderPath, "lieferanten.csv"));
+
+            return folderPath;
+        }
+
         /// <summary>Fragt das Ziel ab, schreibt die CSV-Datei und zeigt Erfolg oder Fehler als Meldung an.</summary>
         public static async Task ExportierenAsync<T>(IReadOnlyCollection<T> zeilen, IReadOnlyList<(string Ueberschrift, Func<T, object?> Wert)> spalten, string vorschlagsname, Func<string, Task<string?>>? zielAnfordern, Func<string, string, Task>? meldungAnzeigen)
         {

@@ -25,6 +25,12 @@
                 <Button Content="Alle Daten zurücksetzen" Command="{Binding AlleDatenZuruecksetzenCommand}" />
             </StackPanel>
 
+            <!-- Section: Export -->
+            <StackPanel Spacing="8">
+                <TextBlock Text="Export" FontWeight="SemiBold" />
+                <Button Content="Alles exportieren (CSV)" Command="{Binding AllesExportierenCommand}" />
+            </StackPanel>
+
             <!-- Section: Datensicherung -->
             <StackPanel Spacing="8">
                 <TextBlock Text="Datensicherung" FontWeight="SemiBold" />
