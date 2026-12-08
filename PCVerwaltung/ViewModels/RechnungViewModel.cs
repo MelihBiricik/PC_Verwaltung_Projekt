@@ -204,22 +204,16 @@ namespace PCVerwaltung.ViewModels
         // Berechnungslogik für Vorschau
         private decimal VorschauBetrag => IstTeileModus ? TeileSumme : (AusgewaehlterPc?.Gesamtpreis ?? 0m) * Math.Truncate(Anzahl ?? 1m);
         private decimal VorschauRabattProzent => AusgewaehlterKunde == null ? 0m : _firma().RabattFuer(AusgewaehlterKunde.Ranking);
-        private decimal VorschauRabattBetrag => Math.Round(VorschauBetrag * VorschauRabattProzent / 100m, 2);
         private decimal VorschauLaufzeit => Math.Truncate(LaufzeitMonate ?? _firma().LaufzeitMonate);
-        private bool VorschauRechenbar => VorschauBetrag > 0 && VorschauLaufzeit >= 1 && VorschauLaufzeit <= 120;
+        private Preisvorschau Vorschau => new(VorschauBetrag, VorschauRabattProzent, _firma().Jahreszins, VorschauLaufzeit);
 
         // Text-Properties für Vorschau
-        public string VorschauBarkaufpreisText => $"Barkaufpreis: {VorschauBetrag:0.00} €";
-        public string VorschauRabattText => $"Rabatt {VorschauRabattProzent:0.##} %: -{VorschauRabattBetrag:0.00} €";
-        public string VorschauKundenpreisText => $"Preis für den Kunden: {VorschauBetrag - VorschauRabattBetrag:0.00} €";
-        public string VorschauZinssatzText => $"Zinssatz: {_firma().Jahreszins:0.##} % p. a.";
-        public string VorschauRateText => VorschauRechenbar
-                                          ? $"Monatliche Rate: {Ratenrechner.MonatlicheRate(VorschauBetrag, _firma().Jahreszins, (int)VorschauLaufzeit):0.00} €"
-                                          : "Monatliche Rate: –";
-        public string VorschauEndpreisText => VorschauRechenbar
-                                              ? $"Endpreis: {Ratenrechner.Endpreis(VorschauBetrag, _firma().Jahreszins, (int)VorschauLaufzeit):0.00} €"
-                                              : "Endpreis: –";
-
+        public string VorschauBarkaufpreisText => Vorschau.BarkaufpreisText;
+        public string VorschauRabattText => Vorschau.RabattText;
+        public string VorschauKundenpreisText => Vorschau.KundenpreisText;
+        public string VorschauZinssatzText => Vorschau.ZinssatzText;
+        public string VorschauRateText => Vorschau.RateText;
+        public string VorschauEndpreisText => Vorschau.EndpreisText;
         // Methode zur Aktualisierung der Vorschau
         private void VorschauAktualisieren()
         {

@@ -5,7 +5,7 @@ using PCVerwaltung.Classes;
 
 namespace PCVerwaltung.Persistenz
 {
-    public sealed record AngebotDatensatz(string Angebotsnummer, DateTime Datum, Guid KundeId, Guid? PcId, [property: System.Text.Json.Serialization.JsonConverter(typeof(FinanzierungJsonConverter))] Finanzierung Finanzierung, Angebotsstatus Status = Angebotsstatus.Offen, string? RechnungsnummerUmgewandelt = null, int Anzahl = 1, decimal RabattProzent = 0, decimal Jahreszins = 0, int LaufzeitMonate = 0, List<ArtikelpositionDatensatz>? Artikelpositionen = null)
+    public sealed record AngebotDatensatz(string Angebotsnummer, DateTime Datum, Guid KundeId, Guid? PcId, [property: System.Text.Json.Serialization.JsonConverter(typeof(FinanzierungJsonConverter))] Finanzierung Finanzierung, Angebotsstatus Status = Angebotsstatus.Offen, string? RechnungsnummerUmgewandelt = null, int Anzahl = 1, decimal RabattProzent = 0, decimal Jahreszins = 0, int LaufzeitMonate = 0, List<ArtikelpositionDatensatz>? Artikelpositionen = null, DateTime? GueltigBis = null)
     {
         /// <summary>Erstellt einen Datensatz aus einem Angebot-Modell.</summary>
         public static AngebotDatensatz AusModell(Angebot a)
@@ -22,7 +22,8 @@ namespace PCVerwaltung.Persistenz
                 a.RabattProzent,
                 a.Jahreszins,
                 a.LaufzeitMonate,
-                a.Artikelpositionen.Select(ArtikelpositionDatensatz.AusModell).ToList()
+                a.Artikelpositionen.Select(ArtikelpositionDatensatz.AusModell).ToList(),
+                a.GueltigBis
             );
         }
 
@@ -53,7 +54,8 @@ namespace PCVerwaltung.Persistenz
                 RabattProzent,
                 Jahreszins,
                 LaufzeitMonate,
-                artikelpositionen
+                artikelpositionen,
+                gueltigBis: GueltigBis
             );
         }
     }

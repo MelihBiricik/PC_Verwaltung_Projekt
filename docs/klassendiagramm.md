@@ -67,9 +67,11 @@ classDiagram
         +bool ErsterStartBeantwortet
         +decimal VerzugszinsProzent
         +Mahnlaufmodus Mahnlauf
+        +int AngebotGueltigkeitTage
         +MitMahnlauf(Mahnlaufmodus) Einstellungen
         +MitDarstellung(Darstellung) Einstellungen
         +MitVerzugszinsProzent(decimal) Einstellungen
+        +MitAngebotGueltigkeitTage(int) Einstellungen
         +MitErsterStartBeantwortet() Einstellungen
         +Standard Einstellungen$
     }

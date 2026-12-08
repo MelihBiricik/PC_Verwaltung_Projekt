@@ -48,6 +48,22 @@ namespace PCVerwaltung.ViewModels
             }
         }
 
+        // Gültigkeit von Angeboten in Tagen (mindestens 1, ganze Zahl)
+        public decimal AngebotGueltigkeitTage
+        {
+            get => App.Einstellungen.AngebotGueltigkeitTage;
+            set
+            {
+                if (value < 1 || value != Math.Truncate(value) || value > 3650)
+                {
+                    OnPropertyChanged(nameof(AngebotGueltigkeitTage));
+                    return;
+                }
+                App.Einstellungen = App.Einstellungen.MitAngebotGueltigkeitTage((int)value);
+                OnPropertyChanged(nameof(AngebotGueltigkeitTage));
+            }
+        }
+
         public bool IstMahnlaufFragen { get => App.Einstellungen.Mahnlauf == Mahnlaufmodus.Fragen; set { if (value) MahnlaufSetzen(Mahnlaufmodus.Fragen); } }
         public bool IstMahnlaufAutomatisch { get => App.Einstellungen.Mahnlauf == Mahnlaufmodus.Automatisch; set { if (value) MahnlaufSetzen(Mahnlaufmodus.Automatisch); } }
         public bool IstMahnlaufAus { get => App.Einstellungen.Mahnlauf == Mahnlaufmodus.Aus; set { if (value) MahnlaufSetzen(Mahnlaufmodus.Aus); } }

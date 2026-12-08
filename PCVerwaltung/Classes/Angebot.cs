@@ -23,7 +23,7 @@ public class Angebot
     public DateTime Datum { get; }
 
     /// <summary>
-    /// Das Datum, bis zu dem das Angebot gültig ist (14 Tage nach Erstellung).
+    /// Das Datum, bis zu dem das Angebot gültig ist (Datum plus Gültigkeit in Tagen).
     /// </summary>
     public DateTime GueltigBis { get; }
 
@@ -88,8 +88,11 @@ public class Angebot
     /// <param name="jahreszins">Jahreszinssatz.</param>
     /// <param name="laufzeitMonate">Laufzeit in Monaten.</param>
     /// <param name="artikelpositionen">Liste der Artikelpositionen (kann null sein).</param>
-    public Angebot(Kunde kunde, PC? pc, Finanzierung finanzierung, int anzahl = 1, decimal rabattProzent = 0, decimal jahreszins = 0, int laufzeitMonate = 0, IEnumerable<Artikelposition>? artikelpositionen = null)
+    public Angebot(Kunde kunde, PC? pc, Finanzierung finanzierung, int anzahl = 1, decimal rabattProzent = 0, decimal jahreszins = 0, int laufzeitMonate = 0, IEnumerable<Artikelposition>? artikelpositionen = null, int gueltigkeitTage = 14)
     {
+        if (gueltigkeitTage < 1)
+            throw new ArgumentException("Die Gültigkeit muss mindestens 1 Tag betragen.");
+
         Pruefen(kunde, pc, artikelpositionen, anzahl, rabattProzent, finanzierung, jahreszins, laufzeitMonate);
 
         Kunde = kunde;
@@ -112,7 +115,7 @@ public class Angebot
         }
 
         Datum = DateTime.Today;
-        GueltigBis = Datum.Date.AddDays(14);
+        GueltigBis = Datum.Date.AddDays(gueltigkeitTage);
         int laufendeNummer = Interlocked.Increment(ref _zaehler);
         Angebotsnummer = $"AN-{Datum.Year}-{laufendeNummer:D4}";
         _gespeicherterStatus = Angebotsstatus.Offen;
@@ -133,11 +136,16 @@ public class Angebot
     /// <param name="jahreszins">Jahreszinssatz.</param>
     /// <param name="laufzeitMonate">Laufzeit in Monaten.</param>
     /// <param name="artikelpositionen">Liste der Artikelpositionen (kann null sein).</param>
-    public Angebot(Kunde kunde, PC? pc, Finanzierung finanzierung, string angebotsnummer, DateTime datum, Angebotsstatus status, string? rechnungsnummerUmgewandelt = null, int anzahl = 1, decimal rabattProzent = 0, decimal jahreszins = 0, int laufzeitMonate = 0, IEnumerable<Artikelposition>? artikelpositionen = null)
+    public Angebot(Kunde kunde, PC? pc, Finanzierung finanzierung, string angebotsnummer, DateTime datum, Angebotsstatus status, string? rechnungsnummerUmgewandelt = null, int anzahl = 1, decimal rabattProzent = 0, decimal jahreszins = 0, int laufzeitMonate = 0, IEnumerable<Artikelposition>? artikelpositionen = null, DateTime? gueltigBis = null)
     {
         if (string.IsNullOrEmpty(angebotsnummer))
         {
             throw new ArgumentException("Angebotsnummer darf nicht leer sein.");
+        }
+
+        if (gueltigBis.HasValue && gueltigBis.Value.Date < datum.Date)
+        {
+            throw new ArgumentException("Gültig bis darf nicht vor dem Angebotsdatum liegen.");
         }
 
         Pruefen(kunde, pc, artikelpositionen, anzahl, rabattProzent, finanzierung, jahreszins, laufzeitMonate);
@@ -163,7 +171,7 @@ public class Angebot
 
         Angebotsnummer = angebotsnummer;
         Datum = datum;
-        GueltigBis = datum.Date.AddDays(14);
+        GueltigBis = (gueltigBis ?? datum.Date.AddDays(14)).Date;
 
         // Wenn Status Abgelaufen ist, wird er als Offen gespeichert (Ablauf wird berechnet)
         if (status == Angebotsstatus.Abgelaufen)
