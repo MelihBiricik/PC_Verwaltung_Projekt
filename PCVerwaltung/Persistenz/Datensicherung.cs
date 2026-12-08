@@ -34,6 +34,15 @@ namespace PCVerwaltung.Persistenz
         {
             // Aktuellen Stand speichern, damit jede Datendatei vorhanden und aktuell ist.
             Datenspeicher.AllesSpeichern();
+            DateienPacken(zielDatei);
+        }
+
+        /// <summary>
+        /// Packt die vorhandenen Datendateien ohne vorheriges Speichern in die ZIP-Datei.
+        /// </summary>
+        /// <param name="zielDatei">Pfad zur ZIP-Datei.</param>
+        private static void DateienPacken(string zielDatei)
+        {
             Directory.CreateDirectory(Path.GetDirectoryName(zielDatei)!);
             using var zip = ZipFile.Open(zielDatei, ZipArchiveMode.Create);
             foreach (var datei in DatenDateien.Concat(OptionaleDatenDateien))
@@ -58,6 +67,47 @@ namespace PCVerwaltung.Persistenz
             var pfad = Path.Combine(backupsOrdner, name);
             BackupErstellen(pfad);
             return pfad;
+        }
+
+        /// <summary>
+        /// Erstellt ein automatisches Backup im Backups-Ordner.
+        /// </summary>
+        /// <param name="zeitpunkt">Der Zeitpunkt für das Backup (Standard: DateTime.Now).</param>
+        /// <returns>Pfad zur erstellten ZIP-Datei oder null, wenn keine Datendateien vorhanden sind.</returns>
+        public static string? AutomatischesBackupErstellen(DateTime? zeitpunkt = null)
+        {
+            // Prüfen, ob mindestens eine Datendatei existiert (sonst erster Start).
+            if (!DatenDateien.Any(d => File.Exists(Path.Combine(JsonSpeicher.Ordner, d))))
+            {
+                return null;
+            }
+
+            var backupsOrdner = Path.Combine(JsonSpeicher.Ordner, "Backups");
+            Directory.CreateDirectory(backupsOrdner);
+            var name = $"auto-{zeitpunkt ?? DateTime.Now:yyyy-MM-dd-HHmmss}.zip";
+            var pfad = Path.Combine(backupsOrdner, name);
+
+            // Kein Speichern: beim Start sind die Daten noch nicht geladen.
+            DateienPacken(pfad);
+            AlteAutoBackupsLoeschen();
+            return pfad;
+        }
+
+        /// <summary>
+        /// Löscht alte automatische Backups im Backups-Ordner.
+        /// </summary>
+        /// <param name="behalten">Anzahl der zu behaltenden Backups.</param>
+        public static void AlteAutoBackupsLoeschen(int behalten = 5)
+        {
+            var backupsOrdner = Path.Combine(JsonSpeicher.Ordner, "Backups");
+            if (!Directory.Exists(backupsOrdner)) return;
+
+            var dateien = Directory.GetFiles(backupsOrdner, "auto-*.zip");
+            var zuLoeschen = dateien.OrderByDescending(f => Path.GetFileName(f)).Skip(behalten).ToList();
+            foreach (var datei in zuLoeschen)
+            {
+                File.Delete(datei);
+            }
         }
 
         /// <summary>

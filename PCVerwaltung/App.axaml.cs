@@ -111,12 +111,28 @@ namespace PCVerwaltung
 
         public override void Initialize() => AvaloniaXamlLoader.Load(this);
 
+        /// <summary>
+        /// Führt ein automatisches Backup durch.
+        /// </summary>
+        private static void AutomatischesBackup()
+        {
+            try
+            {
+                Datensicherung.AutomatischesBackupErstellen();
+            }
+            catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException or System.IO.InvalidDataException)
+            {
+                Datenspeicher.Meldungen.Add($"Automatisches Backup fehlgeschlagen: {ex.Message}");
+            }
+        }
+
         public override void OnFrameworkInitializationCompleted()
         {
             QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community;
 
             if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
             {
+                AutomatischesBackup();
                 Datenspeicher.AllesLaden();
                 EinstellungenOhneSpeichern(Datenspeicher.EinstellungenLaden());
                 Themenwechsel.Anwenden(Einstellungen.Darstellung);
