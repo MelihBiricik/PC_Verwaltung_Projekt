@@ -1,4 +1,5 @@
 using System.IO;
+using PCVerwaltung.Classes;
 using Darstellung = PCVerwaltung.Classes.Darstellung;
 using Einstellungen = PCVerwaltung.Classes.Einstellungen;
 using System;
@@ -45,6 +46,18 @@ namespace PCVerwaltung.ViewModels
                 App.Einstellungen = App.Einstellungen.MitVerzugszinsProzent(value);
                 OnPropertyChanged(nameof(VerzugszinsProzent));
             }
+        }
+
+        public bool IstMahnlaufFragen { get => App.Einstellungen.Mahnlauf == Mahnlaufmodus.Fragen; set { if (value) MahnlaufSetzen(Mahnlaufmodus.Fragen); } }
+        public bool IstMahnlaufAutomatisch { get => App.Einstellungen.Mahnlauf == Mahnlaufmodus.Automatisch; set { if (value) MahnlaufSetzen(Mahnlaufmodus.Automatisch); } }
+        public bool IstMahnlaufAus { get => App.Einstellungen.Mahnlauf == Mahnlaufmodus.Aus; set { if (value) MahnlaufSetzen(Mahnlaufmodus.Aus); } }
+
+        private void MahnlaufSetzen(Mahnlaufmodus modus)
+        {
+            App.Einstellungen = App.Einstellungen.MitMahnlauf(modus);
+            OnPropertyChanged(nameof(IstMahnlaufFragen));
+            OnPropertyChanged(nameof(IstMahnlaufAutomatisch));
+            OnPropertyChanged(nameof(IstMahnlaufAus));
         }
 
         // Events

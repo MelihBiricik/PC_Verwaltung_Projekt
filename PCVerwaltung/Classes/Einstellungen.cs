@@ -23,13 +23,19 @@ namespace PCVerwaltung.Classes
         public decimal VerzugszinsProzent { get; }
 
         /// <summary>
+        /// Ruft den Mahnlauf-Modus ab.
+        /// </summary>
+        public Mahnlaufmodus Mahnlauf { get; }
+
+        /// <summary>
         /// Initialisiert eine neue Instanz der Einstellungen-Klasse.
         /// </summary>
         /// <param name="darstellung">Die zu verwendende Darstellung.</param>
         /// <param name="ersterStartBeantwortet">Gibt an, ob der erste Start beantwortet wurde.</param>
         /// <param name="verzugszinsProzent">Der Verzugszinssatz in Prozent (Standard: 5).</param>
-        /// <exception cref="ArgumentException">Wird ausgelöst, wenn die Darstellung oder der Verzugszinssatz ungültig ist.</exception>
-        public Einstellungen(Darstellung darstellung, bool ersterStartBeantwortet = false, decimal verzugszinsProzent = 5m)
+        /// <param name="mahnlauf">Der Mahnlauf-Modus (Standard: Fragen).</param>
+        /// <exception cref="ArgumentException">Wird ausgelöst, wenn die Darstellung, der Verzugszinssatz oder der Mahnlauf-Modus ungültig ist.</exception>
+        public Einstellungen(Darstellung darstellung, bool ersterStartBeantwortet = false, decimal verzugszinsProzent = 5m, Mahnlaufmodus mahnlauf = Mahnlaufmodus.Fragen)
         {
             if (!Enum.IsDefined(darstellung))
             {
@@ -41,15 +47,21 @@ namespace PCVerwaltung.Classes
                 throw new ArgumentException("Der Verzugszins muss zwischen 0 und 20 Prozent liegen.");
             }
 
+            if (!Enum.IsDefined(mahnlauf))
+            {
+                throw new ArgumentException("Ungültiger Mahnlauf-Modus.");
+            }
+
             Darstellung = darstellung;
             ErsterStartBeantwortet = ersterStartBeantwortet;
             VerzugszinsProzent = verzugszinsProzent;
+            Mahnlauf = mahnlauf;
         }
 
         /// <summary>
         /// Gibt die Standard-Einstellungen zurück.
         /// </summary>
-        public static Einstellungen Standard => new(Darstellung.System, false, 5m);
+        public static Einstellungen Standard => new(Darstellung.System, false, 5m, Mahnlaufmodus.Fragen);
 
         /// <summary>
         /// Erstellt eine neue Instanz mit geänderter Darstellung.
@@ -58,7 +70,7 @@ namespace PCVerwaltung.Classes
         /// <returns>Neue Einstellungen-Instanz.</returns>
         public Einstellungen MitDarstellung(Darstellung darstellung)
         {
-            return new Einstellungen(darstellung, ErsterStartBeantwortet, VerzugszinsProzent);
+            return new Einstellungen(darstellung, ErsterStartBeantwortet, VerzugszinsProzent, Mahnlauf);
         }
 
         /// <summary>
@@ -67,7 +79,7 @@ namespace PCVerwaltung.Classes
         /// <returns>Neue Einstellungen-Instanz.</returns>
         public Einstellungen MitErsterStartBeantwortet()
         {
-            return new Einstellungen(Darstellung, true, VerzugszinsProzent);
+            return new Einstellungen(Darstellung, true, VerzugszinsProzent, Mahnlauf);
         }
 
         /// <summary>
@@ -77,7 +89,17 @@ namespace PCVerwaltung.Classes
         /// <returns>Neue Einstellungen-Instanz.</returns>
         public Einstellungen MitVerzugszinsProzent(decimal verzugszinsProzent)
         {
-            return new Einstellungen(Darstellung, ErsterStartBeantwortet, verzugszinsProzent);
+            return new Einstellungen(Darstellung, ErsterStartBeantwortet, verzugszinsProzent, Mahnlauf);
+        }
+
+        /// <summary>
+        /// Erstellt eine neue Instanz mit geändertem Mahnlauf-Modus.
+        /// </summary>
+        /// <param name="mahnlauf">Der neue Mahnlauf-Modus.</param>
+        /// <returns>Neue Einstellungen-Instanz.</returns>
+        public Einstellungen MitMahnlauf(Mahnlaufmodus mahnlauf)
+        {
+            return new Einstellungen(Darstellung, ErsterStartBeantwortet, VerzugszinsProzent, mahnlauf);
         }
 
         /// <summary>
@@ -86,7 +108,7 @@ namespace PCVerwaltung.Classes
         /// <returns>Die Zeichenfolgendarstellung.</returns>
         public override string ToString()
         {
-            return $"Darstellung: {Darstellung}, ErsterStart beantwortet: {ErsterStartBeantwortet}, Verzugszins: {VerzugszinsProzent} %";
+            return $"Darstellung: {Darstellung}, ErsterStart beantwortet: {ErsterStartBeantwortet}, Verzugszins: {VerzugszinsProzent} %, Mahnlauf: {Mahnlauf}";
         }
     }
 }

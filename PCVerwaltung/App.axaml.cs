@@ -156,7 +156,40 @@ namespace PCVerwaltung
         {
             if (ersterStartFrage)
                 await ErstenStartBehandeln(fenster);
+            await MahnlaufBehandeln(fenster);
             await MeldungenAnzeigen(fenster);
+        }
+
+        /// <summary>
+        /// Verarbeitet den Mahnlauf basierend auf den Einstellungen.
+        /// </summary>
+        private static async Task MahnlaufBehandeln(MainView fenster)
+        {
+            var modus = Einstellungen.Mahnlauf;
+            if (modus == Mahnlaufmodus.Aus)
+                return;
+
+            var faellige = Mahnwesen.FaelligeMahnungen(DateTime.Today);
+            if (faellige.Count == 0)
+                return;
+
+            if (modus == Mahnlaufmodus.Fragen)
+            {
+                bool ja = await Dialogs.Bestaetigen(fenster, "Mahnlauf", $"{faellige.Count} Mahnungen sind fällig. Jetzt erstellen?");
+                if (!ja)
+                    return;
+            }
+
+            var erstellt = new System.Collections.Generic.List<Mahnung>();
+            try
+            {
+                Mahnwesen.MahnlaufFuerStart(modus, DateTime.Today, null, erstellt);
+                Datenspeicher.Meldungen.Add($"{erstellt.Count} Mahnungen erstellt");
+            }
+            catch (Exception ex)
+            {
+                Datenspeicher.Meldungen.Add($"Mahnlauf fehlgeschlagen nach {erstellt.Count} erstellten Mahnungen: {ex.Message}");
+            }
         }
 
         /// <summary>Fragt, ob mit Demo-Daten gestartet werden soll; Schließen des Dialogs zählt als Nein. Danach gilt die Frage als beantwortet.</summary>

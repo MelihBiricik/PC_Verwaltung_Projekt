@@ -28,6 +28,16 @@ namespace PCVerwaltung.Classes
     }
 
     /// <summary>
+    /// Verhalten des Mahnlaufs beim Start.
+    /// </summary>
+    public enum Mahnlaufmodus
+    {
+        Fragen,
+        Automatisch,
+        Aus
+    }
+
+    /// <summary>
     /// Darstellungseinstellung.
     /// </summary>
     public enum Darstellung

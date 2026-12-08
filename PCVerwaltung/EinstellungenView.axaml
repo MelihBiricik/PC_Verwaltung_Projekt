@@ -53,6 +53,12 @@
                 <TextBlock Text="Mahnwesen" FontWeight="SemiBold" />
                 <TextBlock Text="Verzugszins in Prozent pro Jahr (0 bis 20)" />
                 <NumericUpDown x:Name="VerzugszinsFeld" Minimum="0" Maximum="20" Increment="0.5" FormatString="0.##" HorizontalAlignment="Left" Width="160" Value="{Binding VerzugszinsProzent, Mode=TwoWay}" />
+                <TextBlock Text="Mahnlauf beim Start" />
+                <StackPanel x:Name="MahnlaufBereich" Spacing="4">
+                    <RadioButton GroupName="Mahnlauf" Content="Fragen" IsChecked="{Binding IstMahnlaufFragen, Mode=TwoWay}" />
+                    <RadioButton GroupName="Mahnlauf" Content="Automatisch" IsChecked="{Binding IstMahnlaufAutomatisch, Mode=TwoWay}" />
+                    <RadioButton GroupName="Mahnlauf" Content="Aus" IsChecked="{Binding IstMahnlaufAus, Mode=TwoWay}" />
+                </StackPanel>
             </StackPanel>
 
         </StackPanel>
