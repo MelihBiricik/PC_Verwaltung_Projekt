@@ -1,0 +1,87 @@
+<UserControl x:Class="PCVerwaltung.AngebotView"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:klassen="using:PCVerwaltung.Classes"
+             xmlns:vm="using:PCVerwaltung.ViewModels"
+             x:DataType="vm:AngebotViewModel">
+
+    <ScrollViewer>
+        <StackPanel Margin="16" Spacing="8">
+
+            <!-- 1. Modus-Auswahl -->
+            <StackPanel Orientation="Horizontal" Spacing="12">
+                <RadioButton Content="PC" GroupName="Art" IsChecked="{Binding IstPcModus}" />
+                <RadioButton Content="Einzelteile" GroupName="Art" IsChecked="{Binding IstTeileModus}" />
+            </StackPanel>
+
+            <!-- 2. PC Modus Controls -->
+            <WrapPanel Orientation="Horizontal" ItemSpacing="12" LineSpacing="8">
+                <ComboBox ItemsSource="{Binding Kunden}" SelectedItem="{Binding AusgewaehlterKunde}" PlaceholderText="Kunde wählen" MinWidth="240" />
+                <ComboBox ItemsSource="{Binding PCs}" SelectedItem="{Binding AusgewaehlterPc}" PlaceholderText="PC wählen" MinWidth="360" IsVisible="{Binding IstPcModus}" />
+                <TextBlock Text="Anzahl" VerticalAlignment="Center" IsVisible="{Binding IstPcModus}" />
+                <NumericUpDown Value="{Binding Anzahl}" Minimum="1" Maximum="1000" Increment="1" FormatString="0" Width="120" IsVisible="{Binding IstPcModus}" />
+                <Button Content="Angebot erstellen" ToolTip.Tip="{Binding ErstellenHinweis}" ToolTip.ShowOnDisabled="True" IsEnabled="{Binding KannErstellen}" Command="{Binding ErstellenCommand}" />
+                <Button Content="Als PDF speichern" IsEnabled="{Binding KannPdfSpeichern}" ToolTip.Tip="Erst ein Angebot erstellen oder auswählen" ToolTip.ShowOnDisabled="True" Click="BeimPdfSpeichernKlick" />
+            </WrapPanel>
+
+            <!-- 3. Einzelteile Modus Controls -->
+            <StackPanel Spacing="6" IsVisible="{Binding IstTeileModus}">
+                <WrapPanel ItemSpacing="12" LineSpacing="8">
+                    <ComboBox ItemsSource="{Binding Teilauswahl}" SelectedItem="{Binding AusgewaehltesTeil}" PlaceholderText="Teil wählen" MinWidth="360">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:TeilAuswahl">
+                                <TextBlock Text="{Binding Anzeige}" />
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                    <TextBlock Text="Menge" />
+                    <NumericUpDown Value="{Binding TeileMenge}" Minimum="1" Maximum="1000" Increment="1" FormatString="0" Width="120" />
+                    <Button Content="Hinzufügen" Command="{Binding PositionHinzufuegenCommand}" />
+                    <Button Content="Entfernen" Command="{Binding PositionEntfernenCommand}" />
+                </WrapPanel>
+
+                <DataGrid ItemsSource="{Binding ArtikelPositionen}" SelectedItem="{Binding AusgewaehltePosition}" AutoGenerateColumns="False" IsReadOnly="True" MaxHeight="160">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn x:DataType="klassen:Artikelposition" Header="Hersteller" Binding="{Binding Komponente.Hersteller}" Width="*" />
+                        <DataGridTextColumn x:DataType="klassen:Artikelposition" Header="Modell" Binding="{Binding Komponente.Modell}" Width="*" />
+                        <DataGridTextColumn x:DataType="klassen:Artikelposition" Header="Menge" Binding="{Binding Menge}" Width="80" />
+                        <DataGridTextColumn x:DataType="klassen:Artikelposition" Header="Einzelpreis" Binding="{Binding Einzelpreis, StringFormat='{}{0:0.00} €'}" Width="120" />
+                        <DataGridTextColumn x:DataType="klassen:Artikelposition" Header="Summe" Binding="{Binding Summe, StringFormat='{}{0:0.00} €'}" Width="120" />
+                    </DataGrid.Columns>
+                </DataGrid>
+
+                <TextBlock Text="{Binding TeileSummeText}" FontWeight="Bold" />
+            </StackPanel>
+
+            <!-- 4. Zahlungsart Details -->
+            <StackPanel Spacing="6">
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                    <RadioButton Content="Barkauf" GroupName="Zahlungsart" IsChecked="{Binding IstBarkauf}" />
+                    <RadioButton Content="Finanzierung" GroupName="Zahlungsart" IsChecked="{Binding IstFinanzierungGewaehlt}" IsEnabled="{Binding !FinanzierungGesperrt}" />
+                </StackPanel>
+                <TextBlock Text="{Binding FinanzierungHinweis}" Foreground="{DynamicResource FehlerBrush}" IsVisible="{Binding FinanzierungGesperrt}" />
+
+                <StackPanel Spacing="4" IsVisible="{Binding VorschauBarkaufSichtbar}">
+                    <TextBlock Text="{Binding VorschauBarkaufpreisText}" />
+                    <TextBlock Text="{Binding VorschauRabattText}" />
+                    <TextBlock Text="{Binding VorschauKundenpreisText}" FontWeight="Bold" />
+                </StackPanel>
+
+                <StackPanel Spacing="4" IsVisible="{Binding VorschauFinanzierungSichtbar}">
+                    <TextBlock Text="{Binding VorschauZinssatzText}" />
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock Text="Laufzeit (Monate):" />
+                        <NumericUpDown Value="{Binding LaufzeitMonate}" Minimum="1" Maximum="120" Increment="1" FormatString="0" Width="120" />
+                    </StackPanel>
+                    <TextBlock Text="{Binding VorschauRateText}" />
+                    <TextBlock Text="{Binding VorschauEndpreisText}" FontWeight="Bold" />
+                </StackPanel>
+            </StackPanel>
+
+            <!-- 5. Angebotsübersicht -->
+            <TextBlock Text="Erstellte Angebote" FontWeight="SemiBold" />
+            <ListBox ItemsSource="{Binding Angebote}" SelectedItem="{Binding AusgewaehltesAngebot}" Height="150" />
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

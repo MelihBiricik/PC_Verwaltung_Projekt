@@ -131,6 +131,14 @@
                                 <TextBlock Text="Rechnung erstellen" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Button>
+                        <Button Classes="nav" Command="{Binding OeffnenCommand}" CommandParameter="{x:Static vm:Ansicht.AngebotErstellen}"
+                                Classes.aktiv="{Binding AktiveAnsicht, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static vm:Ansicht.AngebotErstellen}}"
+                                ToolTip.Tip="Angebot erstellen">
+                            <StackPanel Orientation="Horizontal" Spacing="16">
+                                <icons:MaterialIcon Kind="FileDocumentEdit" Width="24" Height="24"/>
+                                <TextBlock Text="Angebot erstellen" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
                         <TextBlock Classes="gruppe" Text="Lager" IsVisible="{Binding IstNavigationOffen}"/>
                         <Button Classes="nav" Command="{Binding OeffnenCommand}" CommandParameter="{x:Static vm:Ansicht.Lager}"
                                 Classes.aktiv="{Binding AktiveAnsicht, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static vm:Ansicht.Lager}}"

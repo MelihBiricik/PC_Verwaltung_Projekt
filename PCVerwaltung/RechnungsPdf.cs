@@ -37,34 +37,13 @@ namespace PCVerwaltung
 
         private void KopfBauen(IContainer container)
         {
-            var firma = App.Firma;
-            container.PaddingBottom(10).Column(spalte =>
-            {
-                spalte.Item().Text(firma.Name).Bold().FontSize(14);
-                spalte.Item().Text(ZeilenZusammenfuegen(firma.Strasse, $"{firma.Plz} {firma.Ort}", firma.Telefon, firma.Email));
-            });
+            PdfBausteine.Kopf(container, App.Firma);
         }
 
         private void FussBauen(IContainer container)
         {
-            var firma = App.Firma;
-            var steuernummerZeile = string.IsNullOrEmpty(firma.Steuernummer) ? "" : $"Steuernummer: {firma.Steuernummer}";
-            var bankZeile = ZeilenZusammenfuegen(
-                string.IsNullOrEmpty(firma.Bank) ? "" : $"Bank: {firma.Bank}",
-                string.IsNullOrEmpty(firma.Iban) ? "" : $"IBAN: {firma.Iban}").Replace("\n", ", ");
-
-            container.BorderTop(1).BorderColor(Colors.Grey.Lighten1).PaddingTop(4).Column(spalte =>
-            {
-                var angaben = ZeilenZusammenfuegen(steuernummerZeile, bankZeile);
-                if (angaben.Length > 0)
-                {
-                    spalte.Item().Text(angaben).FontSize(9).FontColor(Colors.Grey.Darken1);
-                }
-                if (_rechnung.Finanzierung != Finanzierung.Barkauf && !_rechnung.IstStorno)
-                {
-                    spalte.Item().Text($"Zahlbar innerhalb von {firma.ZahlungszielTage} Tagen.").FontSize(9).FontColor(Colors.Grey.Darken1);
-                }
-            });
+            var hinweis = (_rechnung.Finanzierung != Finanzierung.Barkauf && !_rechnung.IstStorno) ? $"Zahlbar innerhalb von {App.Firma.ZahlungszielTage} Tagen." : "";
+            PdfBausteine.Fuss(container, App.Firma, hinweis);
         }
 
         private void InhaltBauen(ColumnDescriptor spalte)
@@ -77,7 +56,7 @@ namespace PCVerwaltung
             {
                 spalte.Item().Text(StornoBezugErmitteln());
             }
-            spalte.Item().PaddingVertical(8).Text(AdresseErmitteln());
+            spalte.Item().PaddingVertical(8).Text(PdfBausteine.Adresse(_rechnung.Kunde));
             if (_rechnung.PC != null && _rechnung.Anzahl > 1)
             {
                 spalte.Item().Text($"{_rechnung.Anzahl} × Konfiguration {_rechnung.PC.Name}, Einzelpreis {_rechnung.PC.Gesamtpreis:0.00} €, Gesamt {_rechnung.Zwischensumme:0.00} €");
@@ -118,13 +97,6 @@ namespace PCVerwaltung
                 : $"zu Rechnung {original.Rechnungsnummer} vom {original.Datum:dd.MM.yyyy}";
         }
 
-        private string AdresseErmitteln()
-        {
-            var k = _rechnung.Kunde;
-            var zeilen = new[] { $"{k.Vorname} {k.Nachname}".Trim(), k.Strasse, $"{k.Plz} {k.Ort}".Trim() };
-            return string.Join("\n", zeilen.Where(zeile => !string.IsNullOrEmpty(zeile)));
-        }
-
         private void PositionenTabelle(IContainer behaelter)
         {
             if (_rechnung.IstTeileRechnung)
@@ -142,20 +114,15 @@ namespace PCVerwaltung
                 });
                 tabelle.Header(kopf =>
                 {
-                    kopf.Cell().Element(ZelleFormatieren).Text("Bezeichnung").Bold();
-                    kopf.Cell().Element(ZelleFormatieren).AlignRight().Text("Preis").Bold();
+                    kopf.Cell().Element(PdfBausteine.ZelleFormatieren).Text("Bezeichnung").Bold();
+                    kopf.Cell().Element(PdfBausteine.ZelleFormatieren).AlignRight().Text("Preis").Bold();
                 });
                 foreach (var position in _rechnung.Positionen)
                 {
-                    tabelle.Cell().Element(ZelleFormatieren).Text(position.Bezeichnung);
-                    tabelle.Cell().Element(ZelleFormatieren).AlignRight().Text($"{position.Preis:0.00} €");
+                    tabelle.Cell().Element(PdfBausteine.ZelleFormatieren).Text(position.Bezeichnung);
+                    tabelle.Cell().Element(PdfBausteine.ZelleFormatieren).AlignRight().Text($"{position.Preis:0.00} €");
                 }
             });
-        }
-
-        private static IContainer ZelleFormatieren(IContainer behaelter)
-        {
-            return behaelter.BorderBottom(1).BorderColor(Colors.Grey.Lighten1).PaddingVertical(4);
         }
 
         // Tabelle einer Teile-Rechnung: Pos., Bezeichnung, Menge, Einzelpreis, Summe
@@ -176,29 +143,24 @@ namespace PCVerwaltung
                 });
                 tabelle.Header(kopf =>
                 {
-                    kopf.Cell().Element(ZelleFormatieren).Text("Pos.").Bold();
-                    kopf.Cell().Element(ZelleFormatieren).Text("Bezeichnung").Bold();
-                    kopf.Cell().Element(ZelleFormatieren).AlignRight().Text("Menge").Bold();
-                    kopf.Cell().Element(ZelleFormatieren).AlignRight().Text("Einzelpreis").Bold();
-                    kopf.Cell().Element(ZelleFormatieren).AlignRight().Text("Summe").Bold();
+                    kopf.Cell().Element(PdfBausteine.ZelleFormatieren).Text("Pos.").Bold();
+                    kopf.Cell().Element(PdfBausteine.ZelleFormatieren).Text("Bezeichnung").Bold();
+                    kopf.Cell().Element(PdfBausteine.ZelleFormatieren).AlignRight().Text("Menge").Bold();
+                    kopf.Cell().Element(PdfBausteine.ZelleFormatieren).AlignRight().Text("Einzelpreis").Bold();
+                    kopf.Cell().Element(PdfBausteine.ZelleFormatieren).AlignRight().Text("Summe").Bold();
                 });
 
                 int laufendeNummer = 1;
                 foreach (var position in _rechnung.Artikelpositionen)
                 {
-                    tabelle.Cell().Element(ZelleFormatieren).Text(laufendeNummer.ToString());
-                    tabelle.Cell().Element(ZelleFormatieren).Text($"{position.Komponente.Hersteller} {position.Komponente.Modell}");
-                    tabelle.Cell().Element(ZelleFormatieren).AlignRight().Text(position.Menge.ToString());
-                    tabelle.Cell().Element(ZelleFormatieren).AlignRight().Text($"{position.Einzelpreis * vorzeichen:0.00} €");
-                    tabelle.Cell().Element(ZelleFormatieren).AlignRight().Text($"{position.Summe * vorzeichen:0.00} €");
+                    tabelle.Cell().Element(PdfBausteine.ZelleFormatieren).Text(laufendeNummer.ToString());
+                    tabelle.Cell().Element(PdfBausteine.ZelleFormatieren).Text($"{position.Komponente.Hersteller} {position.Komponente.Modell}");
+                    tabelle.Cell().Element(PdfBausteine.ZelleFormatieren).AlignRight().Text(position.Menge.ToString());
+                    tabelle.Cell().Element(PdfBausteine.ZelleFormatieren).AlignRight().Text($"{position.Einzelpreis * vorzeichen:0.00} €");
+                    tabelle.Cell().Element(PdfBausteine.ZelleFormatieren).AlignRight().Text($"{position.Summe * vorzeichen:0.00} €");
                     laufendeNummer++;
                 }
             });
-        }
-
-        private static string ZeilenZusammenfuegen(params string[] zeilen)
-        {
-            return string.Join("\n", zeilen.Where(zeile => !string.IsNullOrEmpty(zeile)));
         }
     }
 }

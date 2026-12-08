@@ -61,6 +61,12 @@
                 </StackPanel>
             </StackPanel>
 
+            <!-- Section: Angebote -->
+            <StackPanel Spacing="8">
+                <TextBlock Text="Angebote" FontWeight="SemiBold" />
+                <TextBlock Text="Gültigkeit von Angeboten (Tage)" />
+                <NumericUpDown x:Name="AngebotGueltigkeitFeld" Minimum="1" Maximum="3650" Increment="1" FormatString="0" HorizontalAlignment="Left" Width="160" Value="{Binding AngebotGueltigkeitTage, Mode=TwoWay}" />
+            </StackPanel>
         </StackPanel>
     </ScrollViewer>
 
