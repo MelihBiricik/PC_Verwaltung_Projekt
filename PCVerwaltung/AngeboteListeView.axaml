@@ -1,0 +1,42 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             xmlns:vm="using:PCVerwaltung.ViewModels"
+             xmlns:klassen="using:PCVerwaltung.Classes"
+             x:Class="PCVerwaltung.AngeboteListeView"
+             x:DataType="vm:AngeboteListeViewModel">
+
+    <Grid Margin="16" RowDefinitions="Auto,Auto,*,Auto">
+        <TextBlock Grid.Row="0" Text="Angebote" FontSize="20" FontWeight="SemiBold"/>
+
+        <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8">
+            <TextBlock Text="Status:" VerticalAlignment="Center"/>
+            <ComboBox ItemsSource="{Binding Statusfilter}" SelectedItem="{Binding AusgewaehlterStatus}" MinWidth="140"/>
+        </StackPanel>
+
+        <DataGrid Grid.Row="2" x:Name="AngeboteTabelle"
+                  ItemsSource="{Binding Angebote}"
+                  SelectedItem="{Binding AusgewaehltesAngebot, Mode=TwoWay}"
+                  AutoGenerateColumns="False"
+                  IsReadOnly="True"
+                  HeadersVisibility="Column"
+                  MinHeight="120">
+            <DataGrid.Columns>
+                <DataGridTextColumn x:DataType="klassen:Angebot" Header="Nummer" Binding="{Binding Angebotsnummer}"/>
+                <DataGridTextColumn x:DataType="klassen:Angebot" Header="Datum" Binding="{Binding Datum, StringFormat={}{0:dd.MM.yyyy}}"/>
+                <DataGridTextColumn x:DataType="klassen:Angebot" Header="Kunde" Binding="{Binding Kunde.Nachname}"/>
+                <DataGridTextColumn x:DataType="klassen:Angebot" Header="Betrag" Binding="{Binding Bruttosumme, StringFormat={}{0:0.00} €}"/>
+                <DataGridTextColumn x:DataType="klassen:Angebot" Header="Gültig bis" Binding="{Binding GueltigBis, StringFormat={}{0:dd.MM.yyyy}}"/>
+                <DataGridTextColumn x:DataType="klassen:Angebot" Header="Status" Binding="{Binding Status}"/>
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <StackPanel Grid.Row="3" Orientation="Horizontal" Spacing="8">
+            <Button Content="PDF speichern" Click="BeimPdfSpeichernKlick" IsEnabled="{Binding KannPdfSpeichern}" ToolTip.Tip="{Binding AktionTooltip}" ToolTip.ShowOnDisabled="True"/>
+            <Button Content="Ablehnen" Command="{Binding AblehnenCommand}" ToolTip.Tip="{Binding AktionTooltip}" ToolTip.ShowOnDisabled="True"/>
+            <Button Content="In Rechnung umwandeln" Command="{Binding InRechnungUmwandelnCommand}" ToolTip.Tip="{Binding AktionTooltip}" ToolTip.ShowOnDisabled="True"/>
+        </StackPanel>
+    </Grid>
+</UserControl>

@@ -34,6 +34,7 @@ namespace PCVerwaltung.ViewModels
         Bestellung,
         BestellungenListe,
         AngebotErstellen,
+        Angebote,
         Auswertungen
     }
 
