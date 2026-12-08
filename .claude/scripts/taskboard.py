@@ -3,7 +3,9 @@
 
 Usage:
   taskboard.py list                                   # all cards: status | prio | size | #n title
-  taskboard.py next                                   # highest-priority "To Do" issue without needs-design (JSON)
+  taskboard.py next                                   # highest-priority "To Do" issue without needs-design (JSON);
+                                                      # skips issues whose "Depends on #a, #b" are still open;
+                                                      # label "last" sorts an issue behind the others of its priority
   taskboard.py show <n>                               # issue title, body, labels, comments
   taskboard.py create --title T --body B [--prio P1] [--size S] [--status "To Do"] [--label needs-design]
   taskboard.py fields <n> [--status S] [--prio P] [--size Z]
@@ -35,7 +37,10 @@ FIELDS = {
     "Size": ("PVTSSF_lAHOCwjgiM4BsTKpzhqh8iE",
              {"XS": "6c6483d2", "S": "f784b110", "M": "7515a9f1", "L": "817d0097", "XL": "db339eb2"}),
 }
-LABELS = {"needs-design": ("d93f0b", "Needs a design decision by Claude/the user before coding")}
+LABELS = {"needs-design": ("d93f0b", "Needs a design decision by Claude/the user before coding"),
+          "last": ("c5def5", "Pipeline picks it after the other issues of the same priority")}
+DEPENDS_RE = re.compile(r"Depends on ((?:#\d+[,\s]*(?:and\s+)?)+)", re.I)
+PARENT_RE = re.compile(r"Teil von #(\d+)")
 NEVER_COMMIT = (".claude/settings.local.json", ".env")
 CO_AUTHOR = "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
 PR_FOOTER = "🤖 Generated with [Claude Code](https://claude.com/claude-code)"
@@ -89,14 +94,30 @@ def cmd_list(_):
               f"#{i.get('content',{}).get('number','')} {i['title']}")
 
 
+def depends_on(body: str) -> list[int]:
+    """Issue numbers from 'Depends on #a, #b' lines in an issue body."""
+    return [int(n) for m in DEPENDS_RE.finditer(body or "") for n in re.findall(r"#(\d+)", m.group(1))]
+
+
+def open_dependencies(body: str) -> list[int]:
+    return [d for d in depends_on(body)
+            if run("gh", "issue", "view", str(d), "-R", REPO, "--json", "state", "--jq", ".state") == "OPEN"]
+
+
 def cmd_next(_):
     prio = {"P0": 0, "P1": 1, "P2": 2}
     todo = [i for i in items() if i.get("status") == "To Do" and i.get("content", {}).get("number")
             and "needs-design" not in (i.get("labels") or [])]
-    todo.sort(key=lambda i: (prio.get(i.get("priority", ""), 9), i["content"]["number"]))
+    todo.sort(key=lambda i: (prio.get(i.get("priority", ""), 9), "last" in (i.get("labels") or []),
+                             i["content"]["number"]))
     for i in todo:
         iss = issue(i["content"]["number"])
         if iss["state"] != "OPEN" or any(l["name"] == "needs-design" for l in iss["labels"]):
+            continue
+        waiting = open_dependencies(iss["body"])
+        if waiting:
+            print(f"taskboard: skipped #{iss['number']} (waits on {', '.join(f'#{d}' for d in waiting)})",
+                  file=sys.stderr)
             continue
         if (iss.get("author") or {}).get("login") != OWNER:  # public repo: only the owner's issues are trusted
             print(f"taskboard: skipped #{iss['number']} (opened by another user, untrusted)", file=sys.stderr)
@@ -104,7 +125,7 @@ def cmd_next(_):
         print(json.dumps({"number": iss["number"], "title": iss["title"], "priority": i.get("priority"),
                           "size": i.get("size"), "url": iss["url"], "body": iss["body"]}, ensure_ascii=False, indent=2))
         return
-    print("EMPTY: no open To Do issue without needs-design")
+    print("EMPTY: no open To Do issue without needs-design and open dependencies")
 
 
 def cmd_show(a):
@@ -289,6 +310,28 @@ def cmd_merge(a):
     set_field(item_for(a.n)["id"], "Status", "Done")
     print(f"PR #{pr} merged, #{a.n} -> Done")
     post_done_comment(a.n, pr, a.note)
+    close_finished_parent(a.n)
+
+
+def close_finished_parent(n: int) -> None:
+    """Close the idea card named in 'Teil von #p' once no other open issue is part of it."""
+    m = PARENT_RE.search(issue(n)["body"] or "")
+    if not m:
+        return
+    parent = int(m.group(1))
+    still_open = json.loads(run("gh", "issue", "list", "-R", REPO, "--state", "open", "--limit", "300",
+                                "--json", "number,body"))
+    rest = [i["number"] for i in still_open
+            if i["number"] not in (n, parent) and f"Teil von #{parent}" in (i["body"] or "")]
+    if rest:
+        return
+    run("gh", "issue", "close", str(parent), "-R", REPO, "--reason", "completed",
+        "--comment", f"Alle Teil-Issues sind erledigt (zuletzt #{n}).")
+    try:
+        set_field(item_for(parent)["id"], "Status", "Done")
+    except SystemExit:
+        pass  # idea card not on the board
+    print(f"#{parent} closed (all its issues are done)")
 
 
 def main():
