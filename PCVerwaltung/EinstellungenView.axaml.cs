@@ -25,6 +25,7 @@ namespace PCVerwaltung
 
             viewModel.MeldungAnzeigen += (titel, text) => Dialogs.ShowMessage(this, titel, text);
             viewModel.BestaetigungAnfordern += (titel, text) => Dialogs.Bestaetigen(this, titel, text);
+            viewModel.ExportOrdnerAnfordern += ExportOrdnerWaehlenAsync;
             viewModel.BackupZielAnfordern += BackupZielWaehlenAsync;
             viewModel.BackupQuelleAnfordern += BackupQuelleWaehlenAsync;
         }
@@ -44,6 +45,19 @@ namespace PCVerwaltung
                 FileTypeChoices = new[] { ZipTyp }
             });
             return datei?.Path.LocalPath;
+        }
+
+        private async Task<string?> ExportOrdnerWaehlenAsync()
+        {
+            var speicher = TopLevel.GetTopLevel(this)?.StorageProvider;
+            if (speicher == null) return null;
+
+            var ordner = await speicher.OpenFolderPickerAsync(new FolderPickerOpenOptions
+            {
+                Title = "Zielordner für den Export wählen",
+                AllowMultiple = false
+            });
+            return ordner.Count > 0 ? ordner[0].Path.LocalPath : null;
         }
 
         private async Task<string?> BackupQuelleWaehlenAsync()
