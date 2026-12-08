@@ -33,9 +33,25 @@ namespace PCVerwaltung.ViewModels
         public decimal Betrag => _rechnung.Endpreis;
 
         public string BetragText => $"{Betrag:0.00} €";
-
         public bool IstUeberfaellig => _rechnung.IstUeberfaellig(_heute);
 
         public string Status => IstUeberfaellig ? "Überfällig" : "Offen";
+
+        // Gibt die aktuelle Mahnstufe der Rechnung zurück
+        public int Mahnstufe => Mahnwesen.AktuelleStufe(_rechnung);
+
+        // Gibt den Text zur Mahnstufe zurück
+        public string MahnstufeText
+        {
+            get
+            {
+                if (Mahnwesen.InkassoPruefen(_rechnung))
+                    return "Inkasso prüfen";
+                else if (Mahnstufe > 0)
+                    return Mahnstufe.ToString();
+                else
+                    return "-";
+            }
+        }
     }
 }

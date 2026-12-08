@@ -1,5 +1,8 @@
 using PCVerwaltung.Classes;
+using PCVerwaltung.Persistenz;
 using System;
+using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 
 namespace PCVerwaltung
@@ -57,5 +60,106 @@ namespace PCVerwaltung
                 .DefaultIfEmpty(0)
                 .Max();
         }
+
+        /// <summary>
+        /// Bestimmt die nächste Mahnstufe basierend auf der Anzahl der überfälligen Tage.
+        /// </summary>
+        /// <param name="tageUeberfaellig">Die Anzahl der überfälligen Tage.</param>
+        /// <returns>Die Mahnstufe (0, 1, 2 oder 3).</returns>
+        public static int StufeFuerTage(int tageUeberfaellig)
+        {
+            if (tageUeberfaellig >= 21) return 3;
+            if (tageUeberfaellig >= 14) return 2;
+            if (tageUeberfaellig >= 7) return 1;
+            return 0;
+        }
+
+        /// <summary>
+        /// Prüft, ob eine Rechnung gemahnt werden soll.
+        /// </summary>
+        /// <param name="r">Die Rechnung.</param>
+        /// <returns>True, wenn gemahnt werden soll, sonst False.</returns>
+        public static bool WirdGemahnt(Rechnung r)
+        {
+            if (r.Faellig is null) return false;
+            if (r.BezahltAm != null) return false;
+            if (r.IstStorno) return false;
+            if (r.IstFinanzierung) return false;
+            if (App.Rechnungen.Any(rechnung => rechnung.StornoVon == r.Rechnungsnummer)) return false;
+            return true;
+        }
+
+        /// <summary>
+        /// Prüft, ob eine Rechnung für das Inkasso relevant ist.
+        /// </summary>
+        /// <param name="r">Die Rechnung.</param>
+        /// <returns>True, wenn die aktuelle Stufe >= 3 und die Rechnung noch nicht bezahlt ist.</returns>
+        public static bool InkassoPruefen(Rechnung r)
+        {
+            return AktuelleStufe(r) >= 3 && r.BezahltAm == null;
+        }
+
+        /// <summary>
+        /// Ermittelt alle Mahnungen, die heute ausgestellt werden müssen.
+        /// </summary>
+        /// <param name="heute">Das aktuelle Datum.</param>
+        /// <returns>Liste der fälligen Mahnungen.</returns>
+        public static List<FaelligeMahnung> FaelligeMahnungen(DateTime heute)
+        {
+            var result = new List<FaelligeMahnung>();
+            foreach (var r in App.Rechnungen)
+            {
+                if (!WirdGemahnt(r)) continue;
+
+                int aktuell = AktuelleStufe(r);
+                if (aktuell >= 3) continue;
+
+                int tageUeberfaellig = (heute.Date - r.Faellig.Value.Date).Days;
+                int naechsteStufe = StufeFuerTage(tageUeberfaellig);
+
+                if (naechsteStufe > aktuell)
+                {
+                    result.Add(new FaelligeMahnung(r, aktuell + 1));
+                }
+            }
+            return result;
+        }
+
+        /// <summary>
+        /// Führt einen Mahnlau aus.
+        /// </summary>
+        /// <param name="heute">Das aktuelle Datum.</param>
+        /// <param name="ordner">Der Ordner für die PDF-Dateien.</param>
+        /// <returns>Liste der erstellten Mahnungen.</returns>
+        public static List<Mahnung> MahnlaufAusfuehren(DateTime heute, string? ordner = null)
+        {
+            if (ordner is null)
+            {
+                ordner = Path.Combine(PCVerwaltung.Persistenz.JsonSpeicher.Ordner, "Mahnungen");
+            }
+
+            Directory.CreateDirectory(ordner);
+
+            var result = new List<Mahnung>();
+            foreach (var f in FaelligeMahnungen(heute))
+            {
+                decimal gebuehr = Gebuehr(f.Stufe);
+                decimal zinsen = Verzugszinsen(f.Rechnung, heute, App.Einstellungen.VerzugszinsProzent);
+                decimal offen = f.Rechnung.Bruttosumme;
+                string pfad = Path.Combine(ordner, $"{f.Rechnung.Rechnungsnummer}-Stufe{f.Stufe}.pdf");
+
+                var mahnung = new Mahnung(f.Rechnung, f.Stufe, heute, gebuehr, zinsen, offen, pfad);
+                new MahnungPdf(mahnung).Speichern(pfad);
+                App.Mahnungen.Add(mahnung);
+                result.Add(mahnung);
+            }
+
+            return result;
+        }
     }
+
+    /// <summary>
+    /// Datenstruktur für eine fällige Mahnung.
+    /// </summary>
+    public sealed record FaelligeMahnung(Rechnung Rechnung, int Stufe);
 }

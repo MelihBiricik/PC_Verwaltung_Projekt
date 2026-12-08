@@ -47,6 +47,18 @@ namespace PCVerwaltung.ViewModels
             }
         }
 
+        public bool IstMahnlaufFragen { get => App.Einstellungen.Mahnlauf == PCVerwaltung.Classes.Mahnlaufmodus.Fragen; set { if (value) MahnlaufSetzen(PCVerwaltung.Classes.Mahnlaufmodus.Fragen); } }
+        public bool IstMahnlaufAutomatisch { get => App.Einstellungen.Mahnlauf == PCVerwaltung.Classes.Mahnlaufmodus.Automatisch; set { if (value) MahnlaufSetzen(PCVerwaltung.Classes.Mahnlaufmodus.Automatisch); } }
+        public bool IstMahnlaufAus { get => App.Einstellungen.Mahnlauf == PCVerwaltung.Classes.Mahnlaufmodus.Aus; set { if (value) MahnlaufSetzen(PCVerwaltung.Classes.Mahnlaufmodus.Aus); } }
+
+        private void MahnlaufSetzen(PCVerwaltung.Classes.Mahnlaufmodus modus)
+        {
+            App.Einstellungen = App.Einstellungen.MitMahnlauf(modus);
+            OnPropertyChanged(nameof(IstMahnlaufFragen));
+            OnPropertyChanged(nameof(IstMahnlaufAutomatisch));
+            OnPropertyChanged(nameof(IstMahnlaufAus));
+        }
+
         // Events
         public event Func<string, string, Task>? MeldungAnzeigen;
         public event Func<string, string, Task<bool>>? BestaetigungAnfordern;
