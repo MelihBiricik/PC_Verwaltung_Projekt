@@ -12,31 +12,22 @@ namespace PCVerwaltung.ViewModels;
 public partial class RechnungViewModel : ObservableObject
 {
     // Felder und Properties für die Teileverwaltung
-    private Func<IEnumerable<Komponente>> _teileQuelle = () => Array.Empty<Komponente>();
+    private readonly TeileListe _teile = new();
 
-    public ObservableCollection<TeilAuswahl> Teilauswahl { get; } = new();
-    public ObservableCollection<Artikelposition> ArtikelPositionen { get; } = new();
+    public ObservableCollection<TeilAuswahl> Teilauswahl => _teile.Teilauswahl;
+    public ObservableCollection<Artikelposition> ArtikelPositionen => _teile.ArtikelPositionen;
 
     // Methode zum Setzen der Quelle für Teile
     public void TeileQuelleSetzen(Func<IEnumerable<Komponente>> quelle)
     {
-        _teileQuelle = quelle;
+        _teile.QuelleSetzen(quelle);
         TeileAktualisieren();
     }
 
     // Methode zum Aktualisieren der Teilauswahl
     public void TeileAktualisieren()
     {
-        var gemerktesTeil = AusgewaehltesTeil?.Teil;
-        Teilauswahl.Clear();
-
-        var neueListe = _teileQuelle().Select(t => new TeilAuswahl(t)).OrderBy(a => a.Anzeige).ToList();
-        foreach (var auswahl in neueListe)
-        {
-            Teilauswahl.Add(auswahl);
-        }
-
-        AusgewaehltesTeil = Teilauswahl.FirstOrDefault(t => t.Teil == gemerktesTeil);
+        AusgewaehltesTeil = _teile.Aktualisieren(AusgewaehltesTeil);
     }
 
     // Observable Properties
@@ -96,26 +87,7 @@ public partial class RechnungViewModel : ObservableObject
 
         if (AusgewaehltesTeil == null) return;
 
-        var index = -1;
-        for (int i = 0; i < ArtikelPositionen.Count; i++)
-        {
-            if (ReferenceEquals(ArtikelPositionen[i].Komponente, AusgewaehltesTeil.Teil))
-            {
-                index = i;
-                break;
-            }
-        }
-
-        if (index >= 0)
-        {
-            var altePos = ArtikelPositionen[index];
-            var neuePos = new Artikelposition(altePos.Komponente, altePos.Menge + menge, altePos.Einzelpreis);
-            ArtikelPositionen[index] = neuePos;
-        }
-        else
-        {
-            ArtikelPositionen.Add(new Artikelposition(AusgewaehltesTeil.Teil, menge, AusgewaehltesTeil.Teil.VerkaufsPreis));
-        }
+        _teile.Hinzufuegen(AusgewaehltesTeil.Teil, menge);
 
         PositionenGeaendert();
     }
@@ -127,7 +99,7 @@ public partial class RechnungViewModel : ObservableObject
     {
         if (AusgewaehltePosition != null)
         {
-            ArtikelPositionen.Remove(AusgewaehltePosition);
+            _teile.Entfernen(AusgewaehltePosition);
             PositionenGeaendert();
         }
     }
@@ -135,8 +107,8 @@ public partial class RechnungViewModel : ObservableObject
     private bool KannPositionEntfernen() => AusgewaehltePosition != null;
 
     // Hilfs-Properties
-    public decimal TeileSumme => ArtikelPositionen.Sum(p => p.Summe);
-    public string TeileSummeText => $"Zwischensumme: {TeileSumme:0.00} €";
+    public decimal TeileSumme => _teile.Summe;
+    public string TeileSummeText => _teile.SummeText;
 
     private void PositionenGeaendert()
     {
@@ -187,7 +159,7 @@ public partial class RechnungViewModel : ObservableObject
 
         if (AusgewaehlteRechnung != alteRechnung)
         {
-            ArtikelPositionen.Clear();
+            _teile.Leeren();
             PositionenGeaendert();
             TeileAktualisieren();
         }

@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using PCVerwaltung.Classes;
@@ -10,19 +9,15 @@ namespace PCVerwaltung.ViewModels;
 
 public partial class AngebotViewModel : ObservableObject
 {
-
-    // Felder
-    private Func<IEnumerable<Komponente>> _teileQuelle = () => Array.Empty<Komponente>();
+    private readonly TeileListe _teile = new();
     [ObservableProperty] private bool _istTeileModus;
     [ObservableProperty] private TeilAuswahl? _ausgewaehltesTeil;
     [ObservableProperty] private decimal? _teileMenge = 1;
     [ObservableProperty] private Artikelposition? _ausgewaehltePosition;
 
-    // Sammlungen
-    public ObservableCollection<TeilAuswahl> Teilauswahl { get; } = new();
-    public ObservableCollection<Artikelposition> ArtikelPositionen { get; } = new();
+    public ObservableCollection<TeilAuswahl> Teilauswahl => _teile.Teilauswahl;
+    public ObservableCollection<Artikelposition> ArtikelPositionen => _teile.ArtikelPositionen;
 
-    // Eigenschaften
     public bool IstPcModus
     {
         get => !IstTeileModus;
@@ -33,25 +28,18 @@ public partial class AngebotViewModel : ObservableObject
         }
     }
 
-    public decimal TeileSumme => ArtikelPositionen.Sum(p => p.Summe);
-    public string TeileSummeText => $"Zwischensumme: {TeileSumme:0.00} €";
+    public decimal TeileSumme => _teile.Summe;
+    public string TeileSummeText => _teile.SummeText;
 
-    // Methoden
     public void TeileQuelleSetzen(Func<IEnumerable<Komponente>> quelle)
     {
-        _teileQuelle = quelle;
+        _teile.QuelleSetzen(quelle);
         TeileAktualisieren();
     }
 
     public void TeileAktualisieren()
     {
-        var gemerktesTeil = AusgewaehltesTeil?.Teil;
-        Teilauswahl.Clear();
-        foreach (var auswahl in _teileQuelle().Select(t => new TeilAuswahl(t)).OrderBy(a => a.Anzeige))
-        {
-            Teilauswahl.Add(auswahl);
-        }
-        AusgewaehltesTeil = Teilauswahl.FirstOrDefault(t => t.Teil == gemerktesTeil);
+        AusgewaehltesTeil = _teile.Aktualisieren(AusgewaehltesTeil);
     }
 
     private void PositionenGeaendert()
@@ -63,12 +51,11 @@ public partial class AngebotViewModel : ObservableObject
 
     public void TeileZuruecksetzen()
     {
-        ArtikelPositionen.Clear();
+        _teile.Leeren();
         PositionenGeaendert();
         TeileAktualisieren();
     }
 
-    // Befehle
     [RelayCommand(CanExecute = nameof(KannPositionHinzufuegen))]
     private void PositionHinzufuegen()
     {
@@ -76,7 +63,7 @@ public partial class AngebotViewModel : ObservableObject
         if (menge < 1 || AusgewaehltesTeil == null)
             return;
 
-        Positionsliste.Hinzufuegen(ArtikelPositionen, AusgewaehltesTeil.Teil, menge);
+        _teile.Hinzufuegen(AusgewaehltesTeil.Teil, menge);
         PositionenGeaendert();
     }
 
@@ -87,14 +74,13 @@ public partial class AngebotViewModel : ObservableObject
     {
         if (AusgewaehltePosition != null)
         {
-            ArtikelPositionen.Remove(AusgewaehltePosition);
+            _teile.Entfernen(AusgewaehltePosition);
             PositionenGeaendert();
         }
     }
 
     private bool KannPositionEntfernen() => AusgewaehltePosition != null;
 
-    // Handler für Eigenschaftsänderungen
     partial void OnIstTeileModusChanged(bool value)
     {
         OnPropertyChanged(nameof(IstPcModus));

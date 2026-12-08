@@ -84,7 +84,8 @@ namespace PCVerwaltung.Tests.ViewModels
         [Fact]
         public async Task Erstellen_GueltigBisAusEinstellung()
         {
-            var vm = NeuesViewModel(_angebote, _kunden, _pcs, 30);
+            int tage = 30;
+            var vm = new AngebotViewModel(_angebote, _kunden, _pcs, NeueFirma, () => tage);
             var kunde = new Kunde("Test-Kunde", "12345", "Berlin");
             var pc = NeuesPc();
 
@@ -104,7 +105,8 @@ namespace PCVerwaltung.Tests.ViewModels
         [Fact]
         public async Task GespeichertesGueltigBis_BleibtNachAenderungDerEinstellungGleich()
         {
-            var vm = NeuesViewModel(_angebote, _kunden, _pcs, 30);
+            int tage = 30;
+            var vm = new AngebotViewModel(_angebote, _kunden, _pcs, NeueFirma, () => tage);
             var kunde = new Kunde("Test-Kunde", "12345", "Berlin");
             var pc = NeuesPc();
 
@@ -118,10 +120,13 @@ namespace PCVerwaltung.Tests.ViewModels
 
             var angebot = _angebote[0];
             var originalGueltigBis = angebot.GueltigBis;
+            tage = 90;
 
             var datensatz = AngebotDatensatz.AusModell(angebot);
             var restored = datensatz.ZuModell(new[] { kunde }, new[] { pc }, new List<Komponente>());
 
+            Assert.Equal(originalGueltigBis, angebot.GueltigBis);
+            Assert.Equal(DateTime.Today.AddDays(30), angebot.GueltigBis);
             Assert.Equal(originalGueltigBis, restored.GueltigBis);
         }
 

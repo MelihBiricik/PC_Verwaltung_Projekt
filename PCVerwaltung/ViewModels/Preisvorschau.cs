@@ -7,12 +7,6 @@ namespace PCVerwaltung.ViewModels;
 /// </summary>
 public sealed class Preisvorschau
 {
-    private readonly decimal _betrag;
-    private readonly decimal _rabattProzent;
-    private readonly decimal _jahreszins;
-    private readonly decimal _laufzeit;
-    private readonly decimal _rabattBetrag;
-    private readonly bool _rechenbar;
 
     /// <summary>
     /// Initialisiert eine neue Instanz der Preisvorschau-Klasse.
@@ -23,43 +17,43 @@ public sealed class Preisvorschau
     /// <param name="laufzeitMonate">Die Laufzeit in Monaten.</param>
     public Preisvorschau(decimal betrag, decimal rabattProzent, decimal jahreszins, decimal laufzeitMonate)
     {
-        _betrag = betrag;
-        _rabattProzent = rabattProzent;
-        _jahreszins = jahreszins;
-        _laufzeit = Math.Truncate(laufzeitMonate);
-        _rabattBetrag = Math.Round(_betrag * _rabattProzent / 100m, 2);
-        _rechenbar = _betrag > 0 && _laufzeit >= 1 && _laufzeit <= 120;
+        Betrag = betrag;
+        RabattProzent = rabattProzent;
+        Jahreszins = jahreszins;
+        Laufzeit = Math.Truncate(laufzeitMonate);
+        RabattBetrag = Math.Round(Betrag * RabattProzent / 100m, 2);
+        Rechenbar = Betrag > 0 && Laufzeit >= 1 && Laufzeit <= 120;
     }
 
     /// <summary>
     /// Der Grundbetrag.
     /// </summary>
-    public decimal Betrag => _betrag;
+    public decimal Betrag { get; }
 
     /// <summary>
     /// Der Rabatt in Prozent.
     /// </summary>
-    public decimal RabattProzent => _rabattProzent;
+    public decimal RabattProzent { get; }
 
     /// <summary>
     /// Der Jahreszinssatz.
     /// </summary>
-    public decimal Jahreszins => _jahreszins;
+    public decimal Jahreszins { get; }
 
     /// <summary>
     /// Die Laufzeit in Monaten (trunciert).
     /// </summary>
-    public decimal Laufzeit => _laufzeit;
+    public decimal Laufzeit { get; }
 
     /// <summary>
     /// Der berechnete Rabattbetrag.
     /// </summary>
-    private decimal RabattBetrag => _rabattBetrag;
+    private decimal RabattBetrag { get; }
 
     /// <summary>
     /// Gibt an, ob die Berechnungen gültig sind.
     /// </summary>
-    private bool Rechenbar => _rechenbar;
+    private bool Rechenbar { get; }
 
     /// <summary>
     /// Text für den Barkaufpreis.
