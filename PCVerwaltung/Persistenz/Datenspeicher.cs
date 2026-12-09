@@ -23,6 +23,7 @@ namespace PCVerwaltung.Persistenz
         /// <summary>Lädt alle Collections; fehlende Dateien werden mit dem aktuellen (ggf. leeren) Stand angelegt; die Demo-Abfrage macht App.axaml.cs.</summary>
         public static void AllesLaden()
         {
+            NummernkreisLaden();
             LadenOderSpeichern<Case, GehaeuseDatensatz>(App.Cases, "gehaeuse.json", d => d.ZuModell(), GehaeuseDatensatz.AusModell);
             LadenOderSpeichern<CPU, CpuDatensatz>(App.CPUs, "cpus.json", d => d.ZuModell(), CpuDatensatz.AusModell);
             LadenOderSpeichern<Mainboard, MainboardDatensatz>(App.Mainboards, "mainboards.json", d => d.ZuModell(), MainboardDatensatz.AusModell);
@@ -60,6 +61,9 @@ namespace PCVerwaltung.Persistenz
             VerbindeSpeichern(App.Mahnungen, "mahnungen.json", MahnungDatensatz.AusModell);
             VerbindeSpeichern(App.Angebote, "angebote.json", AngebotDatensatz.AusModell);
             VerbindeSpeichern(App.Lagerwerte, "lagerwerte.json", LagerwertstandDatensatz.AusModell);
+            App.Rechnungen.CollectionChanged += (_, _) => NummernkreisSpeichern();
+            App.Bestellungen.CollectionChanged += (_, _) => NummernkreisSpeichern();
+            App.Angebote.CollectionChanged += (_, _) => NummernkreisSpeichern();
         }
 
         /// <summary>

@@ -41,10 +41,12 @@
         </DataGrid>
         
         <TextBlock Text="{Binding SummeText}" FontWeight="Bold" IsVisible="{Binding HatDaten}"/>
-        <Button Content="Als bezahlt markieren" ToolTip.Tip="Erst eine Rechnung auswählen" ToolTip.ShowOnDisabled="True" 
-                HorizontalAlignment="Left" 
-                Command="{Binding BezahltMarkierenCommand}" 
-                IsVisible="{Binding HatDaten}"/>
+        <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding HatDaten}">
+            <Button Content="Als bezahlt markieren" ToolTip.Tip="Erst eine Rechnung auswählen" ToolTip.ShowOnDisabled="True"
+                    Command="{Binding BezahltMarkierenCommand}"/>
+            <Button Content="Löschen" ToolTip.Tip="Erst eine Rechnung auswählen" ToolTip.ShowOnDisabled="True"
+                    Command="{Binding LoeschenCommand}"/>
+        </StackPanel>
     </StackPanel>
 </ScrollViewer>
 </UserControl>

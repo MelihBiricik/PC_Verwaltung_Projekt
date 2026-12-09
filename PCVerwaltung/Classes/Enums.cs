@@ -67,7 +67,8 @@ namespace PCVerwaltung.Classes
         Wareneingang,
         Rechnung,
         Storno,
-        Korrektur
+        Korrektur,
+        RechnungGeloescht
     }
 
     /// <summary>

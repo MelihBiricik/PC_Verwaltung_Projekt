@@ -21,6 +21,7 @@ namespace PCVerwaltung.Persistenz
             MahnungenSpeichern();
             AngeboteSpeichern();
             LagerwerteSpeichern();
+            NummernkreisSpeichern();
             FirmaSpeichern(App.Firma);
         }
 

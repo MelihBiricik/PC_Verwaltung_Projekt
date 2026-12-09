@@ -100,6 +100,8 @@ classDiagram
         +string RechnungsnummerUmgewandelt
         +Ablehnen()
         +AlsAngenommenMarkieren(string)
+        +UmwandlungZuruecknehmen()
+        +UmwandlungWiederherstellen(string)
     }
     class Angebotsstatus {
         <<enumeration>>
@@ -122,6 +124,7 @@ classDiagram
         Rechnung
         Storno
         Korrektur
+        RechnungGeloescht
     }
     class Lagerbewegung {
         +DateTime Datum
@@ -362,6 +365,7 @@ Gespeichert wird als JSON (`PCVerwaltung/Persistenz/`). Die Modellklassen werden
 - `Demodaten` (static partial, `Demodaten*.cs`) mit `DemoBestand`: erzeugt den erfundenen Beispielbestand nur im Code (`Erzeugen()`); `DemoOrdnerSchreiben()` legt bei jedem Start `<Datenordner>/Demo/*.json` neu an; `Datenverwaltung.DemoDatenLaden()` übernimmt sie über `Datenspeicher.AusOrdnerLaden`; `ErstenStartFragen` = Flag nicht gesetzt und alle Listen leer.
 - Bauteile: `GehaeuseDatensatz`, `CpuDatensatz`, `MainboardDatensatz`, `RamDatensatz`, `SsdDatensatz`, `NetzteilDatensatz`.
 - `KundeDatensatz`, `LieferantDatensatz` (`lieferanten.json`), `BestellungDatensatz`/`BestellpositionDatensatz` (`bestellungen.json`, Teile per Id), `FirmaDatensatz`, `EinstellungenDatensatz` (`einstellungen.json`, fehlende Datei = System, fehlendes `ErsterStartBeantwortet` = false, fehlendes `VerzugszinsProzent` = 5, fehlender `Mahnlauf` = Fragen, fehlendes `AngebotGueltigkeitTage` = 14), `MahnungDatensatz` (`mahnungen.json`, Rechnung per Rechnungsnummer), `AngebotDatensatz` (`angebote.json`, Kunde/PC/Teile per Id, gespeicherter Status; Abgelaufen wird berechnet; `GueltigBis` wird pro Angebot gespeichert, fehlendes `GueltigBis` = Datum + 14 Tage).
+- `NummernkreisDatensatz` (`zaehler.json`): zuletzt vergebene Rechnungs-, Bestell- und Angebotsnummer; beim Laden zählt der Wert max(gespeichert, höchste vorhandene Nummer), damit gelöschte Nummern nie wiederverwendet werden; fehlende Datei = höchste vorhandene Nummer.
 - `PcDatensatz` verweist per `Guid` auf die sechs Bauteile.
 - `RechnungDatensatz` verweist per `Guid` auf Kunde und (optional) PC; Teile-Rechnungen speichern `ArtikelpositionDatensatz` (Teil-Id, Menge, Einzelpreis, optional EinkaufsPreis); PC-Rechnungen speichern optional `PcEinkaufsPreis` (EK-Summe pro PC zum Verkaufszeitpunkt), alte Rechnungen ohne dieses Feld laden als PC-Rechnung.
 - Hilfsklassen: `Gewinnberechnung` (static: `Gewinn`, `Einkaufskosten`, `IstGeschaetzt`), `FinanzierungJsonConverter`, `PreisHilfe`, `Mahnwesen` (static: `Gebuehr`, `Verzugszinsen`, `AktuelleStufe`; `Rechnung.AktuelleMahnstufe` wird daraus abgeleitet).

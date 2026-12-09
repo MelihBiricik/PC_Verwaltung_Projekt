@@ -24,6 +24,7 @@
                 <Button Content="Rechnung erstellen" ToolTip.Tip="{Binding ErstellenHinweis}" ToolTip.ShowOnDisabled="True" IsEnabled="{Binding KannErstellen}" Command="{Binding ErstellenCommand}"/>
                 <Button Content="Als PDF speichern" IsEnabled="{Binding KannPdfSpeichern}" ToolTip.Tip="Erst eine Rechnung erstellen oder auswählen" ToolTip.ShowOnDisabled="True" Click="BeimPdfSpeichernKlick"/>
                 <Button Content="Stornieren" ToolTip.Tip="Erst eine Rechnung auswählen" ToolTip.ShowOnDisabled="True" Command="{Binding StornierenCommand}"/>
+                <Button Content="Löschen" ToolTip.Tip="Erst eine Rechnung auswählen" ToolTip.ShowOnDisabled="True" Command="{Binding LoeschenCommand}"/>
             </WrapPanel>
 
             <StackPanel Spacing="6" IsVisible="{Binding IstTeileModus}">

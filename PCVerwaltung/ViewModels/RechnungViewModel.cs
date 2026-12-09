@@ -8,7 +8,7 @@ using CommunityToolkit.Mvvm.Input;
 using PCVerwaltung.Classes;
 
 namespace PCVerwaltung.ViewModels
-                {
+{
     public partial class RechnungViewModel : ObservableObject
     {
         // Felder
@@ -35,6 +35,7 @@ namespace PCVerwaltung.ViewModels
             Rechnungen = new ObservableCollection<Rechnung>();
             LaufzeitMonate = _firma().LaufzeitMonate;
             ListeAktualisieren();
+            _quelle.CollectionChanged += (_, _) => ListeAktualisieren();
         }
 
         // Eigenschaften
@@ -398,5 +399,25 @@ namespace PCVerwaltung.ViewModels
                 await MeldungZeigenAsync("Fehler", ex.Message);
             }
         }
+
+        [RelayCommand]
+        private async Task Loeschen()
+        {
+            if (AusgewaehlteRechnung is null) return;
+            var rechnung = AusgewaehlteRechnung;
+            bool ja = await BestaetigenAsync("Rechnung löschen", Belegloeschung.BestaetigungsTextRechnung(rechnung));
+            if (!ja) return;
+            try
+            {
+                Belegloeschung.RechnungLoeschen(rechnung);
+            }
+            catch (InvalidOperationException ex)
+            {
+                await MeldungZeigenAsync("Fehler", ex.Message);
+                return;
+            }
+            AusgewaehlteRechnung = null;
+            ListeAktualisieren();
+        }
     }
-                }
+}
