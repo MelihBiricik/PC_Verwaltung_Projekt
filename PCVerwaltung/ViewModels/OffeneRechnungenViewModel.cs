@@ -87,12 +87,36 @@ namespace PCVerwaltung.ViewModels
         private string _summeText = "";
 
         public event Func<string, string, Task>? MeldungAnzeigen;
+        public event Func<string, string, Task<bool>>? BestaetigungAnfordern;
 
         private async Task MeldungAnzeigenAsync(string titel, string text)
         {
             if (MeldungAnzeigen != null)
             {
                 await MeldungAnzeigen(titel, text);
+            }
+        }
+
+        [RelayCommand]
+        private async Task Loeschen()
+        {
+            if (AusgewaehlteZeile is null)
+            {
+                await MeldungAnzeigenAsync("Offene Rechnungen", "Bitte zuerst eine Rechnung auswählen.");
+                return;
+            }
+
+            var rechnung = AusgewaehlteZeile.Rechnung;
+            if (BestaetigungAnfordern is null) return;
+            if (!await BestaetigungAnfordern("Rechnung löschen", Belegloeschung.BestaetigungsTextRechnung(rechnung))) return;
+
+            try
+            {
+                Belegloeschung.RechnungLoeschen(rechnung);
+            }
+            catch (InvalidOperationException ex)
+            {
+                await MeldungAnzeigenAsync("Fehler", ex.Message);
             }
         }
 

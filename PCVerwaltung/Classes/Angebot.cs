@@ -276,6 +276,29 @@ public class Angebot
     }
 
     /// <summary>
+    /// Nimmt die Umwandlung in eine Rechnung zurück (das Angebot wird wieder offen).
+    /// </summary>
+    public void UmwandlungZuruecknehmen()
+    {
+        _gespeicherterStatus = Angebotsstatus.Offen;
+        RechnungsnummerUmgewandelt = null;
+    }
+
+    /// <summary>
+    /// Stellt die Umwandlung in eine Rechnung wieder her (Angebot ist wieder angenommen).
+    /// </summary>
+    /// <param name="rechnungsnummer">Die Rechnungsnummer.</param>
+    public void UmwandlungWiederherstellen(string rechnungsnummer)
+    {
+        if (string.IsNullOrEmpty(rechnungsnummer))
+        {
+            throw new ArgumentException("Rechnungsnummer ist Pflicht.");
+        }
+        _gespeicherterStatus = Angebotsstatus.Angenommen;
+        RechnungsnummerUmgewandelt = rechnungsnummer;
+    }
+
+    /// <summary>
     /// Gibt den internen Status für die Persistenz zurück.
     /// </summary>
     internal Angebotsstatus GespeicherterStatus => _gespeicherterStatus;

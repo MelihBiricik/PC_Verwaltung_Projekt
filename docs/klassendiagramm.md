@@ -100,6 +100,8 @@ classDiagram
         +string RechnungsnummerUmgewandelt
         +Ablehnen()
         +AlsAngenommenMarkieren(string)
+        +UmwandlungZuruecknehmen()
+        +UmwandlungWiederherstellen(string)
     }
     class Angebotsstatus {
         <<enumeration>>
@@ -122,6 +124,7 @@ classDiagram
         Rechnung
         Storno
         Korrektur
+        RechnungGeloescht
     }
     class Lagerbewegung {
         +DateTime Datum

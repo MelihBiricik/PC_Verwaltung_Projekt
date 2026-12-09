@@ -36,6 +36,7 @@
         <StackPanel Grid.Row="3" Orientation="Horizontal" Spacing="8">
             <Button Content="PDF speichern" Click="BeimPdfSpeichernKlick" IsEnabled="{Binding KannPdfSpeichern}" ToolTip.Tip="{Binding AktionTooltip}" ToolTip.ShowOnDisabled="True"/>
             <Button Content="Ablehnen" Command="{Binding AblehnenCommand}" ToolTip.Tip="{Binding AktionTooltip}" ToolTip.ShowOnDisabled="True"/>
+            <Button Content="Löschen" Command="{Binding LoeschenCommand}" ToolTip.Tip="Erst ein Angebot auswählen" ToolTip.ShowOnDisabled="True"/>
             <Button Content="In Rechnung umwandeln" Command="{Binding InRechnungUmwandelnCommand}" ToolTip.Tip="{Binding AktionTooltip}" ToolTip.ShowOnDisabled="True"/>
         </StackPanel>
     </Grid>

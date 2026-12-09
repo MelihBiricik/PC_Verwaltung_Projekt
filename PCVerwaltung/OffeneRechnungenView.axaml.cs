@@ -15,6 +15,7 @@ public partial class OffeneRechnungenView : UserControl
         _viewModel = new OffeneRechnungenViewModel(App.Rechnungen);
         DataContext = _viewModel;
         _viewModel.MeldungAnzeigen += (titel, text) => Dialogs.ShowMessage(this, titel, text);
+        _viewModel.BestaetigungAnfordern += (titel, text) => Dialogs.Bestaetigen(this, titel, text);
     }
 
     /// <summary>

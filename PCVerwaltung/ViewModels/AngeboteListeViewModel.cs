@@ -110,6 +110,17 @@ namespace PCVerwaltung.ViewModels
 
         #region Befehle
 
+        [RelayCommand]
+        private async Task Loeschen()
+        {
+            if (AusgewaehltesAngebot is null) return;
+            var angebot = AusgewaehltesAngebot;
+            if (!await BestaetigenAsync("Angebot löschen", $"Angebot {angebot.Angebotsnummer} wirklich löschen? Der Bestand wird nicht verändert.")) return;
+
+            Belegloeschung.AngebotLoeschen(angebot);
+            AusgewaehltesAngebot = null;
+        }
+
         [RelayCommand(CanExecute = nameof(IstOffen))]
         private async Task Ablehnen()
         {

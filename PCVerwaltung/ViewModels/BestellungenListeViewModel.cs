@@ -79,6 +79,8 @@ namespace PCVerwaltung.ViewModels
             OnPropertyChanged(nameof(BuchenTooltip));
             LieferungBuchenCommand.NotifyCanExecuteChanged();
             StornierenCommand.NotifyCanExecuteChanged();
+            LoeschenCommand.NotifyCanExecuteChanged();
+            OnPropertyChanged(nameof(LoeschenTooltip));
         }
 
         public System.Collections.Generic.IReadOnlyList<Bestellposition>? Positionen => AusgewaehlteBestellung?.Positionen;
@@ -146,6 +148,31 @@ namespace PCVerwaltung.ViewModels
             await MeldungZeigenAsync("Bestellung stornieren", "Bestellung storniert.");
         }
 
+        [RelayCommand(CanExecute = nameof(KannLoeschen))]
+        private async Task Loeschen()
+        {
+            if (AusgewaehlteBestellung is null) return;
+            var bestellung = AusgewaehlteBestellung;
+            if (!await BestaetigenAsync("Bestellung löschen", $"Bestellung {bestellung.Nummer} wirklich löschen? Der Bestand wird nicht verändert.")) return;
+
+            try
+            {
+                Belegloeschung.BestellungLoeschen(bestellung);
+            }
+            catch (InvalidOperationException ex)
+            {
+                await MeldungZeigenAsync("Bestellung löschen", ex.Message);
+                return;
+            }
+
+            AusgewaehlteBestellung = null;
+            ListeAktualisieren();
+        }
+
+        public bool KannLoeschen => AusgewaehlteBestellung != null && Belegloeschung.KannBestellungGeloeschtWerden(AusgewaehlteBestellung);
+
+        public string LoeschenTooltip => AusgewaehlteBestellung == null ? "Erst eine Bestellung auswählen" : KannLoeschen ? "Bestellung löschen" : "Gelieferte Bestellungen können nicht gelöscht werden";
+
         #endregion
 
         #region Methoden
@@ -185,6 +212,8 @@ namespace PCVerwaltung.ViewModels
             OnPropertyChanged(nameof(BuchenTooltip));
             LieferungBuchenCommand.NotifyCanExecuteChanged();
             StornierenCommand.NotifyCanExecuteChanged();
+            LoeschenCommand.NotifyCanExecuteChanged();
+            OnPropertyChanged(nameof(LoeschenTooltip));
         }
 
         public void Trennen()
