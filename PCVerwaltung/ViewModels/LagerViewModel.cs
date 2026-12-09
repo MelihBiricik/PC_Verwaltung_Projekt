@@ -285,5 +285,17 @@ namespace PCVerwaltung.ViewModels
         {
             await CsvExport.ExportierenAsync(Zeilen, CsvExport.LagerSpalten, "Lager.csv", CsvZielAnfordern, MeldungAnzeigen);
         }
+
+        /// <summary>
+        /// Wählt die Zeile basierend auf der angegebenen Komponente aus.
+        /// Setzt den Filter zurück und aktualisiert die Liste der Zeilen.
+        /// </summary>
+        /// <param name="teil">Die zu auswählende Komponente.</param>
+        public void Auswaehlen(Komponente teil)
+        {
+            GewaehlterTyp = "Alle";
+            Suchtext = "";
+            AusgewaehlteZeile = Zeilen.FirstOrDefault(z => z.Teil == teil);
+        }
     }
 }

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.ObjectModel;
+using System.Linq;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -97,6 +98,24 @@ namespace PCVerwaltung.ViewModels
         [ObservableProperty]
         private PC? ausgewaehlterPc;
 
+        /// <summary>
+        /// Der Index des ausgewählten Tabs.
+        /// </summary>
+        [ObservableProperty]
+        private int ausgewaehlterTabIndex;
+
+        /// <summary>
+        /// Wählt den angegebenen PC im Tab 'PCs' aus.
+        /// </summary>
+        public void Auswaehlen(object datensatz)
+        {
+            if (datensatz is PC pc)
+            {
+                PcSuchtext = "";
+                AusgewaehlterPc = Pcs.FirstOrDefault(p => p == pc);
+                AusgewaehlterTabIndex = 6;
+            }
+        }
         #endregion
 
         #region Events

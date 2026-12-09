@@ -1,5 +1,6 @@
 using System;
 using System.Collections.ObjectModel;
+using System.Linq;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -147,6 +148,16 @@ public partial class KundenListeViewModel : ObservableObject
     private async Task Exportieren()
     {
         await CsvExport.ExportierenAsync(Kunden, CsvExport.KundenSpalten, "Kunden.csv", CsvZielAnfordern, MeldungAnzeigen);
+    }
+
+    /// <summary>
+    /// Setzt den Suchtext auf leer und wählt den angegebenen Kunden aus.
+    /// </summary>
+    /// <param name="kunde">Der auszuwählende Kunde.</param>
+    public void Auswaehlen(Kunde kunde)
+    {
+        Suchtext = "";
+        AusgewaehlterKunde = Kunden.FirstOrDefault(k => k == kunde);
     }
 
     #endregion

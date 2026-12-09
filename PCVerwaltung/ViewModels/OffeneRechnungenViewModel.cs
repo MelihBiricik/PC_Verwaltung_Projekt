@@ -65,6 +65,15 @@ namespace PCVerwaltung.ViewModels
         /// </summary>
         public ObservableCollection<OffeneRechnungZeile> Zeilen { get; } = new();
 
+        /// <summary>
+        /// Setzt die ausgewählte Zeile basierend auf der Rechnung.
+        /// </summary>
+        /// <param name="rechnung">Die Rechnung, für die die Zeile ausgewählt werden soll.</param>
+        public void Auswaehlen(Rechnung rechnung)
+        {
+            AusgewaehlteZeile = Zeilen.FirstOrDefault(z => z.Rechnung == rechnung);
+        }
+
         [ObservableProperty]
         private OffeneRechnungZeile? _ausgewaehlteZeile;
 

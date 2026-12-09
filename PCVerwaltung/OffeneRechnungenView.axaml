@@ -16,7 +16,7 @@
         
         <TextBlock Text="Keine offenen Rechnungen" IsVisible="{Binding HatKeineDaten}"/>
         
-        <DataGrid AutoGenerateColumns="False" IsReadOnly="True" MaxHeight="400" ItemsSource="{Binding Zeilen}" SelectedItem="{Binding AusgewaehlteZeile}" IsVisible="{Binding HatDaten}">
+        <DataGrid x:Name="OffeneTabelle" AutoGenerateColumns="False" IsReadOnly="True" MaxHeight="400" ItemsSource="{Binding Zeilen}" SelectedItem="{Binding AusgewaehlteZeile}" IsVisible="{Binding HatDaten}">
             <DataGrid.Columns>
                 <DataGridTextColumn Header="Rechnungsnummer" Binding="{Binding Rechnungsnummer}" x:DataType="vm:OffeneRechnungZeile"/>
                 <DataGridTextColumn Header="Kunde" Binding="{Binding Kunde}" x:DataType="vm:OffeneRechnungZeile"/>

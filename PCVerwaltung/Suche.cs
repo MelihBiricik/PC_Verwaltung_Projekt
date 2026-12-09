@@ -38,6 +38,10 @@ namespace PCVerwaltung
             treffer.AddRange(SucheLieferanten(bereinigterBegriff));
             // PCs
             treffer.AddRange(SuchePCs(bereinigterBegriff));
+            // Angebote
+            treffer.AddRange(SucheAngebote(bereinigterBegriff));
+            // Mahnungen
+            treffer.AddRange(SucheMahnungen(bereinigterBegriff));
 
             return treffer;
         }
@@ -76,7 +80,7 @@ namespace PCVerwaltung
                 if (Enthaelt(komponente.Hersteller, begriff) || Enthaelt(komponente.Modell, begriff))
                 {
                     string anzeigetext = $"{komponente.Hersteller} {komponente.Modell}";
-                    ergebnis.Add(new Suchtreffer(Suchart.Teil, anzeigetext, Ansicht.AlleListen, komponente));
+                    ergebnis.Add(new Suchtreffer(Suchart.Teil, anzeigetext, Ansicht.Lager, komponente));
                 }
             }
 
@@ -117,7 +121,8 @@ namespace PCVerwaltung
             {
                 if (Enthaelt(rechnung.Rechnungsnummer, begriff) || Enthaelt(rechnung.Kunde.Nachname, begriff) || Enthaelt(rechnung.Kunde.Vorname, begriff))
                 {
-                    ergebnis.Add(new Suchtreffer(Suchart.Rechnung, rechnung.ToString(), Ansicht.AlleListen, rechnung));
+                    var view = rechnung.IstOffen(App.Rechnungen) ? Ansicht.OffeneRechnungen : Ansicht.Rechnung;
+                    ergebnis.Add(new Suchtreffer(Suchart.Rechnung, rechnung.ToString(), view, rechnung));
                 }
             }
 
@@ -163,7 +168,6 @@ namespace PCVerwaltung
 
             return ergebnis;
         }
-
         /// <summary>
         /// Sucht nach PCs.
         /// </summary>
@@ -178,6 +182,46 @@ namespace PCVerwaltung
                 if (Enthaelt(pc.ToString(), begriff))
                 {
                     ergebnis.Add(new Suchtreffer(Suchart.PC, pc.ToString(), Ansicht.AlleListen, pc));
+                }
+            }
+
+            return ergebnis;
+        }
+
+        /// <summary>
+        /// Sucht nach Angeboten.
+        /// </summary>
+        /// <param name="begriff">Der Suchbegriff.</param>
+        /// <returns>Liste der Suchtreffer für Angebote.</returns>
+        private static List<Suchtreffer> SucheAngebote(string begriff)
+        {
+            var ergebnis = new List<Suchtreffer>();
+
+            foreach (var angebot in App.Angebote)
+            {
+                if (Enthaelt(angebot.Angebotsnummer, begriff) || Enthaelt(angebot.Kunde.Nachname, begriff) || Enthaelt(angebot.Kunde.Vorname, begriff))
+                {
+                    ergebnis.Add(new Suchtreffer(Suchart.Angebot, $"{angebot.Angebotsnummer} - {angebot.Kunde.Nachname}", Ansicht.Angebote, angebot));
+                }
+            }
+
+            return ergebnis;
+        }
+
+        /// <summary>
+        /// Sucht nach Mahnungen.
+        /// </summary>
+        /// <param name="begriff">Der Suchbegriff.</param>
+        /// <returns>Liste der Suchtreffer für Mahnungen.</returns>
+        private static List<Suchtreffer> SucheMahnungen(string begriff)
+        {
+            var ergebnis = new List<Suchtreffer>();
+
+            foreach (var mahnung in App.Mahnungen)
+            {
+                if (Enthaelt(mahnung.Rechnung.Rechnungsnummer, begriff))
+                {
+                    ergebnis.Add(new Suchtreffer(Suchart.Mahnung, $"Mahnung {mahnung.Stufe} zu {mahnung.Rechnung.Rechnungsnummer}", Ansicht.OffeneRechnungen, mahnung.Rechnung));
                 }
             }
 

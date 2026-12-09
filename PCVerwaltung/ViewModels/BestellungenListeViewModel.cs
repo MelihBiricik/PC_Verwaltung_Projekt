@@ -206,6 +206,16 @@ namespace PCVerwaltung.ViewModels
             await CsvExport.ExportierenAsync(Bestellungen, CsvExport.BestellungenSpalten, "Bestellungen.csv", CsvZielAnfordern, MeldungAnzeigen);
         }
 
+        /// <summary>
+        /// Legt den ausgewählten Status auf 'Alle' fest und setzt die ausgewählte Bestellung.
+        /// </summary>
+        /// <param name="bestellung">Die auszuwählende Bestellung.</param>
+        public void Auswaehlen(Bestellung bestellung)
+        {
+            AusgewaehlterStatus = "Alle";
+            AusgewaehlteBestellung = Bestellungen.FirstOrDefault(b => b == bestellung);
+        }
+
         #endregion
     }
 }

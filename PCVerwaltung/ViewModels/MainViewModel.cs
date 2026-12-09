@@ -1,3 +1,5 @@
+using System.Collections.ObjectModel;
+using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using System;
@@ -157,5 +159,75 @@ namespace PCVerwaltung.ViewModels
         /// </summary>
         [RelayCommand]
         private void NavigationUmschalten() => IstNavigationOffen = !IstNavigationOffen;
+
+        [ObservableProperty]
+        private string _suchbegriff = "";
+        partial void OnSuchbegriffChanged(string value) => TrefferAktualisieren();
+
+        public ObservableCollection<Suchtreffergruppe> Treffergruppen { get; } = new();
+
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(KeineTrefferSichtbar))]
+        private bool _istTrefferlisteOffen;
+
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(KeineTrefferSichtbar))]
+        private bool _hatTreffer;
+
+        public bool KeineTrefferSichtbar => IstTrefferlisteOffen && !HatTreffer;
+
+        /// <summary>
+        /// Aktualisiert die Suchergebnisse basierend auf dem aktuellen Suchbegriff.
+        /// </summary>
+        private void TrefferAktualisieren()
+        {
+            Treffergruppen.Clear();
+            IstTrefferlisteOffen = Suchbegriff.Trim().Length >= 2;
+            var treffer = Suche.Ausfuehren(Suchbegriff);
+            var grouped = treffer.GroupBy(t => t.Art);
+            foreach (var group in grouped)
+            {
+                Treffergruppen.Add(new Suchtreffergruppe(group.First().Artbezeichnung, group));
+            }
+            HatTreffer = Treffergruppen.Count > 0;
+        }
+
+        /// <summary>
+        /// Wird ausgelöst, wenn ein Datensatz aus der Suchergebnisliste ausgewählt werden soll.
+        /// </summary>
+        public event Action<object?, object>? DatensatzAuswahlAngefordert;
+
+        /// <summary>
+        /// Öffnet die angegebene Ansicht und meldet die Auswahl des Datensatzes.
+        /// </summary>
+        /// <param name="treffer">Das Suchergebnis, das geöffnet werden soll.</param>
+        [RelayCommand]
+        private void TrefferOeffnen(Suchtreffer treffer)
+        {
+            Oeffnen(treffer.Ziel);
+            DatensatzAuswahlAngefordert?.Invoke(AktuelleAnsicht, treffer.Objekt);
+            Suchbegriff = "";
+        }
+
+        /// <summary>
+        /// Leert das Suchfeld.
+        /// </summary>
+        [RelayCommand]
+        private void SucheLeeren() => Suchbegriff = "";
+
+        /// <summary>
+        /// Wird ausgelöst, wenn das Suchfeld den Fokus erhalten soll.
+        /// </summary>
+        public event Action? SuchfeldFokusAngefordert;
+
+        /// <summary>
+        /// Öffnet die Suchergebnisliste und fordert den Fokus auf das Suchfeld an.
+        /// </summary>
+        [RelayCommand]
+        private void SucheAufklappen()
+        {
+            IstNavigationOffen = true;
+            SuchfeldFokusAngefordert?.Invoke();
+        }
     }
 }

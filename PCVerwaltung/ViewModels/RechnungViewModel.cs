@@ -96,6 +96,15 @@ namespace PCVerwaltung.ViewModels
             }
         }
 
+        /// <summary>
+        /// Setzt die ausgewählte Rechnung.
+        /// </summary>
+        /// <param name="rechnung">Die auszuwählende Rechnung.</param>
+        public void Auswaehlen(Rechnung rechnung)
+        {
+            AusgewaehlteRechnung = Rechnungen.FirstOrDefault(r => r == rechnung);
+        }
+
         // Teilmethoden für abgeleitete Eigenschaften
         partial void OnAusgewaehlteRechnungChanged(Rechnung? value)
         {

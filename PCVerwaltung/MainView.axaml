@@ -2,6 +2,7 @@
         xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:PCVerwaltung.ViewModels"
+        xmlns:local="using:PCVerwaltung"
         xmlns:icons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
         x:DataType="vm:MainViewModel"
         Icon="avares://PCVerwaltung/Assets/app.ico"
@@ -41,6 +42,41 @@
                             <TextBlock Text="Menü" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
+<Grid DockPanel.Dock="Top" Margin="8,4">
+    <TextBox x:Name="SuchFeld" Watermark="Suchen..." Text="{Binding Suchbegriff, Mode=TwoWay}" IsVisible="{Binding IstNavigationOffen}">
+        <TextBox.KeyBindings>
+            <KeyBinding Gesture="Escape" Command="{Binding SucheLeerenCommand}"/>
+        </TextBox.KeyBindings>
+    </TextBox>
+    <Popup x:Name="TrefferPopup" IsOpen="{Binding IstTrefferlisteOffen, Mode=OneWay}" PlacementTarget="{Binding #SuchFeld}" Placement="Bottom" IsLightDismissEnabled="False">
+        <Border Background="{DynamicResource KarteHintergrundBrush}" BorderBrush="{DynamicResource KarteRandBrush}" BorderThickness="1" Padding="8" Width="300">
+            <ScrollViewer MaxHeight="400">
+                <StackPanel>
+                    <TextBlock Text="Keine Treffer" IsVisible="{Binding KeineTrefferSichtbar}"/>
+                    <ItemsControl ItemsSource="{Binding Treffergruppen}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="local:Suchtreffergruppe">
+                                <StackPanel>
+                                    <TextBlock Classes="gruppe" Text="{Binding Titel}"/>
+                                    <ItemsControl ItemsSource="{Binding Treffer}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="local:Suchtreffer">
+                                                <Button Classes="nav" Height="32" Padding="8,0" Content="{Binding Anzeigetext}" Click="BeimTrefferKlicken"/>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+    </Popup>
+</Grid>
+<Button DockPanel.Dock="Top" Classes="nav" Command="{Binding SucheAufklappenCommand}" IsVisible="{Binding !IstNavigationOffen}" ToolTip.Tip="Suchen">
+    <icons:MaterialIcon Kind="Magnify" Width="24" Height="24"/>
+</Button>
                     <Button DockPanel.Dock="Bottom" Classes="nav" Click="BeimThemaUmschaltenKlicken" ToolTip.Tip="Hell/Dunkel umschalten">
                         <StackPanel Orientation="Horizontal" Spacing="16">
                             <icons:MaterialIcon Kind="ThemeLightDark" Width="24" Height="24"/>

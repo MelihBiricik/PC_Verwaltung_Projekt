@@ -25,6 +25,16 @@ namespace PCVerwaltung
             _viewModel.CsvZielAnfordern += name => Dateiauswahl.CsvZielWaehlenAsync(this, name);
         }
 
+        /// <summary>Wählt den angegebenen Datensatz aus.</summary>
+        public void Auswaehlen(object datensatz)
+        {
+            if (datensatz is Lieferant eintrag)
+            {
+                _viewModel.Auswaehlen(eintrag);
+                Avalonia.Threading.Dispatcher.UIThread.Post(() => { if (LieferantenTabelle.SelectedItem is { } gewaehlt) LieferantenTabelle.ScrollIntoView(gewaehlt, null); });
+            }
+        }
+
         protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
         {
             base.OnDetachedFromVisualTree(e);
