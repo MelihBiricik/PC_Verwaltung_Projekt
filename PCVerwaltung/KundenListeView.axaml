@@ -23,25 +23,53 @@
                 <Button Content="Exportieren (CSV)" Command="{Binding ExportierenCommand}"/>
             </StackPanel>
 
-            <Border DockPanel.Dock="Bottom" IsVisible="{Binding HatHistorie}" Margin="4" Padding="8" Height="220">
-                <Grid ColumnDefinitions="2*,*">
-                    <Grid Grid.Column="0" RowDefinitions="Auto,*">
-                        <TextBlock Text="Rechnungen" FontWeight="Bold"/>
-                        <DataGrid Grid.Row="1" ItemsSource="{Binding HistorienRechnungen}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column">
-                            <DataGrid.Columns>
-                                <DataGridTextColumn x:DataType="local:HistorienRechnung" Header="Nummer" Binding="{Binding Rechnungsnummer}" Width="*" />
-                                <DataGridTextColumn x:DataType="local:HistorienRechnung" Header="Datum" Binding="{Binding DatumText}" Width="*" />
-                                <DataGridTextColumn x:DataType="local:HistorienRechnung" Header="Betrag" Binding="{Binding BetragText}" Width="*" />
-                                <DataGridTextColumn x:DataType="local:HistorienRechnung" Header="Status" Binding="{Binding Status}" Width="*" />
-                            </DataGrid.Columns>
-                        </DataGrid>
+            <Border DockPanel.Dock="Bottom" IsVisible="{Binding HatHistorie}" Margin="4" Padding="8" Height="340">
+                <Grid RowDefinitions="*,120">
+                    <Grid Grid.Row="0" ColumnDefinitions="2*,*">
+                        <Grid Grid.Column="0" RowDefinitions="Auto,*">
+                            <TextBlock Text="Rechnungen" FontWeight="Bold"/>
+                            <DataGrid Grid.Row="1" ItemsSource="{Binding HistorienRechnungen}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn x:DataType="local:HistorienRechnung" Header="Nummer" Binding="{Binding Rechnungsnummer}" Width="*" />
+                                    <DataGridTextColumn x:DataType="local:HistorienRechnung" Header="Datum" Binding="{Binding DatumText}" Width="*" />
+                                    <DataGridTextColumn x:DataType="local:HistorienRechnung" Header="Betrag" Binding="{Binding BetragText}" Width="*" />
+                                    <DataGridTextColumn x:DataType="local:HistorienRechnung" Header="Status" Binding="{Binding Status}" Width="*" />
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </Grid>
+
+                        <Grid Grid.Column="1" RowDefinitions="Auto,Auto,Auto,*">
+                            <TextBlock Text="{Binding GesamtumsatzText, StringFormat='Gesamtumsatz: {0}'}"/>
+                            <TextBlock Grid.Row="1" Text="{Binding OffenerBetragText, StringFormat='Offener Betrag: {0}'}"/>
+                            <TextBlock Grid.Row="2" Text="Gekaufte PCs" FontWeight="Bold"/>
+                            <ListBox Grid.Row="3" ItemsSource="{Binding GekauftePcs}"/>
+                        </Grid>
                     </Grid>
 
-                    <Grid Grid.Column="1" RowDefinitions="Auto,Auto,Auto,*">
-                        <TextBlock Text="{Binding GesamtumsatzText, StringFormat='Gesamtumsatz: {0}'}"/>
-                        <TextBlock Grid.Row="1" Text="{Binding OffenerBetragText, StringFormat='Offener Betrag: {0}'}"/>
-                        <TextBlock Grid.Row="2" Text="Gekaufte PCs" FontWeight="Bold"/>
-                        <ListBox Grid.Row="3" ItemsSource="{Binding GekauftePcs}"/>
+                    <Grid Grid.Row="1" ColumnDefinitions="*,*">
+                        <Grid Grid.Column="0" RowDefinitions="Auto,*">
+                            <TextBlock Text="Angebote" FontWeight="Bold"/>
+                            <DataGrid Grid.Row="1" ItemsSource="{Binding HistorienAngebote}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn x:DataType="vm:HistorienAngebot" Header="Nummer" Binding="{Binding Angebotsnummer}" Width="*" />
+                                    <DataGridTextColumn x:DataType="vm:HistorienAngebot" Header="Datum" Binding="{Binding DatumText}" Width="*" />
+                                    <DataGridTextColumn x:DataType="vm:HistorienAngebot" Header="Betrag" Binding="{Binding BetragText}" Width="*" />
+                                    <DataGridTextColumn x:DataType="vm:HistorienAngebot" Header="Status" Binding="{Binding StatusText}" Width="*" />
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </Grid>
+
+                        <Grid Grid.Column="1" RowDefinitions="Auto,*">
+                            <TextBlock Text="Mahnungen" FontWeight="Bold"/>
+                            <DataGrid Grid.Row="1" ItemsSource="{Binding HistorienMahnungen}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn x:DataType="vm:HistorienMahnung" Header="Rechnung" Binding="{Binding Rechnungsnummer}" Width="*" />
+                                    <DataGridTextColumn x:DataType="vm:HistorienMahnung" Header="Stufe" Binding="{Binding Stufe}" Width="*" />
+                                    <DataGridTextColumn x:DataType="vm:HistorienMahnung" Header="Datum" Binding="{Binding DatumText}" Width="*" />
+                                    <DataGridTextColumn x:DataType="vm:HistorienMahnung" Header="Gesamtbetrag" Binding="{Binding GesamtbetragText}" Width="*" />
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </Grid>
                     </Grid>
                 </Grid>
             </Border>

@@ -5,12 +5,38 @@ using PCVerwaltung.Classes;
 
 namespace PCVerwaltung.ViewModels;
 
+public record HistorienAngebot(Angebot Angebot)
+{
+    public string Angebotsnummer => Angebot.Angebotsnummer;
+    public string DatumText => Angebot.Datum.ToString("dd.MM.yyyy");
+    public string BetragText => $"{Angebot.Endpreis:0.00} €";
+    public string StatusText => Angebot.Status.ToString();
+}
+
+public record HistorienMahnung(Mahnung Mahnung)
+{
+    public string Rechnungsnummer => Mahnung.Rechnung.Rechnungsnummer;
+    public int Stufe => Mahnung.Stufe;
+    public string DatumText => Mahnung.Datum.ToString("dd.MM.yyyy");
+    public string GesamtbetragText => $"{Mahnung.Gesamtbetrag:0.00} €";
+}
+
 public partial class KundenListeViewModel : ObservableObject
 {
     /// <summary>
     /// Sammlung der Historienrechnungen für den ausgewählten Kunden.
     /// </summary>
     public ObservableCollection<HistorienRechnung> HistorienRechnungen { get; } = new();
+
+    /// <summary>
+    /// Sammlung der Historienangebote für den ausgewählten Kunden.
+    /// </summary>
+    public ObservableCollection<HistorienAngebot> HistorienAngebote { get; } = new();
+
+    /// <summary>
+    /// Sammlung der Historienmahnungen für den ausgewählten Kunden.
+    /// </summary>
+    public ObservableCollection<HistorienMahnung> HistorienMahnungen { get; } = new();
 
     /// <summary>
     /// Sammlung der gekauften PCs für den ausgewählten Kunden.
@@ -50,6 +76,8 @@ public partial class KundenListeViewModel : ObservableObject
     {
         // Sammlungen leeren
         HistorienRechnungen.Clear();
+        HistorienAngebote.Clear();
+        HistorienMahnungen.Clear();
         GekauftePcs.Clear();
 
         // Wenn kein Kunde ausgewählt ist
@@ -74,6 +102,18 @@ public partial class KundenListeViewModel : ObservableObject
         foreach (var pc in Kundenhistorie.GekauftePcs(AusgewaehlterKunde, App.Rechnungen))
         {
             GekauftePcs.Add(pc);
+        }
+
+        // Historienangebote füllen
+        foreach (var a in Kundenhistorie.AngeboteVon(AusgewaehlterKunde, App.Angebote))
+        {
+            HistorienAngebote.Add(new HistorienAngebot(a));
+        }
+
+        // Historienmahnungen füllen
+        foreach (var m in Kundenhistorie.MahnungenAn(AusgewaehlterKunde, App.Mahnungen))
+        {
+            HistorienMahnungen.Add(new HistorienMahnung(m));
         }
 
         // Gesamtumsatz berechnen
