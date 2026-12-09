@@ -19,3 +19,6 @@ obj/
 firma.json
 kunden.json
 rechnungen.json
+
+# Installer-Ausgabe
+artifacts/
