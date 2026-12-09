@@ -109,6 +109,21 @@ namespace PCVerwaltung.ViewModels
         [ObservableProperty]
         private Axis[] _yAchsen = { new Axis() };
 
+        [ObservableProperty]
+        private bool _nachUmsatz;
+
+        [ObservableProperty]
+        private ISeries[] _teileSerien = Array.Empty<ISeries>();
+
+        [ObservableProperty]
+        private Axis[] _teileXAchsen = { new Axis() };
+
+        [ObservableProperty]
+        private Axis[] _teileYAchsen = { new Axis() };
+
+        [ObservableProperty]
+        private bool _hatTeileDaten;
+
         public void FarbenSetzen(SKColor saeulenfarbe, SKColor textfarbe)
         {
             _saeulenfarbe = saeulenfarbe;
@@ -156,6 +171,57 @@ namespace PCVerwaltung.ViewModels
             };
 
             HatDaten = monate.Count > 0;
+            TeileAktualisieren(zeitraum);
+        }
+
+        partial void OnNachUmsatzChanged(bool value)
+        {
+            TeileAktualisieren(AktuellerZeitraum);
+        }
+
+        private void TeileAktualisieren(Zeitraum? zeitraum)
+        {
+            // Liste mit Top-Teilen basierend auf Zeitraum und Umsatz/Mengen-Flag erstellen
+            var liste = zeitraum == null
+                ? new List<Teilumsatz>()
+                : Verkaufsauswertung.TopTeile(_rechnungen, zeitraum, NachUmsatz);
+
+            // Liste umdrehen, damit die größten Balken oben sind (horizontaler Chart)
+            liste.Reverse();
+
+            // Serien für die Teile erstellen
+            TeileSerien = new ISeries[]
+            {
+                new RowSeries<decimal>
+                {
+                    Name = NachUmsatz ? "Umsatz brutto" : "Menge",
+                    Values = liste.Select(t => NachUmsatz ? t.Umsatz : (decimal)t.Menge).ToArray(),
+                    Fill = new SolidColorPaint(_saeulenfarbe)
+                }
+            };
+
+            // X-Achse für die Werte (Umsatz/Menge)
+            TeileXAchsen = new Axis[]
+            {
+                new Axis
+                {
+                    LabelsPaint = new SolidColorPaint(_textfarbe),
+                    Name = NachUmsatz ? "Umsatz brutto" : "Menge",
+                    Labeler = value => NachUmsatz ? value.ToString("N0") + " €" : value.ToString("N0")
+                }
+            };
+
+            // Y-Achse für die Bezeichnungen (Teile)
+            TeileYAchsen = new Axis[]
+            {
+                new Axis
+                {
+                    Labels = liste.Select(t => t.Bezeichnung).ToArray(),
+                    LabelsPaint = new SolidColorPaint(_textfarbe)
+                }
+            };
+
+            HatTeileDaten = liste.Count > 0;
         }
 
         public void Verbinden()
