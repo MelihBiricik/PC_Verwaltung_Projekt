@@ -225,10 +225,14 @@ namespace PCVerwaltung.ViewModels
 
         private void TeileAktualisieren(Zeitraum? zeitraum)
         {
+            // Im kompakten Modus: Top 5 nach Menge
+            bool nachUmsatz = !_kompakt && NachUmsatz;
+            int anzahl = _kompakt ? 5 : 10;
+
             // Liste mit Top-Teilen basierend auf Zeitraum und Umsatz/Mengen-Flag erstellen
             var liste = zeitraum == null
                 ? new List<Teilumsatz>()
-                : Verkaufsauswertung.TopTeile(_rechnungen, zeitraum, NachUmsatz);
+                : Verkaufsauswertung.TopTeile(_rechnungen, zeitraum, nachUmsatz, anzahl);
 
             // Liste umdrehen, damit die größten Balken oben sind (horizontaler Chart)
             liste.Reverse();
@@ -238,8 +242,8 @@ namespace PCVerwaltung.ViewModels
             {
                 new RowSeries<decimal>
                 {
-                    Name = NachUmsatz ? "Umsatz brutto" : "Menge",
-                    Values = liste.Select(t => NachUmsatz ? t.Umsatz : (decimal)t.Menge).ToArray(),
+                    Name = nachUmsatz ? "Umsatz brutto" : "Menge",
+                    Values = liste.Select(t => nachUmsatz ? t.Umsatz : (decimal)t.Menge).ToArray(),
                     Fill = new SolidColorPaint(_saeulenfarbe)
                 }
             };
