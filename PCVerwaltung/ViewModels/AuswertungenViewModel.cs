@@ -156,8 +156,72 @@ namespace PCVerwaltung.ViewModels
             };
 
             HatDaten = monate.Count > 0;
+            TeileAktualisieren(zeitraum);
         }
 
+        [ObservableProperty]
+        private bool _nachUmsatz;
+
+        partial void OnNachUmsatzChanged(bool value)
+        {
+            Aktualisieren();
+        }
+
+        [ObservableProperty]
+        private ISeries[] _teileSerien = Array.Empty<ISeries>();
+
+        [ObservableProperty]
+        private Axis[] _teileXAchsen = { new Axis() };
+
+        [ObservableProperty]
+        private Axis[] _teileYAchsen = { new Axis() };
+
+        [ObservableProperty]
+        private bool _hatTeileDaten;
+
+        private void TeileAktualisieren(Zeitraum? zeitraum)
+        {
+            // Liste mit Top-Teilen basierend auf Zeitraum und Umsatz/Mengen-Flag erstellen
+            var list = zeitraum == null
+                ? new List<Teilumsatz>()
+                : Verkaufsauswertung.TopTeile(_rechnungen, zeitraum, NachUmsatz);
+
+            // Liste umdrehen, damit die größten Balken oben sind (horizontaler Chart)
+            list.Reverse();
+
+            // Serien für die Teile erstellen
+            TeileSerien = new ISeries[]
+            {
+                new RowSeries<decimal>
+                {
+                    Name = NachUmsatz ? "Umsatz" : "Menge",
+                    Values = list.Select(t => NachUmsatz ? t.Umsatz : (decimal)t.Menge).ToArray(),
+                    Fill = new SolidColorPaint(_saeulenfarbe)
+                }
+            };
+
+            // X-Achse für die Werte (Umsatz/Menge)
+            TeileXAchsen = new Axis[]
+            {
+                new Axis
+                {
+                    LabelsPaint = new SolidColorPaint(_textfarbe),
+                    Labeler = value => NachUmsatz ? value.ToString("N0") + " €" : value.ToString("N0")
+                }
+            };
+
+            // Y-Achse für die Bezeichnungen (Teile)
+            TeileYAchsen = new Axis[]
+            {
+                new Axis
+                {
+                    Labels = list.Select(t => t.Bezeichnung).ToArray(),
+                    LabelsPaint = new SolidColorPaint(_textfarbe)
+                }
+            };
+
+            HatTeileDaten = list.Count > 0;
+        }
         public void Verbinden()
         {
             _rechnungen.CollectionChanged -= BeimRechnungenGeaendert;

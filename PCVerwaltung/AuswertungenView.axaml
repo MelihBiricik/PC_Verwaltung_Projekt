@@ -27,6 +27,16 @@
             <TextBlock Text="Keine Rechnungen im gewählten Zeitraum" IsVisible="{Binding !HatDaten}"/>
         </StackPanel>
 
+        <StackPanel DockPanel.Dock="Bottom" Spacing="8" Margin="0,16,0,0">
+            <TextBlock Text="Meistverkaufte Teile (Top 10)" FontWeight="Bold"/>
+            <StackPanel Orientation="Horizontal" Spacing="12">
+                <RadioButton x:Name="MengeOption" GroupName="TeileAnsicht" Content="Menge" IsChecked="{Binding !NachUmsatz}"/>
+                <RadioButton x:Name="UmsatzOption" GroupName="TeileAnsicht" Content="Umsatz" IsChecked="{Binding NachUmsatz}"/>
+            </StackPanel>
+            <TextBlock Text="Keine verkauften Teile im gewählten Zeitraum" IsVisible="{Binding !HatTeileDaten}"/>
+            <lvc:CartesianChart x:Name="TeileDiagramm" Series="{Binding TeileSerien}" XAxes="{Binding TeileXAchsen}" YAxes="{Binding TeileYAchsen}" MinHeight="360"/>
+        </StackPanel>
+
         <lvc:CartesianChart x:Name="UmsatzDiagramm" Series="{Binding Serien}" XAxes="{Binding XAchsen}" YAxes="{Binding YAchsen}" MinHeight="320"/>
     </DockPanel>
 </UserControl>
