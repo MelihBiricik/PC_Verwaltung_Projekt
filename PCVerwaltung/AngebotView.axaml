@@ -5,6 +5,10 @@
              xmlns:vm="using:PCVerwaltung.ViewModels"
              x:DataType="vm:AngebotViewModel">
 
+    <UserControl.KeyBindings>
+        <KeyBinding Gesture="Ctrl+S" Command="{Binding ErstellenCommand}"/>
+        <KeyBinding Gesture="Meta+S" Command="{Binding ErstellenCommand}"/>
+    </UserControl.KeyBindings>
     <ScrollViewer>
         <StackPanel Margin="16" Spacing="8">
 

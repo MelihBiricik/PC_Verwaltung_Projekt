@@ -3,6 +3,10 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:PCVerwaltung.ViewModels"
              x:DataType="vm:FirmendatenViewModel">
+    <UserControl.KeyBindings>
+        <KeyBinding Gesture="Ctrl+S" Command="{Binding SpeichernCommand}"/>
+        <KeyBinding Gesture="Meta+S" Command="{Binding SpeichernCommand}"/>
+    </UserControl.KeyBindings>
     <ScrollViewer>
 
     <Grid Margin="12" MaxWidth="520" HorizontalAlignment="Left"

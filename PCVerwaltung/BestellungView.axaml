@@ -5,6 +5,11 @@
              x:Class="PCVerwaltung.BestellungView"
              x:DataType="vm:BestellungViewModel">
 
+    <UserControl.KeyBindings>
+        <KeyBinding Gesture="Ctrl+S" Command="{Binding SpeichernCommand}"/>
+        <KeyBinding Gesture="Meta+S" Command="{Binding SpeichernCommand}"/>
+        <KeyBinding Gesture="Escape" Command="{Binding VerwerfenAnfragenCommand}"/>
+    </UserControl.KeyBindings>
     <ScrollViewer>
         <Grid RowDefinitions="Auto, Auto, Auto, Auto, Auto, Auto, Auto" 
               Margin="12" 

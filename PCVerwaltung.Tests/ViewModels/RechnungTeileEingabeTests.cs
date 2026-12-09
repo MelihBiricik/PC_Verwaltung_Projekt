@@ -137,7 +137,7 @@ namespace PCVerwaltung.Tests.ViewModels
             vm.PositionHinzufuegenCommand.Execute(null);
 
             Assert.True(vm.KannErstellen);
-            Assert.Empty(vm.ErstellenHinweis);
+            Assert.Equal("Speichern (Strg+S / Cmd+S)", vm.ErstellenHinweis);
         }
 
         [Fact]

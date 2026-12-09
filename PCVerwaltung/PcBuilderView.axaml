@@ -7,6 +7,10 @@
              xmlns:controls="clr-namespace:Material.Styles.Controls;assembly=Material.Styles"
              xmlns:icons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia">
 
+    <UserControl.KeyBindings>
+        <KeyBinding Gesture="Ctrl+S" Command="{Binding SpeichernCommand}"/>
+        <KeyBinding Gesture="Meta+S" Command="{Binding SpeichernCommand}"/>
+    </UserControl.KeyBindings>
     <Grid Margin="16" RowDefinitions="Auto,Auto,Auto,*">
 
         <StackPanel Orientation="Horizontal" Margin="0,0,0,12">

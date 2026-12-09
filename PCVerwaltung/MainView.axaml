@@ -7,6 +7,10 @@
         x:DataType="vm:MainViewModel"
         Icon="avares://PCVerwaltung/Assets/app.ico"
         Title="PC-Verwaltung" Height="600" Width="1000" MinWidth="900" MinHeight="600">
+    <Window.KeyBindings>
+        <KeyBinding Gesture="Ctrl+F" Command="{Binding SucheAufklappenCommand}"/>
+        <KeyBinding Gesture="Meta+F" Command="{Binding SucheAufklappenCommand}"/>
+    </Window.KeyBindings>
     <Window.Styles>
         <Style Selector="Button.nav">
             <Setter Property="HorizontalAlignment" Value="Stretch"/>
@@ -43,11 +47,7 @@
                         </StackPanel>
                     </Button>
 <Grid DockPanel.Dock="Top" Margin="8,4">
-    <TextBox x:Name="SuchFeld" ToolTip.Tip="Suchen (Strg+F / Cmd+F)" Watermark="Suchen..." Text="{Binding Suchbegriff, Mode=TwoWay}" IsVisible="{Binding IstNavigationOffen}">
-        <TextBox.KeyBindings>
-            <KeyBinding Gesture="Escape" Command="{Binding SucheLeerenCommand}"/>
-        </TextBox.KeyBindings>
-    </TextBox>
+    <TextBox x:Name="SuchFeld" ToolTip.Tip="Suchen (Strg+F / Cmd+F)" Watermark="Suchen..." Text="{Binding Suchbegriff, Mode=TwoWay}" IsVisible="{Binding IstNavigationOffen}"/>
     <Popup x:Name="TrefferPopup" IsOpen="{Binding IstTrefferlisteOffen, Mode=OneWay}" PlacementTarget="{Binding #SuchFeld}" Placement="Bottom" IsLightDismissEnabled="False">
         <Border Background="{DynamicResource KarteHintergrundBrush}" BorderBrush="{DynamicResource KarteRandBrush}" BorderThickness="1" Padding="8" Width="300">
             <ScrollViewer MaxHeight="400">

@@ -148,6 +148,22 @@ public partial class BestellungViewModel : ObservableObject
         FelderZuruecksetzen();
     }
 
+    // Event für die Bestätigung von Aktionen
+    public event Func<string, string, Task<bool>>? BestaetigungAnfordern;
+
+    // Gibt an, ob Eingaben vorhanden sind
+    public bool HatEingaben => Positionen.Count > 0 || AusgewaehlterLieferant != null || AusgewaehltesTeil != null || MengeText != "1" || EinkaufspreisText != "";
+
+    // Eingaben verworfen werden
+    [RelayCommand]
+    private async Task VerwerfenAnfragen()
+    {
+        if (!HatEingaben || BestaetigungAnfordern == null) return;
+        if (await BestaetigungAnfordern("Eingaben verwerfen?", "Sollen die Eingaben im Formular verworfen werden?"))
+        {
+            FelderZuruecksetzen();
+        }
+    }
     private async Task MeldungZeigenAsync(string titel, string nachricht)
     {
         if (MeldungAnzeigen != null)

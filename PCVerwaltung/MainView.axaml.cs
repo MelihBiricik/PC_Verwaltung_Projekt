@@ -1,6 +1,8 @@
 using Darstellung = PCVerwaltung.Classes.Darstellung;
 using Einstellungen = PCVerwaltung.Classes.Einstellungen;
 using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Threading;
 using PCVerwaltung.ViewModels;
 
@@ -24,61 +26,36 @@ namespace PCVerwaltung
             };
             Rueckgaengig.Geaendert += BeiRueckgaengigGeaendert;
             _vm.DatensatzAuswahlAngefordert += BeiDatensatzAuswahlAngefordert;
-            _vm.SuchfeldFokusAngefordert += () => Dispatcher.UIThread.Post(() => SuchFeld.Focus());
+            _vm.SuchfeldFokusAngefordert += () => Dispatcher.UIThread.Post(() => SuchFeld.Focus(), DispatcherPriority.Loaded);
+            _vm.PropertyChanged += (_, e) =>
+            {
+                // Nach dem Wechsel die Ansicht fokussieren, damit Strg/Cmd+S und Esc im Formular greifen
+                if (e.PropertyName == nameof(MainViewModel.AktuelleAnsicht) && _vm.AktuelleAnsicht is Control ansicht)
+                {
+                    ansicht.Focusable = true;
+                    Dispatcher.UIThread.Post(() => ansicht.Focus(), DispatcherPriority.Loaded);
+                }
+            };
             Closed += (_, _) =>
             {
                 _snackbarZeitgeber.Stop();
                 Rueckgaengig.Geaendert -= BeiRueckgaengigGeaendert;
             };
-            AddHandler(KeyDownEvent, BeiTasteGedrueckt, Avalonia.Interactivity.RoutingStrategies.Tunnel);
+            AddHandler(KeyDownEvent, BeiTasteGedrueckt, RoutingStrategies.Tunnel);
         }
 
-        /// <summary>Verarbeitet die globalen Tastenkürzel Strg/Cmd+S, Strg/Cmd+F und Esc.</summary>
-        private async void BeiTasteGedrueckt(object? sender, Avalonia.Input.KeyEventArgs e)
+        private void BeiTasteGedrueckt(object? sender, KeyEventArgs e)
         {
-            var ansicht = _vm.AktuelleAnsicht as Avalonia.Controls.Control;
-            if (e.Key == Avalonia.Input.Key.S && Tastenkuerzel.IstBefehlstaste(e.KeyModifiers))
-            {
-                if (Tastenkuerzel.BefehlAusfuehren(ansicht?.DataContext, "SpeichernCommand")) e.Handled = true;
-            }
-            else if (e.Key == Avalonia.Input.Key.F && Tastenkuerzel.IstBefehlstaste(e.KeyModifiers))
-            {
-                _vm.SucheAufklappenCommand.Execute(null);
-                e.Handled = true;
-            }
-            else if (e.Key == Avalonia.Input.Key.Escape && e.KeyModifiers == Avalonia.Input.KeyModifiers.None)
-            {
-                await BeiEscapeAsync(e, ansicht);
-            }
-        }
-
-        /// <summary>Esc-Reihenfolge: Suchfeld/Trefferliste leeren, sonst Formular nach Rückfrage leeren.</summary>
-        private async System.Threading.Tasks.Task BeiEscapeAsync(Avalonia.Input.KeyEventArgs e, Avalonia.Controls.Control? ansicht)
-        {
-            if (FocusManager?.GetFocusedElement() is Avalonia.Controls.ComboBox { IsDropDownOpen: true })
+            if (FocusManager?.GetFocusedElement() is ComboBox { IsDropDownOpen: true })
             {
                 return; // offene Auswahlliste schließt sich selbst
             }
-            if (SuchFeld.IsKeyboardFocusWithin)
-            {
-                return; // das Suchfeld leert sich über sein eigenes KeyBinding
-            }
-            if (_vm.IstTrefferlisteOffen || _vm.Suchbegriff.Length > 0 && SuchFeld.IsFocused)
+            else if (_vm.IstTrefferlisteOffen || SuchFeld.IsFocused)
             {
                 _vm.SucheLeerenCommand.Execute(null);
                 e.Handled = true;
-                return;
             }
-            var datenkontext = ansicht?.DataContext;
-            if (!Tastenkuerzel.HatBefehl(datenkontext, "AbbrechenCommand") || !Tastenkuerzel.HatEingaben(datenkontext))
-            {
-                return;
-            }
-            e.Handled = true;
-            if (await Dialogs.Bestaetigen(this, "Eingaben verwerfen?", "Sollen die Eingaben im Formular verworfen werden?"))
-            {
-                Tastenkuerzel.BefehlAusfuehren(datenkontext, "AbbrechenCommand");
-            }
+            // sonst nichts tun, Formular-Escape-Binding kümmert sich darum
         }
 
         /// <summary>
