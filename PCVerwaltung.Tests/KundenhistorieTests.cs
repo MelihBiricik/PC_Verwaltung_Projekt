@@ -173,4 +173,66 @@ public class KundenhistorieTests
         Assert.DoesNotContain(pcA, pcsB);
         Assert.Contains(pcB, pcsB);
     }
+
+    [Fact]
+    public void AngeboteVon_FiltertNachKundeUndSortiertNeuesteZuerst()
+    {
+        // Arrange
+        var kundeHans = new Kunde("Hans", "12345", "Musterstadt");
+        var kundeGreta = new Kunde("Greta", "54321", "Berlin");
+        
+        var pcHans = NeueRechnung(kundeHans).PC;
+        var pcGreta = NeueRechnung(kundeGreta).PC;
+
+        var a1 = new Angebot(kundeHans, pcHans, Finanzierung.Barkauf, "AN-2025-0001", new DateTime(2025, 1, 1), Angebotsstatus.Offen);
+        var a2 = new Angebot(kundeHans, pcHans, Finanzierung.Barkauf, "AN-2025-0002", new DateTime(2025, 3, 1), Angebotsstatus.Offen);
+        var a3 = new Angebot(kundeHans, pcHans, Finanzierung.Barkauf, "AN-2025-0003", new DateTime(2025, 5, 1), Angebotsstatus.Offen);
+        var aGreta = new Angebot(kundeGreta, pcGreta, Finanzierung.Barkauf, "AN-2025-0004", new DateTime(2025, 4, 1), Angebotsstatus.Offen);
+
+        var alleAngebote = new List<Angebot> { a1, a2, a3, aGreta };
+
+        // Act
+        var result = Kundenhistorie.AngeboteVon(kundeHans, alleAngebote);
+
+        // Assert
+        Assert.Equal(new[] { a3, a2, a1 }, result);
+    }
+
+    [Fact]
+    public void MahnungenAn_FiltertNachKundeUndSortiertNeuesteZuerst()
+    {
+        // Arrange
+        var kundeHans = new Kunde("Hans", "12345", "Musterstadt");
+        var kundeGreta = new Kunde("Greta", "54321", "Berlin");
+        
+        var pcHans = NeueRechnung(kundeHans).PC;
+        var pcGreta = NeueRechnung(kundeGreta).PC;
+
+        var rHans = NeueRechnung(kundeHans);
+        var rGreta = NeueRechnung(kundeGreta);
+
+        var m1 = new Mahnung(rHans, 1, new DateTime(2025, 2, 1), 5m, 0m, 100m);
+        var m2 = new Mahnung(rHans, 2, new DateTime(2025, 3, 1), 5m, 0m, 100m);
+        var mGreta = new Mahnung(rGreta, 1, new DateTime(2025, 1, 1), 5m, 0m, 100m);
+
+        var alleMahnungen = new List<Mahnung> { m1, m2, mGreta };
+
+        // Act
+        var result = Kundenhistorie.MahnungenAn(kundeHans, alleMahnungen);
+
+        // Assert
+        Assert.Equal(new[] { m2, m1 }, result);
+    }
+
+    [Fact]
+    public void AngeboteUndMahnungen_ThrowArgumentNullException_WhenKundeIsNull()
+    {
+        // Arrange & Act
+        var alleAngebote = new List<Angebot>();
+        var alleMahnungen = new List<Mahnung>();
+        
+        // Assert
+        Assert.Throws<ArgumentNullException>(() => Kundenhistorie.AngeboteVon(null, alleAngebote));
+        Assert.Throws<ArgumentNullException>(() => Kundenhistorie.MahnungenAn(null, alleMahnungen));
+    }
 }

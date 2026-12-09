@@ -155,11 +155,48 @@ namespace PCVerwaltung
                 throw new ArgumentNullException(nameof(kunde));
             if (alle == null)
                 throw new ArgumentNullException(nameof(alle));
-
             return alle
                 .Where(r => r.Kunde != null && r.Kunde.Id == kunde.Id && !r.IstStorno && r.PC != null && Rechnung.KannStorniertWerden(r, alle))
                 .Select(r => r.PC)
                 .Distinct()
+                .ToList();
+        }
+
+        /// <summary>
+        /// Gibt alle Angebote eines bestimmten Kunden zurück.
+        /// </summary>
+        /// <param name="kunde">Der Kunde, dessen Angebote zurückgegeben werden sollen.</param>
+        /// <param name="alle">Alle Angebote.</param>
+        /// <returns>Liste der Angebote des Kunden, sortiert nach Datum und Angebotsnummer absteigend.</returns>
+        /// <exception cref="ArgumentNullException">Wird ausgelöst, wenn kunde oder alle null ist.</exception>
+        public static List<Angebot> AngeboteVon(Kunde kunde, IEnumerable<Angebot> alle)
+        {
+            if (kunde == null) throw new ArgumentNullException(nameof(kunde));
+            if (alle == null) throw new ArgumentNullException(nameof(alle));
+
+            return alle
+                .Where(a => a.Kunde != null && a.Kunde.Id == kunde.Id)
+                .OrderByDescending(a => a.Datum)
+                .ThenByDescending(a => a.Angebotsnummer)
+                .ToList();
+        }
+
+        /// <summary>
+        /// Gibt alle Mahnungen eines bestimmten Kunden zurück.
+        /// </summary>
+        /// <param name="kunde">Der Kunde, dessen Mahnungen zurückgegeben werden sollen.</param>
+        /// <param name="alle">Alle Mahnungen.</param>
+        /// <returns>Liste der Mahnungen des Kunden, sortiert nach Datum und Stufe absteigend.</returns>
+        /// <exception cref="ArgumentNullException">Wird ausgelöst, wenn kunde oder alle null ist.</exception>
+        public static List<Mahnung> MahnungenAn(Kunde kunde, IEnumerable<Mahnung> alle)
+        {
+            if (kunde == null) throw new ArgumentNullException(nameof(kunde));
+            if (alle == null) throw new ArgumentNullException(nameof(alle));
+
+            return alle
+                .Where(m => m.Rechnung != null && m.Rechnung.Kunde != null && m.Rechnung.Kunde.Id == kunde.Id)
+                .OrderByDescending(m => m.Datum)
+                .ThenByDescending(m => m.Stufe)
                 .ToList();
         }
     }
