@@ -72,7 +72,7 @@
         <TextBox Text="{Binding LaufzeitMonate}" Grid.Row="15" Grid.Column="1" Margin="0,4" MinWidth="300"/>
 
         <!-- Button -->
-        <Button Grid.Row="16" Grid.ColumnSpan="2" Content="Speichern"
+        <Button Grid.Row="16" Grid.ColumnSpan="2" Content="Speichern" ToolTip.Tip="Speichern (Strg+S / Cmd+S)"
                 HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,12,0,0" MinWidth="110" Command="{Binding SpeichernCommand}"/>
     </Grid>
 </ScrollViewer>

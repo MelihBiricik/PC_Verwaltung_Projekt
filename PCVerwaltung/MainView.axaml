@@ -43,7 +43,7 @@
                         </StackPanel>
                     </Button>
 <Grid DockPanel.Dock="Top" Margin="8,4">
-    <TextBox x:Name="SuchFeld" Watermark="Suchen..." Text="{Binding Suchbegriff, Mode=TwoWay}" IsVisible="{Binding IstNavigationOffen}">
+    <TextBox x:Name="SuchFeld" ToolTip.Tip="Suchen (Strg+F / Cmd+F)" Watermark="Suchen..." Text="{Binding Suchbegriff, Mode=TwoWay}" IsVisible="{Binding IstNavigationOffen}">
         <TextBox.KeyBindings>
             <KeyBinding Gesture="Escape" Command="{Binding SucheLeerenCommand}"/>
         </TextBox.KeyBindings>
@@ -74,7 +74,7 @@
         </Border>
     </Popup>
 </Grid>
-<Button DockPanel.Dock="Top" Classes="nav" Command="{Binding SucheAufklappenCommand}" IsVisible="{Binding !IstNavigationOffen}" ToolTip.Tip="Suchen">
+<Button DockPanel.Dock="Top" Classes="nav" Command="{Binding SucheAufklappenCommand}" IsVisible="{Binding !IstNavigationOffen}" ToolTip.Tip="Suchen (Strg+F / Cmd+F)">
     <icons:MaterialIcon Kind="Magnify" Width="24" Height="24"/>
 </Button>
                     <Button DockPanel.Dock="Bottom" Classes="nav" Click="BeimThemaUmschaltenKlicken" ToolTip.Tip="Hell/Dunkel umschalten">

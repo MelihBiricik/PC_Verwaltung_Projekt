@@ -30,6 +30,55 @@ namespace PCVerwaltung
                 _snackbarZeitgeber.Stop();
                 Rueckgaengig.Geaendert -= BeiRueckgaengigGeaendert;
             };
+            AddHandler(KeyDownEvent, BeiTasteGedrueckt, Avalonia.Interactivity.RoutingStrategies.Tunnel);
+        }
+
+        /// <summary>Verarbeitet die globalen Tastenkürzel Strg/Cmd+S, Strg/Cmd+F und Esc.</summary>
+        private async void BeiTasteGedrueckt(object? sender, Avalonia.Input.KeyEventArgs e)
+        {
+            var ansicht = _vm.AktuelleAnsicht as Avalonia.Controls.Control;
+            if (e.Key == Avalonia.Input.Key.S && Tastenkuerzel.IstBefehlstaste(e.KeyModifiers))
+            {
+                if (Tastenkuerzel.BefehlAusfuehren(ansicht?.DataContext, "SpeichernCommand")) e.Handled = true;
+            }
+            else if (e.Key == Avalonia.Input.Key.F && Tastenkuerzel.IstBefehlstaste(e.KeyModifiers))
+            {
+                _vm.SucheAufklappenCommand.Execute(null);
+                e.Handled = true;
+            }
+            else if (e.Key == Avalonia.Input.Key.Escape && e.KeyModifiers == Avalonia.Input.KeyModifiers.None)
+            {
+                await BeiEscapeAsync(e, ansicht);
+            }
+        }
+
+        /// <summary>Esc-Reihenfolge: Suchfeld/Trefferliste leeren, sonst Formular nach Rückfrage leeren.</summary>
+        private async System.Threading.Tasks.Task BeiEscapeAsync(Avalonia.Input.KeyEventArgs e, Avalonia.Controls.Control? ansicht)
+        {
+            if (FocusManager?.GetFocusedElement() is Avalonia.Controls.ComboBox { IsDropDownOpen: true })
+            {
+                return; // offene Auswahlliste schließt sich selbst
+            }
+            if (SuchFeld.IsKeyboardFocusWithin)
+            {
+                return; // das Suchfeld leert sich über sein eigenes KeyBinding
+            }
+            if (_vm.IstTrefferlisteOffen || _vm.Suchbegriff.Length > 0 && SuchFeld.IsFocused)
+            {
+                _vm.SucheLeerenCommand.Execute(null);
+                e.Handled = true;
+                return;
+            }
+            var datenkontext = ansicht?.DataContext;
+            if (!Tastenkuerzel.HatBefehl(datenkontext, "AbbrechenCommand") || !Tastenkuerzel.HatEingaben(datenkontext))
+            {
+                return;
+            }
+            e.Handled = true;
+            if (await Dialogs.Bestaetigen(this, "Eingaben verwerfen?", "Sollen die Eingaben im Formular verworfen werden?"))
+            {
+                Tastenkuerzel.BefehlAusfuehren(datenkontext, "AbbrechenCommand");
+            }
         }
 
         /// <summary>

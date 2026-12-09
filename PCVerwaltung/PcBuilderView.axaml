@@ -143,7 +143,7 @@
                 <TextBlock Text="Montagepauschale (€):" VerticalAlignment="Center"/>
                 <TextBox Text="{Binding MontagepauschaleText}" MinWidth="100"/>
                 <TextBlock Text="{Binding GesamtpreisText}" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                <Button Content="In PC-Liste speichern" Command="{Binding SpeichernCommand}"/>
+                <Button Content="In PC-Liste speichern" ToolTip.Tip="Speichern (Strg+S / Cmd+S)" Command="{Binding SpeichernCommand}"/>
             </WrapPanel>
 
             <!-- PC-Liste -->
