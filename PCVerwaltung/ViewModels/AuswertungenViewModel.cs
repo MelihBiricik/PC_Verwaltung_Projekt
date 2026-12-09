@@ -139,6 +139,21 @@ namespace PCVerwaltung.ViewModels
         [ObservableProperty]
         private bool _hatLagerwertDaten;
 
+        [ObservableProperty]
+        private ObservableCollection<Gewinnzeile> _gewinnZeilen = new();
+
+        [ObservableProperty]
+        private ISeries[] _gewinnSerien = Array.Empty<ISeries>();
+
+        [ObservableProperty]
+        private Axis[] _gewinnXAchsen = { new Axis() };
+
+        [ObservableProperty]
+        private Axis[] _gewinnYAchsen = { new Axis() };
+
+        [ObservableProperty]
+        private bool _hatGewinnDaten;
+
         public void FarbenSetzen(SKColor saeulenfarbe, SKColor textfarbe)
         {
             _saeulenfarbe = saeulenfarbe;
@@ -188,6 +203,17 @@ namespace PCVerwaltung.ViewModels
             HatDaten = monate.Count > 0;
             TeileAktualisieren(zeitraum);
             LagerwertAktualisieren(zeitraum);
+            GewinnAktualisieren(gefiltert);
+        }
+
+        private void GewinnAktualisieren(IEnumerable<Rechnung> gefiltert)
+        {
+            GewinnZeilen = new ObservableCollection<Gewinnzeile>(Gewinnberechnung.Zeilen(gefiltert));
+            var monate = Gewinnberechnung.NachMonat(gefiltert);
+            GewinnSerien = new ISeries[] { new ColumnSeries<decimal> { Name = "Gewinn netto", Values = monate.Select(m => m.Gewinn).ToArray(), Fill = new SolidColorPaint(_saeulenfarbe) } };
+            GewinnXAchsen = new Axis[] { new Axis { Labels = monate.Select(m => m.Monatsname).ToArray(), LabelsPaint = new SolidColorPaint(_textfarbe) } };
+            GewinnYAchsen = new Axis[] { new Axis { Labeler = value => value.ToString("N0") + " €", LabelsPaint = new SolidColorPaint(_textfarbe) } };
+            HatGewinnDaten = monate.Count > 0;
         }
 
         partial void OnNachUmsatzChanged(bool value)
