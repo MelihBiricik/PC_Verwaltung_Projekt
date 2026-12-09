@@ -1,13 +1,11 @@
-using System;
 using System.Linq;
-using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Headless;
+using Avalonia.Input;
 using Avalonia.Headless.XUnit;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
 using Avalonia.Threading;
-using PCVerwaltung;
 using PCVerwaltung.Classes;
 using PCVerwaltung.Persistenz;
 using PCVerwaltung.ViewModels;
@@ -166,7 +164,7 @@ public class DialogTests
     }
 
     [AvaloniaFact]
-    public void Bestaetigung_Esc_LiefertFalse()
+    public void Bestaetigung_Escape_LiefertFalse()
     {
         var f = UiTestHilfe.FensterOeffnen();
         try
@@ -177,11 +175,70 @@ public class DialogTests
             var dialog = DialogHolen(f);
             Assert.Equal("Löschen?", dialog.Title);
 
-            dialog.Close();
+            // Echte Escape-Taste im Dialogfenster (schließt es schon beim Drücken)
+            dialog.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.None);
             Dispatcher.UIThread.RunJobs();
 
             Assert.True(aufgabe.IsCompleted);
             Assert.False(aufgabe.Result);
+            Assert.Empty(f.OwnedWindows);
+        }
+        finally
+        {
+            UiTestHilfe.Schliessen(f);
+        }
+    }
+
+    [AvaloniaFact]
+    public void KundenListe_Loeschen_Ja_EntferntKunden()
+    {
+        var f = UiTestHilfe.FensterOeffnen();
+        try
+        {
+            var kunde = new Kunde("Testfrau", "12345", "Teststadt", "Erika", "Teststr. 1", "erika@test.de", "0123456789", Ranking.STANDARD);
+            App.Kunden.Add(kunde);
+            var vm = (MainViewModel)f.DataContext!;
+            vm.OeffnenCommand.Execute(Ansicht.KundenListe);
+            f.UpdateLayout();
+            Dispatcher.UIThread.RunJobs();
+            var ansicht = (Control)vm.AktuelleAnsicht!;
+            var tabelle = ansicht.GetVisualDescendants().OfType<DataGrid>().First(g => g.Name == "KundenTabelle");
+            tabelle.SelectedItem = kunde;
+            Dispatcher.UIThread.RunJobs();
+            UiTestHilfe.KnopfKlicken(ansicht, "Löschen");
+            var dialog = DialogHolen(f);
+            Assert.Equal("Löschen", dialog.Title);
+            KnopfKlicken(dialog, "Ja");
+            Assert.DoesNotContain(kunde, App.Kunden);
+            Assert.Empty(f.OwnedWindows);
+        }
+        finally
+        {
+            UiTestHilfe.Schliessen(f);
+        }
+    }
+
+    [AvaloniaFact]
+    public void KundenListe_Loeschen_Nein_BehaeltKunden()
+    {
+        var f = UiTestHilfe.FensterOeffnen();
+        try
+        {
+            var kunde = new Kunde("Testfrau", "12345", "Teststadt", "Erika", "Teststr. 1", "erika@test.de", "0123456789", Ranking.STANDARD);
+            App.Kunden.Add(kunde);
+            var vm = (MainViewModel)f.DataContext!;
+            vm.OeffnenCommand.Execute(Ansicht.KundenListe);
+            f.UpdateLayout();
+            Dispatcher.UIThread.RunJobs();
+            var ansicht = (Control)vm.AktuelleAnsicht!;
+            var tabelle = ansicht.GetVisualDescendants().OfType<DataGrid>().First(g => g.Name == "KundenTabelle");
+            tabelle.SelectedItem = kunde;
+            Dispatcher.UIThread.RunJobs();
+            UiTestHilfe.KnopfKlicken(ansicht, "Löschen");
+            var dialog = DialogHolen(f);
+            Assert.Equal("Löschen", dialog.Title);
+            KnopfKlicken(dialog, "Nein");
+            Assert.Contains(kunde, App.Kunden);
             Assert.Empty(f.OwnedWindows);
         }
         finally

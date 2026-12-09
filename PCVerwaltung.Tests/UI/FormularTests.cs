@@ -1,245 +1,205 @@
 using System.Linq;
+using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using PCVerwaltung.Classes;
 using PCVerwaltung.ViewModels;
 using Xunit;
 
-namespace PCVerwaltung.Tests.UI
+namespace PCVerwaltung.Tests.UI;
+
+[Collection("Lagerbuch")]
+public class FormularTests
 {
-    [Collection("Lagerbuch")]
-    public class FormularTests
+    private static void MeldungSchliessen(MainView f)
     {
-        private static void MeldungSchliessen(MainView f)
+        Assert.Single(f.OwnedWindows);
+        f.OwnedWindows[0].Close();
+        Dispatcher.UIThread.RunJobs();
+    }
+
+    [AvaloniaFact]
+    public void CpuFormular_Speichern_FuegtCpuHinzu()
+    {
+        var f = UiTestHilfe.FensterOeffnen();
+        try
         {
-            Assert.Single(f.OwnedWindows);
-            f.OwnedWindows[0].Close();
+            var vm = (MainViewModel)f.DataContext!;
+            vm.OeffnenCommand.Execute(Ansicht.Cpu);
+            f.UpdateLayout();
             Dispatcher.UIThread.RunJobs();
+            var ansicht = (Control)vm.AktuelleAnsicht!;
+            int vorher = App.CPUs.Count;
+            UiTestHilfe.TextSetzen(ansicht, "Hersteller:", "AMD");
+            UiTestHilfe.TextSetzen(ansicht, "Modell:", "Ryzen 5");
+            UiTestHilfe.TextSetzen(ansicht, "Einkaufspreis (€):", "100");
+            UiTestHilfe.TextSetzen(ansicht, "Verkaufspreis (€):", "150");
+            var numericUpDown = ansicht.GetVisualDescendants().OfType<NumericUpDown>().First();
+            numericUpDown.Value = 3.5m;
+            UiTestHilfe.KnopfKlicken(ansicht, "Speichern");
+            MeldungSchliessen(f);
+            Assert.Equal(vorher + 1, App.CPUs.Count);
+            Assert.Equal("AMD", App.CPUs.Last().Hersteller);
+            Assert.Equal("Ryzen 5", App.CPUs.Last().Modell);
         }
-
-        [AvaloniaFact]
-        public void CpuFormular_Speichern_FuegtCpuHinzu()
+        finally
         {
-            MainView f = null!;
-            MainViewModel vm = null!;
-
-            try
-            {
-                f = UiTestHilfe.FensterOeffnen();
-                vm = (MainViewModel)f.DataContext;
-
-                vm.OeffnenCommand.Execute(Ansicht.Cpu);
-                f.UpdateLayout();
-                Dispatcher.UIThread.RunJobs();
-
-                var cpuVm = (CpuViewModel)((CpuView)vm.AktuelleAnsicht!).DataContext!;
-                cpuVm.Hersteller = "AMD";
-                cpuVm.Modell = "Ryzen 5";
-                cpuVm.EinkaufsPreisText = "100";
-                cpuVm.VerkaufsPreisText = "150";
-                cpuVm.Taktfrequenz = 3.5m;
-
-                App.CPUs.Clear();
-
-                var aufgabe = cpuVm.SpeichernCommand.ExecuteAsync(null);
-                Dispatcher.UIThread.RunJobs();
-
-                MeldungSchliessen(f);
-
-                Assert.True(aufgabe.IsCompleted);
-                Assert.Single(App.CPUs);
-                Assert.Equal("AMD", App.CPUs[0].Hersteller);
-                Assert.Equal("Ryzen 5", App.CPUs[0].Modell);
-            }
-            finally
-            {
-                UiTestHilfe.Schliessen(f);
-            }
+            UiTestHilfe.Schliessen(f);
         }
+    }
 
-        [AvaloniaFact]
-        public void CpuFormular_UngueltigeEingabe_SpeichertNicht()
+    [AvaloniaFact]
+    public void CpuFormular_UngueltigeEingabe_SpeichertNicht()
+    {
+        var f = UiTestHilfe.FensterOeffnen();
+        try
         {
-            MainView f = null!;
-            MainViewModel vm = null!;
-
-            try
-            {
-                f = UiTestHilfe.FensterOeffnen();
-                vm = (MainViewModel)f.DataContext;
-
-                vm.OeffnenCommand.Execute(Ansicht.Cpu);
-                f.UpdateLayout();
-                Dispatcher.UIThread.RunJobs();
-
-                var cpuVm = (CpuViewModel)((CpuView)vm.AktuelleAnsicht!).DataContext!;
-                cpuVm.Hersteller = "";
-                cpuVm.Modell = "Ryzen 5";
-                cpuVm.EinkaufsPreisText = "100";
-                cpuVm.VerkaufsPreisText = "150";
-                cpuVm.Taktfrequenz = 3.5m;
-
-                App.CPUs.Clear();
-
-                var aufgabe = cpuVm.SpeichernCommand.ExecuteAsync(null);
-                Dispatcher.UIThread.RunJobs();
-
-                Assert.Empty(f.OwnedWindows);
-                Assert.True(aufgabe.IsCompleted);
-                Assert.Empty(App.CPUs);
-                Assert.True(cpuVm.HasErrors);
-            }
-            finally
-            {
-                UiTestHilfe.Schliessen(f);
-            }
+            var vm = (MainViewModel)f.DataContext!;
+            vm.OeffnenCommand.Execute(Ansicht.Cpu);
+            f.UpdateLayout();
+            Dispatcher.UIThread.RunJobs();
+            var ansicht = (Control)vm.AktuelleAnsicht!;
+            int vorher = App.CPUs.Count;
+            UiTestHilfe.TextSetzen(ansicht, "Hersteller:", "");
+            UiTestHilfe.KnopfKlicken(ansicht, "Speichern");
+            Assert.Empty(f.OwnedWindows);
+            Assert.Equal(vorher, App.CPUs.Count);
+            var herstellerFeld = UiTestHilfe.TextFeld(ansicht, "Hersteller:");
+            Assert.True(DataValidationErrors.GetHasErrors(herstellerFeld));
+            // Rückmeldung des Formulars: Validierungsfehler direkt am Feld, kein Meldungsfenster
         }
-
-        [AvaloniaFact]
-        public void KundeFormular_Speichern_FuegtKundeHinzu()
+        finally
         {
-            MainView f = null!;
-            MainViewModel vm = null!;
-
-            try
-            {
-                f = UiTestHilfe.FensterOeffnen();
-                vm = (MainViewModel)f.DataContext;
-
-                vm.OeffnenCommand.Execute(Ansicht.KundeEinpflegen);
-                f.UpdateLayout();
-                Dispatcher.UIThread.RunJobs();
-
-                var kundeVm = (KundeViewModel)((KundeView)vm.AktuelleAnsicht!).DataContext!;
-                int vorher = App.Kunden.Count;
-
-                kundeVm.Vorname = "Max";
-                kundeVm.Nachname = "Mustermann";
-                kundeVm.Strasse = "Hauptstr. 1";
-                kundeVm.Plz = "12345";
-                kundeVm.Ort = "Berlin";
-
-                var aufgabe = kundeVm.SpeichernCommand.ExecuteAsync(null);
-                Dispatcher.UIThread.RunJobs();
-
-                MeldungSchliessen(f);
-
-                Assert.Equal(vorher + 1, App.Kunden.Count);
-                Assert.Contains(App.Kunden, k => k.Nachname == "Mustermann" && k.Ort == "Berlin");
-            }
-            finally
-            {
-                UiTestHilfe.Schliessen(f);
-            }
+            UiTestHilfe.Schliessen(f);
         }
+    }
 
-        [AvaloniaFact]
-        public void KundeFormular_UngueltigePlz_SpeichertNicht()
+    [AvaloniaFact]
+    public void KundeFormular_Speichern_FuegtKundeHinzu()
+    {
+        var f = UiTestHilfe.FensterOeffnen();
+        try
         {
-            MainView f = null!;
-            MainViewModel vm = null!;
+            var vm = (MainViewModel)f.DataContext!;
+            vm.OeffnenCommand.Execute(Ansicht.KundeEinpflegen);
+            f.UpdateLayout();
+            Dispatcher.UIThread.RunJobs();
+            var ansicht = (Control)vm.AktuelleAnsicht!;
+            int vorher = App.Kunden.Count;
+            UiTestHilfe.TextSetzen(ansicht, "Vorname:", "Max");
+            UiTestHilfe.TextSetzen(ansicht, "Nachname:", "Mustermann");
+            UiTestHilfe.TextSetzen(ansicht, "Straße:", "Hauptstr. 1");
+            UiTestHilfe.TextSetzen(ansicht, "PLZ:", "12345");
+            UiTestHilfe.TextSetzen(ansicht, "Ort:", "Berlin");
+            UiTestHilfe.KnopfKlicken(ansicht, "Speichern");
+            MeldungSchliessen(f);
+            Assert.Equal(vorher + 1, App.Kunden.Count);
+            Assert.Equal("Mustermann", App.Kunden.Last().Nachname);
+            Assert.Equal("Berlin", App.Kunden.Last().Ort);
+        }
+        finally
+        {
+            UiTestHilfe.Schliessen(f);
+        }
+    }
 
-            try
+    [AvaloniaFact]
+    public void KundeFormular_UngueltigePlz_SpeichertNicht()
+    {
+        var f = UiTestHilfe.FensterOeffnen();
+        try
+        {
+            var vm = (MainViewModel)f.DataContext!;
+            vm.OeffnenCommand.Execute(Ansicht.KundeEinpflegen);
+            f.UpdateLayout();
+            Dispatcher.UIThread.RunJobs();
+            var ansicht = (Control)vm.AktuelleAnsicht!;
+            int vorher = App.Kunden.Count;
+            UiTestHilfe.TextSetzen(ansicht, "PLZ:", "12");
+            UiTestHilfe.KnopfKlicken(ansicht, "Speichern");
+            Assert.Empty(f.OwnedWindows);
+            Assert.Equal(vorher, App.Kunden.Count);
+            var plzFeld = UiTestHilfe.TextFeld(ansicht, "PLZ:");
+            Assert.True(DataValidationErrors.GetHasErrors(plzFeld));
+            // Rückmeldung des Formulars: Validierungsfehler direkt am Feld, kein Meldungsfenster
+        }
+        finally
+        {
+            UiTestHilfe.Schliessen(f);
+        }
+    }
+
+    [AvaloniaFact]
+    public void RechnungFormular_Erstellen_FuegtRechnungHinzu()
+    {
+        var f = UiTestHilfe.FensterOeffnen();
+        try
+        {
+            var vm = (MainViewModel)f.DataContext!;
+            vm.OeffnenCommand.Execute(Ansicht.Rechnung);
+            f.UpdateLayout();
+            Dispatcher.UIThread.RunJobs();
+            var ansicht = (Control)vm.AktuelleAnsicht!;
+            var kunde = App.Kunden.First(k => k.Ranking == Ranking.STANDARD);
+            var pc = App.PCs.First(p => Lagerpruefung.Fehlmengen(p, 1).Count == 0);
+            int vorher = App.Rechnungen.Count;
+            var bestaende = Lagerpruefung.Teile(pc).Select(t => (t, t.Bestand)).ToList();
+            
+            var comboBoxes = ansicht.GetVisualDescendants().OfType<ComboBox>().ToList();
+            var kundeCombo = comboBoxes.First(c => c.PlaceholderText == "Kunde wählen");
+            var pcCombo = comboBoxes.First(c => c.PlaceholderText == "PC wählen");
+            
+            kundeCombo.SelectedItem = kunde;
+            pcCombo.SelectedItem = pc;
+            Dispatcher.UIThread.RunJobs();
+            
+            var numericUpDown = ansicht.GetVisualDescendants().OfType<NumericUpDown>().First();
+            Assert.Equal(1, numericUpDown.Value);
+            
+            UiTestHilfe.KnopfKlicken(ansicht, "Rechnung erstellen");
+            Assert.Empty(f.OwnedWindows);
+            Assert.Equal(vorher + 1, App.Rechnungen.Count);
+            
+            var r = App.Rechnungen.Last();
+            Assert.Same(kunde, r.Kunde);
+            Assert.Same(pc, r.PC);
+            Assert.Equal(1, r.Anzahl);
+            
+            foreach (var (teil, vorherBestand) in bestaende)
             {
-                f = UiTestHilfe.FensterOeffnen();
-                vm = (MainViewModel)f.DataContext;
-
-                vm.OeffnenCommand.Execute(Ansicht.KundeEinpflegen);
-                f.UpdateLayout();
-                Dispatcher.UIThread.RunJobs();
-
-                var kundeVm = (KundeViewModel)((KundeView)vm.AktuelleAnsicht!).DataContext!;
-                int vorher = App.Kunden.Count;
-
-                kundeVm.Vorname = "Max";
-                kundeVm.Nachname = "Mustermann";
-                kundeVm.Strasse = "Hauptstr. 1";
-                kundeVm.Plz = "12";
-                kundeVm.Ort = "Berlin";
-
-                var aufgabe = kundeVm.SpeichernCommand.ExecuteAsync(null);
-                Dispatcher.UIThread.RunJobs();
-
-                Assert.Empty(f.OwnedWindows);
-                Assert.True(aufgabe.IsCompleted);
-                Assert.Equal(vorher, App.Kunden.Count);
-                Assert.True(kundeVm.HasErrors);
-            }
-            finally
-            {
-                UiTestHilfe.Schliessen(f);
+                Assert.Equal(vorherBestand - 1, teil.Bestand);
             }
         }
-
-        [AvaloniaFact]
-        public void RechnungFormular_Erstellen_FuegtRechnungHinzu()
+        finally
         {
-            MainView f = null!;
-            MainViewModel vm = null!;
-
-            try
-            {
-                f = UiTestHilfe.FensterOeffnen();
-                vm = (MainViewModel)f.DataContext;
-
-                vm.OeffnenCommand.Execute(Ansicht.Rechnung);
-                f.UpdateLayout();
-                Dispatcher.UIThread.RunJobs();
-
-                var rechnungVm = (RechnungViewModel)((InvoiceView)vm.AktuelleAnsicht!).DataContext!;
-
-                rechnungVm.AusgewaehlterKunde = App.Kunden.First(k => k.Ranking == Ranking.STANDARD);
-                rechnungVm.AusgewaehlterPc = App.PCs.First(p => Lagerpruefung.Fehlmengen(p, 1).Count == 0);
-                rechnungVm.AusgewaehlteZahlungsart = Finanzierung.Barkauf;
-                rechnungVm.Anzahl = 1;
-
-                int vorher = App.Rechnungen.Count;
-
-                var aufgabe = rechnungVm.ErstellenCommand.ExecuteAsync(null);
-                Dispatcher.UIThread.RunJobs();
-
-                Assert.True(aufgabe.IsCompleted);
-                Assert.Equal(vorher + 1, App.Rechnungen.Count);
-                Assert.Empty(f.OwnedWindows);
-            }
-            finally
-            {
-                UiTestHilfe.Schliessen(f);
-            }
+            UiTestHilfe.Schliessen(f);
         }
+    }
 
-        [AvaloniaFact]
-        public void RechnungFormular_OhneKunde_ZeigtMeldung()
+    [AvaloniaFact]
+    public void RechnungFormular_OhneKunde_ErstellenGesperrt()
+    {
+        var f = UiTestHilfe.FensterOeffnen();
+        try
         {
-            MainView f = null!;
-            MainViewModel vm = null!;
+            var vm = (MainViewModel)f.DataContext!;
+            vm.OeffnenCommand.Execute(Ansicht.Rechnung);
+            f.UpdateLayout();
+            Dispatcher.UIThread.RunJobs();
+            var ansicht = (Control)vm.AktuelleAnsicht!;
+            int vorher = App.Rechnungen.Count;
 
-            try
-            {
-                f = UiTestHilfe.FensterOeffnen();
-                vm = (MainViewModel)f.DataContext;
-
-                vm.OeffnenCommand.Execute(Ansicht.Rechnung);
-                f.UpdateLayout();
-                Dispatcher.UIThread.RunJobs();
-
-                var rechnungVm = (RechnungViewModel)((InvoiceView)vm.AktuelleAnsicht!).DataContext!;
-
-                int vorher = App.Rechnungen.Count;
-
-                var aufgabe = rechnungVm.ErstellenCommand.ExecuteAsync(null);
-                Dispatcher.UIThread.RunJobs();
-
-                Assert.Single(f.OwnedWindows);
-                MeldungSchliessen(f);
-
-                Assert.True(aufgabe.IsCompleted);
-                Assert.Equal(vorher, App.Rechnungen.Count);
-            }
-            finally
-            {
-                UiTestHilfe.Schliessen(f);
-            }
+            // Rückmeldung des Formulars: Ohne Auswahl ist der Knopf gesperrt (Hinweis als Tooltip), es gibt kein Meldungsfenster.
+            var knopf = ansicht.GetVisualDescendants().OfType<Button>().First(b => Equals(b.Content, "Rechnung erstellen"));
+            Assert.False(knopf.IsEffectivelyEnabled);
+            Assert.Empty(f.OwnedWindows);
+            Assert.Equal(vorher, App.Rechnungen.Count);
+        }
+        finally
+        {
+            UiTestHilfe.Schliessen(f);
         }
     }
 }
