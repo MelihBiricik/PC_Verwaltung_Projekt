@@ -7,6 +7,10 @@
              xmlns:controls="clr-namespace:Material.Styles.Controls;assembly=Material.Styles"
              xmlns:icons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia">
 
+    <UserControl.KeyBindings>
+        <KeyBinding Gesture="Ctrl+S" Command="{Binding SpeichernCommand}"/>
+        <KeyBinding Gesture="Meta+S" Command="{Binding SpeichernCommand}"/>
+    </UserControl.KeyBindings>
     <Grid Margin="16" RowDefinitions="Auto,Auto,Auto,*">
 
         <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
@@ -143,7 +147,7 @@
                 <TextBlock Text="Montagepauschale (€):" VerticalAlignment="Center"/>
                 <TextBox Text="{Binding MontagepauschaleText}" MinWidth="100"/>
                 <TextBlock Text="{Binding GesamtpreisText}" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                <Button Content="In PC-Liste speichern" Command="{Binding SpeichernCommand}"/>
+                <Button Content="In PC-Liste speichern" ToolTip.Tip="Speichern (Strg+S / Cmd+S)" Command="{Binding SpeichernCommand}"/>
             </WrapPanel>
 
             <!-- PC-Liste -->

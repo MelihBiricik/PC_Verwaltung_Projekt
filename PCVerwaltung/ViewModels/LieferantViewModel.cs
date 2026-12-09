@@ -99,6 +99,18 @@ namespace PCVerwaltung.ViewModels
             FelderZuruecksetzen();
         }
 
+        public event Func<string, string, Task<bool>>? BestaetigungAnfordern;
+
+        public bool HatEingaben => bearbeiteterEintrag != null || Name != "" || Strasse != "" || Plz != "" || Ort != "" || Email != "" || Telefon != ""; // Hat Eingaben
+
+        [RelayCommand]
+        private async Task VerwerfenAnfragen() // Eingaben verwerfen
+        {
+            if (!HatEingaben || BestaetigungAnfordern == null) return;
+            if (await BestaetigungAnfordern("Eingaben verwerfen?", "Sollen die Eingaben im Formular verworfen werden?"))
+                FelderZuruecksetzen();
+        }
+
         private void FelderZuruecksetzen()
         {
             Name = "";

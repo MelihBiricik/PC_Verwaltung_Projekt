@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Layout;
 
 namespace PCVerwaltung
@@ -29,6 +30,7 @@ namespace PCVerwaltung
                 }
             };
             ok.Click += (_, _) => dlg.Close();
+            dlg.KeyDown += (_, e) => { if (e.Key == Key.Escape) { e.Handled = true; dlg.Close(); } };
 
             if (TopLevel.GetTopLevel(owner) is Window parent)
                 await dlg.ShowDialog(parent);
@@ -67,6 +69,7 @@ namespace PCVerwaltung
             };
             ja.Click += (_, _) => dlg.Close(true);
             nein.Click += (_, _) => dlg.Close(false);
+            dlg.KeyDown += (_, e) => { if (e.Key == Key.Escape) { e.Handled = true; dlg.Close(false); } };
 
             if (TopLevel.GetTopLevel(besitzer) is Window parent)
                 return await dlg.ShowDialog<bool>(parent);

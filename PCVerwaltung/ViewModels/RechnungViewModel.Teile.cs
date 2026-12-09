@@ -138,7 +138,7 @@ public partial class RechnungViewModel : ObservableObject
     {
         get
         {
-            if (KannErstellen) return "";
+            if (KannErstellen) return "Speichern (Strg+S / Cmd+S)";
             if (!IstTeileModus) return "Erst Kunde und PC wählen";
             if (AusgewaehlterKunde == null) return "Erst einen Kunden wählen";
             return "Erst mindestens ein Teil hinzufügen";

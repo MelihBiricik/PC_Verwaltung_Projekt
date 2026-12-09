@@ -18,6 +18,7 @@ namespace PCVerwaltung
 
             viewModel.Gespeichert += (ssd) => Gespeichert?.Invoke(ssd);
             viewModel.MeldungAnzeigen += (titel, text) => Dialogs.ShowMessage(this, titel, text);
+            viewModel.BestaetigungAnfordern += (titel, text) => Dialogs.Bestaetigen(this, titel, text);
         }
 
         public void ZumBearbeitenLaden(SSD eintrag)

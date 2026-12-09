@@ -5,6 +5,11 @@
              x:Class="PCVerwaltung.BestellungView"
              x:DataType="vm:BestellungViewModel">
 
+    <UserControl.KeyBindings>
+        <KeyBinding Gesture="Ctrl+S" Command="{Binding SpeichernCommand}"/>
+        <KeyBinding Gesture="Meta+S" Command="{Binding SpeichernCommand}"/>
+        <KeyBinding Gesture="Escape" Command="{Binding VerwerfenAnfragenCommand}"/>
+    </UserControl.KeyBindings>
     <ScrollViewer>
         <Grid RowDefinitions="Auto, Auto, Auto, Auto, Auto, Auto, Auto" 
               Margin="12" 
@@ -85,8 +90,8 @@
 
             <!-- 7. Schaltflächen -->
             <StackPanel Grid.Row="6" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
-                <Button Content="Bestellung speichern" Command="{Binding SpeichernCommand}"/>
-                <Button Content="Abbrechen" Command="{Binding AbbrechenCommand}"/>
+                <Button Content="Bestellung speichern" ToolTip.Tip="Speichern (Strg+S / Cmd+S)" Command="{Binding SpeichernCommand}"/>
+                <Button Content="Abbrechen" ToolTip.Tip="Eingaben verwerfen (Esc)" Command="{Binding AbbrechenCommand}"/>
             </StackPanel>
 
         </Grid>

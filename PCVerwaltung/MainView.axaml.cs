@@ -1,6 +1,8 @@
 using Darstellung = PCVerwaltung.Classes.Darstellung;
 using Einstellungen = PCVerwaltung.Classes.Einstellungen;
 using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Threading;
 using PCVerwaltung.ViewModels;
 
@@ -24,12 +26,36 @@ namespace PCVerwaltung
             };
             Rueckgaengig.Geaendert += BeiRueckgaengigGeaendert;
             _vm.DatensatzAuswahlAngefordert += BeiDatensatzAuswahlAngefordert;
-            _vm.SuchfeldFokusAngefordert += () => Dispatcher.UIThread.Post(() => SuchFeld.Focus());
+            _vm.SuchfeldFokusAngefordert += () => Dispatcher.UIThread.Post(() => SuchFeld.Focus(), DispatcherPriority.Loaded);
+            _vm.PropertyChanged += (_, e) =>
+            {
+                // Nach dem Wechsel die Ansicht fokussieren, damit Strg/Cmd+S und Esc im Formular greifen
+                if (e.PropertyName == nameof(MainViewModel.AktuelleAnsicht) && _vm.AktuelleAnsicht is Control ansicht)
+                {
+                    ansicht.Focusable = true;
+                    Dispatcher.UIThread.Post(() => ansicht.Focus(), DispatcherPriority.Loaded);
+                }
+            };
             Closed += (_, _) =>
             {
                 _snackbarZeitgeber.Stop();
                 Rueckgaengig.Geaendert -= BeiRueckgaengigGeaendert;
             };
+            AddHandler(KeyDownEvent, BeiTasteGedrueckt, RoutingStrategies.Tunnel);
+        }
+
+        private void BeiTasteGedrueckt(object? sender, KeyEventArgs e)
+        {
+            if (FocusManager?.GetFocusedElement() is ComboBox { IsDropDownOpen: true })
+            {
+                return; // offene Auswahlliste schließt sich selbst
+            }
+            else if (_vm.IstTrefferlisteOffen || SuchFeld.IsFocused)
+            {
+                _vm.SucheLeerenCommand.Execute(null);
+                e.Handled = true;
+            }
+            // sonst nichts tun, Formular-Escape-Binding kümmert sich darum
         }
 
         /// <summary>

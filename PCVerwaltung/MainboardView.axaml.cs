@@ -18,6 +18,7 @@ namespace PCVerwaltung
 
             viewModel.Gespeichert += (mb) => Gespeichert?.Invoke(mb);
             viewModel.MeldungAnzeigen += (titel, text) => Dialogs.ShowMessage(this, titel, text);
+            viewModel.BestaetigungAnfordern += (titel, text) => Dialogs.Bestaetigen(this, titel, text);
         }
 
         public void ZumBearbeitenLaden(Mainboard eintrag)

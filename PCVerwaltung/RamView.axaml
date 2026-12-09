@@ -3,6 +3,11 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:PCVerwaltung.ViewModels"
              x:DataType="vm:RamViewModel">
+    <UserControl.KeyBindings>
+        <KeyBinding Gesture="Ctrl+S" Command="{Binding SpeichernCommand}"/>
+        <KeyBinding Gesture="Meta+S" Command="{Binding SpeichernCommand}"/>
+        <KeyBinding Gesture="Escape" Command="{Binding VerwerfenAnfragenCommand}"/>
+    </UserControl.KeyBindings>
     <ScrollViewer>
 
     <Grid Margin="12" MaxWidth="520" HorizontalAlignment="Left"
@@ -52,8 +57,8 @@
         <!-- Buttons -->
         <StackPanel Grid.Row="10" Grid.ColumnSpan="2" Orientation="Horizontal"
                     HorizontalAlignment="Right" Margin="0,12,0,0" Spacing="8">
-            <Button Content="{Binding SpeichernText}" Command="{Binding SpeichernCommand}" MinWidth="110"/>
-            <Button Content="Abbrechen" Command="{Binding AbbrechenCommand}" MinWidth="100"/>
+            <Button Content="{Binding SpeichernText}" ToolTip.Tip="Speichern (Strg+S / Cmd+S)" Command="{Binding SpeichernCommand}" MinWidth="110"/>
+            <Button Content="Abbrechen" ToolTip.Tip="Eingaben verwerfen (Esc)" Command="{Binding AbbrechenCommand}" MinWidth="100"/>
         </StackPanel>
     </Grid>
 </ScrollViewer>

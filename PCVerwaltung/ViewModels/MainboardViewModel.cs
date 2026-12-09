@@ -130,6 +130,32 @@ namespace PCVerwaltung.ViewModels
             FelderZuruecksetzen();
         }
 
+        public event Func<string, string, Task<bool>>? BestaetigungAnfordern;
+
+        public bool HatEingaben =>
+            // Prüft, ob ein Eintrag bearbeitet wird oder Eingaben geändert wurden
+            bearbeiteterEintrag != null ||
+            Hersteller != "" ||
+            Modell != "" ||
+            EinkaufsPreisText != "" ||
+            VerkaufsPreisText != "" ||
+            RamSteckplaetzeText != "" ||
+            BestandText != "0" ||
+            MindestbestandText != "0" ||
+            Formfaktor != Formfaktorliste[0] ||
+            Sockel != Sockelliste[0] ||
+            RamTyp != RamTypliste[0];
+
+        [RelayCommand]
+        private async Task VerwerfenAnfragen()
+        {
+            // Nur ausführen, wenn Eingaben vorhanden oder Bearbeitung aktiv ist
+            if (!HatEingaben || BestaetigungAnfordern == null) return;
+            // Bestätigung anfordern
+            if (await BestaetigungAnfordern("Eingaben verwerfen?", "Sollen die Eingaben im Formular verworfen werden?"))
+                FelderZuruecksetzen();
+        }
+
         private void FelderZuruecksetzen()
         {
             Hersteller = "";

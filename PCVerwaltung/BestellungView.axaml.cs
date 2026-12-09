@@ -18,6 +18,7 @@ namespace PCVerwaltung
 
             viewModel.Gespeichert += (bestellung) => Gespeichert?.Invoke(bestellung);
             viewModel.MeldungAnzeigen += (titel, text) => Dialogs.ShowMessage(this, titel, text);
+            viewModel.BestaetigungAnfordern += (titel, text) => Dialogs.Bestaetigen(this, titel, text);
         }
 
         public void MitTeilVorbelegen(Komponente teil, int menge)
