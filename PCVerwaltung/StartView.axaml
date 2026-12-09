@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:PCVerwaltung.ViewModels"
+             xmlns:lvc="using:LiveChartsCore.SkiaSharpView.Avalonia"
              xmlns:icons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
              x:Class="PCVerwaltung.StartView"
              x:DataType="vm:StartViewModel">
@@ -71,6 +72,49 @@
                             <TextBlock Text="{Binding OffeneBestellungenUntertitel}" Opacity="0.7"/>
                         </StackPanel>
                     </Border>
+                </Button>
+            </Grid>
+
+            <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="16" RowSpacing="16">
+                <Button Grid.Row="0" Grid.Column="0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="0" Background="Transparent" BorderThickness="0" Command="{Binding AuswertungenOeffnenCommand}">
+                    <Panel>
+                    <Border Classes="Karte">
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="Umsatz pro Monat" FontWeight="SemiBold"/>
+                            <lvc:CartesianChart Height="180" x:Name="UmsatzDiagramm" Series="{Binding Auswertungen.Serien}" XAxes="{Binding Auswertungen.XAchsen}" YAxes="{Binding Auswertungen.YAchsen}" IsHitTestVisible="False"/>
+                        </StackPanel>
+                    </Border>
+                    </Panel>
+                </Button>
+                <Button Grid.Row="0" Grid.Column="1" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="0" Background="Transparent" BorderThickness="0" Command="{Binding AuswertungenOeffnenCommand}">
+                    <Panel>
+                    <Border Classes="Karte">
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="Top-5-Teile" FontWeight="SemiBold"/>
+                            <lvc:CartesianChart Height="180" x:Name="TeileDiagramm" Series="{Binding Auswertungen.TeileSerien}" XAxes="{Binding Auswertungen.TeileXAchsen}" YAxes="{Binding Auswertungen.TeileYAchsen}" IsHitTestVisible="False"/>
+                        </StackPanel>
+                    </Border>
+                    </Panel>
+                </Button>
+                <Button Grid.Row="1" Grid.Column="0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="0" Background="Transparent" BorderThickness="0" Command="{Binding AuswertungenOeffnenCommand}">
+                    <Panel>
+                    <Border Classes="Karte">
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="Lagerwert" FontWeight="SemiBold"/>
+                            <lvc:CartesianChart Height="180" x:Name="LagerwertDiagramm" Series="{Binding Auswertungen.LagerSerien}" XAxes="{Binding Auswertungen.LagerXAchsen}" YAxes="{Binding Auswertungen.LagerYAchsen}" IsHitTestVisible="False"/>
+                        </StackPanel>
+                    </Border>
+                    </Panel>
+                </Button>
+                <Button Grid.Row="1" Grid.Column="1" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="0" Background="Transparent" BorderThickness="0" Command="{Binding AuswertungenOeffnenCommand}">
+                    <Panel>
+                    <Border Classes="Karte">
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="Gewinn pro Monat" FontWeight="SemiBold"/>
+                            <lvc:CartesianChart Height="180" x:Name="GewinnDiagramm" Series="{Binding Auswertungen.GewinnSerien}" XAxes="{Binding Auswertungen.GewinnXAchsen}" YAxes="{Binding Auswertungen.GewinnYAchsen}" IsHitTestVisible="False"/>
+                        </StackPanel>
+                    </Border>
+                    </Panel>
                 </Button>
             </Grid>
 

@@ -21,7 +21,7 @@ namespace PCVerwaltung.ViewModels
         private readonly ObservableCollection<Bestellung> _bestellungen;
         private readonly ObservableCollection<Lagerbewegung> _lagerbewegungen;
 
-        public StartViewModel(Action<Ansicht> oeffnen, ObservableCollection<Rechnung> rechnungen, ObservableCollection<Bestellung> bestellungen, ObservableCollection<Lagerbewegung> lagerbewegungen, Func<IEnumerable<Komponente>> teileLiefern, IReadOnlyList<INotifyCollectionChanged> weitereListen)
+        public StartViewModel(Action<Ansicht> oeffnen, ObservableCollection<Rechnung> rechnungen, ObservableCollection<Bestellung> bestellungen, ObservableCollection<Lagerbewegung> lagerbewegungen, Func<IEnumerable<Komponente>> teileLiefern, IReadOnlyList<INotifyCollectionChanged> weitereListen, ObservableCollection<Lagerwertstand>? lagerwerte = null)
         {
             _oeffnen = oeffnen;
             _teileLiefern = teileLiefern;
@@ -29,7 +29,11 @@ namespace PCVerwaltung.ViewModels
             _bestellungen = bestellungen;
             _lagerbewegungen = lagerbewegungen;
             _weitereListen = weitereListen;
+            Auswertungen = new AuswertungenViewModel(rechnungen, null, lagerwerte, true) { Voreinstellung = ZeitraumVoreinstellung.Letzte12Monate };
         }
+
+        /// <summary>Kompakte Diagramme (letzte 12 Monate) mit derselben Logik wie die Auswertungen.</summary>
+        public AuswertungenViewModel Auswertungen { get; }
 
         /// <summary>
         /// Erstellt das ViewModel mit den globalen Listen der Anwendung.
@@ -83,6 +87,7 @@ namespace PCVerwaltung.ViewModels
                 liste.CollectionChanged += BeiListeGeaendert;
             }
 
+            Auswertungen.Verbinden();
             Aktualisieren();
         }
 
@@ -95,6 +100,8 @@ namespace PCVerwaltung.ViewModels
             {
                 liste.CollectionChanged -= BeiListeGeaendert;
             }
+
+            Auswertungen.Trennen();
         }
 
         private IEnumerable<INotifyCollectionChanged> AlleListen()
@@ -145,5 +152,8 @@ namespace PCVerwaltung.ViewModels
 
         [RelayCommand]
         private void PcZusammenstellen() => _oeffnen(Ansicht.PcZusammenstellen);
+
+        [RelayCommand]
+        private void AuswertungenOeffnen() => _oeffnen(Ansicht.Auswertungen);
     }
 }

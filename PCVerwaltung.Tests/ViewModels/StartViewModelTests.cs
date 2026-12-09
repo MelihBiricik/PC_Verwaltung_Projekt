@@ -66,5 +66,25 @@ namespace PCVerwaltung.Tests
 
             Assert.Equal(Ansicht.Bestellung, geoeffnet);
         }
-    }
+    
+        [Fact]
+        public void AuswertungenOeffnen_OeffnetAuswertungen()
+        {
+            Ansicht? geoeffnet = null;
+            var vm = NeuesViewModel(new ObservableCollection<Bestellung>(), a => geoeffnet = a);
+
+            vm.AuswertungenOeffnenCommand.Execute(null);
+
+            Assert.Equal(Ansicht.Auswertungen, geoeffnet);
+        }
+
+        [Fact]
+        public void Auswertungen_ZeigtLetzte12MonateKompakt()
+        {
+            var vm = NeuesViewModel(new ObservableCollection<Bestellung>());
+
+            Assert.Equal(ZeitraumVoreinstellung.Letzte12Monate, vm.Auswertungen.Voreinstellung);
+            Assert.Null(vm.Auswertungen.TeileXAchsen[0].Name);
+        }
+}
 }

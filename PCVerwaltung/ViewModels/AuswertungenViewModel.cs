@@ -20,12 +20,14 @@ namespace PCVerwaltung.ViewModels
         private bool _setztDatum;
         private SKColor _saeulenfarbe = SKColors.SteelBlue;
         private SKColor _textfarbe = SKColors.Gray;
+        private readonly bool _kompakt;
 
-        public AuswertungenViewModel(ObservableCollection<Rechnung> rechnungen, Func<DateTime>? heute = null, ObservableCollection<Lagerwertstand>? lagerwerte = null)
+        public AuswertungenViewModel(ObservableCollection<Rechnung> rechnungen, Func<DateTime>? heute = null, ObservableCollection<Lagerwertstand>? lagerwerte = null, bool kompakt = false)
         {
             _rechnungen = rechnungen;
             _lagerwerte = lagerwerte ?? App.Lagerwerte;
             _heute = heute ?? (() => DateTime.Today);
+            _kompakt = kompakt;
 
             // VoreinstellungAnwenden aktualisiert bereits; hier nur anmelden.
             _rechnungen.CollectionChanged += BeimRechnungenGeaendert;
@@ -248,7 +250,7 @@ namespace PCVerwaltung.ViewModels
                 new Axis
                 {
                     LabelsPaint = new SolidColorPaint(_textfarbe),
-                    Name = NachUmsatz ? "Umsatz brutto" : "Menge",
+                    Name = _kompakt ? null : (NachUmsatz ? "Umsatz brutto" : "Menge"),
                     Labeler = value => NachUmsatz ? value.ToString("N0") + " €" : value.ToString("N0")
                 }
             };
