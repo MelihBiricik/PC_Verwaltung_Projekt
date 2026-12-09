@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Linq;
+using System.Text;
 using PCVerwaltung.Classes;
 
 namespace PCVerwaltung
@@ -12,7 +14,7 @@ namespace PCVerwaltung
 
         public static string BestaetigungsTextRechnung(Rechnung r)
         {
-            var sb = new System.Text.StringBuilder();
+            var sb = new StringBuilder();
             sb.AppendLine($"Rechnung {r.Rechnungsnummer} wirklich löschen?");
 
             if (!r.IstStorno)
@@ -32,19 +34,20 @@ namespace PCVerwaltung
             }
             else
             {
+                sb.AppendLine($"- Die Originalrechnung {r.StornoVon} gilt wieder als nicht storniert.");
                 var original = App.Rechnungen.FirstOrDefault(x => x.Rechnungsnummer == r.StornoVon);
                 if (original != null)
                 {
                     if (original.PC != null)
                     {
                         var teile = Lagerpruefung.Teile(original.PC);
-                        sb.AppendLine($"- Bestand der {teile.Count()} Teile wird erneut entnommen.");
+                        sb.AppendLine($"- Bestand der {teile.Count()} Teile wird wieder aus dem Lager entnommen.");
                     }
                     else
                     {
                         foreach (var pos in original.Artikelpositionen)
                         {
-                            sb.AppendLine($"- Bestand von {pos.Komponente} wird erneut entnommen.");
+                            sb.AppendLine($"- Bestand von {pos.Komponente} wird wieder aus dem Lager entnommen.");
                         }
                     }
                 }
@@ -129,12 +132,12 @@ namespace PCVerwaltung
         }
 
         // Merkt Einträge samt Position in der Sammlung (aufsteigend nach Index).
-        private static List<(T Eintrag, int Index)> Merken<T>(System.Collections.ObjectModel.ObservableCollection<T> sammlung, IEnumerable<T> eintraege) where T : class
+        private static List<(T Eintrag, int Index)> Merken<T>(ObservableCollection<T> sammlung, IEnumerable<T> eintraege) where T : class
         {
             return eintraege.Select(e => (e, sammlung.IndexOf(e))).Where(x => x.Item2 >= 0).OrderBy(x => x.Item2).ToList();
         }
 
-        private static void Wiederherstellen<T>(System.Collections.ObjectModel.ObservableCollection<T> sammlung, List<(T Eintrag, int Index)> eintraege) where T : class
+        private static void Wiederherstellen<T>(ObservableCollection<T> sammlung, List<(T Eintrag, int Index)> eintraege) where T : class
         {
             foreach (var (eintrag, index) in eintraege)
             {

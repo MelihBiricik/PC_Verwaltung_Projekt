@@ -9,7 +9,6 @@ namespace PCVerwaltung.Tests
     public class BelegloeschungTests : IDisposable
     {
         private Action _originalSpeicheraktion;
-        private Func<DateTime> _originalRueckgaengigJetzt;
 
         public BelegloeschungTests()
         {
@@ -92,6 +91,7 @@ namespace PCVerwaltung.Tests
 
             Belegloeschung.RechnungLoeschen(rechnung);
 
+            Assert.DoesNotContain(rechnung, App.Rechnungen);
             Assert.Empty(App.Mahnungen);
             Assert.Equal(Angebotsstatus.Offen, angebot.Status);
             Assert.Null(angebot.RechnungsnummerUmgewandelt);
@@ -161,25 +161,52 @@ namespace PCVerwaltung.Tests
             }
 
             var kunde = rechnung.Kunde;
-            App.Mahnungen.Add(new Mahnung(rechnung, 1, DateTime.Today, 5m, 0m, 100m));
+            var mahnung = new Mahnung(rechnung, 1, DateTime.Today, 5m, 0m, 100m);
+            App.Mahnungen.Add(mahnung);
             var angebot = new Angebot(kunde, rechnung.PC, Finanzierung.Barkauf, 2);
             App.Angebote.Add(angebot);
             angebot.AlsAngenommenMarkieren(rechnung.Rechnungsnummer);
 
-            var originalRechnungen = App.Rechnungen.ToList();
-            var originalBestand = teile.First().Bestand;
-            var originalLagerCount = App.Lagerbewegungen.Count;
+            var rechnungenVorher = App.Rechnungen.ToList();
+            var bewegungenVorher = App.Lagerbewegungen.ToList();
+            var bestaendeVorher = teile.Select(t => t.Bestand).ToList();
+            int rechnungIndex = App.Rechnungen.IndexOf(rechnung);
+            int stornoIndex = App.Rechnungen.IndexOf(storno);
+            int mahnungIndex = App.Mahnungen.IndexOf(mahnung);
 
             Belegloeschung.RechnungLoeschen(rechnung);
+            Assert.DoesNotContain(rechnung, App.Rechnungen);
+            Assert.DoesNotContain(storno, App.Rechnungen);
+
             var success = Rueckgaengig.Ausfuehren();
 
             Assert.True(success);
-            Assert.Equal(originalRechnungen, App.Rechnungen);
-            Assert.Single(App.Mahnungen);
+            Assert.Equal(rechnungenVorher, App.Rechnungen);
+            Assert.Equal(bewegungenVorher, App.Lagerbewegungen);
+            Assert.Equal(bestaendeVorher, teile.Select(t => t.Bestand).ToList());
+            Assert.Same(rechnung, App.Rechnungen[rechnungIndex]);
+            Assert.Same(storno, App.Rechnungen[stornoIndex]);
+            Assert.Same(mahnung, App.Mahnungen[mahnungIndex]);
+
             Assert.Equal(Angebotsstatus.Angenommen, angebot.Status);
             Assert.Equal(rechnung.Rechnungsnummer, angebot.RechnungsnummerUmgewandelt);
-            Assert.Equal(originalBestand, teile.First().Bestand);
-            Assert.Equal(originalLagerCount, App.Lagerbewegungen.Count);
+        }
+
+        private Rechnung ErstelleTeileRechnung(out CPU cpu, out Ram ram)
+        {
+            cpu = new CPU("AMD", "5600X", 0m, 200m, 3.7, SockelTyp.AM4);
+            ram = new Ram("Corsair", "Vengeance", 0m, 80m, 16, RamTyp.DDR4, 3200, 2);
+            cpu.Zubuchen(10);
+            ram.Zubuchen(10);
+            var positionen = new List<Artikelposition>
+            {
+                new Artikelposition(cpu, 3, 200m),
+                new Artikelposition(ram, 2, 80m),
+                new Artikelposition(cpu, 2, 200m)
+            };
+            var r = new Rechnung(new Kunde("Muster", "12345", "Berlin"), null, Finanzierung.Barkauf, 1, 0m, null, 0m, 0, positionen);
+            App.Rechnungen.Add(r);
+            return r;
         }
 
         [Fact]
@@ -195,17 +222,44 @@ namespace PCVerwaltung.Tests
                 Lagerbuchung.Zubuchen(teil, 2, Lagergrund.Storno, storno.Rechnungsnummer, null, false);
             }
 
-            var originalBestand = teile.First().Bestand;
-            var originalLagerCount = App.Lagerbewegungen.Count;
-            var originalStornoIndex = App.Rechnungen.IndexOf(storno);
+            var rechnungenVorher = App.Rechnungen.ToList();
+            var bewegungenVorher = App.Lagerbewegungen.ToList();
+            var bestaendeVorher = teile.Select(t => t.Bestand).ToList();
+            int stornoIndex = App.Rechnungen.IndexOf(storno);
 
             Belegloeschung.RechnungLoeschen(storno);
-            var success = Rueckgaengig.Ausfuehren();
+            Assert.DoesNotContain(storno, App.Rechnungen);
 
+            var success = Rueckgaengig.Ausfuehren();
             Assert.True(success);
-            Assert.Equal(originalBestand, teile.First().Bestand);
-            Assert.Equal(originalLagerCount, App.Lagerbewegungen.Count);
-            Assert.Equal(originalStornoIndex, App.Rechnungen.IndexOf(storno));
+            Assert.Equal(rechnungenVorher, App.Rechnungen);
+            Assert.Equal(bewegungenVorher, App.Lagerbewegungen);
+            Assert.Equal(bestaendeVorher, teile.Select(t => t.Bestand).ToList());
+            Assert.Same(storno, App.Rechnungen[stornoIndex]);
+        }
+
+        [Fact]
+        public void RechnungLoeschen_TeileRechnungMitMengeUndDoppeltemTeil_BuchtRichtigZurueck()
+        {
+            var r = ErstelleTeileRechnung(out var cpu, out var ram);
+            Belegloeschung.RechnungLoeschen(r);
+            Assert.DoesNotContain(r, App.Rechnungen);
+            Assert.Equal(15, cpu.Bestand);
+            Assert.Equal(12, ram.Bestand);
+        }
+
+        [Fact]
+        public void Rueckgaengig_TeileRechnung_StelltBestandUndLagerbuchWiederHer()
+        {
+            var r = ErstelleTeileRechnung(out var cpu, out var ram);
+            var bewegungenVorher = App.Lagerbewegungen.ToList();
+            Belegloeschung.RechnungLoeschen(r);
+            var success = Rueckgaengig.Ausfuehren();
+            Assert.True(success);
+            Assert.Contains(r, App.Rechnungen);
+            Assert.Equal(10, cpu.Bestand);
+            Assert.Equal(10, ram.Bestand);
+            Assert.Equal(bewegungenVorher, App.Lagerbewegungen);
         }
 
         [Fact]
@@ -236,8 +290,8 @@ namespace PCVerwaltung.Tests
             var success = Rueckgaengig.Ausfuehren();
 
             Assert.True(success);
-            Assert.Equal(1, App.Bestellungen.Count);
-            Assert.Equal(cpu.Bestand, 5);
+            Assert.Single(App.Bestellungen);
+            Assert.Equal(5, cpu.Bestand);
         }
 
         [Fact]

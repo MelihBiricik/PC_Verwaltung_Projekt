@@ -113,6 +113,7 @@ namespace PCVerwaltung.ViewModels
             try
             {
                 Belegloeschung.RechnungLoeschen(rechnung);
+                AusgewaehlteZeile = null;
             }
             catch (InvalidOperationException ex)
             {

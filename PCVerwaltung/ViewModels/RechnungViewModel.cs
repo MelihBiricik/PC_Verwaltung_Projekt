@@ -8,7 +8,7 @@ using CommunityToolkit.Mvvm.Input;
 using PCVerwaltung.Classes;
 
 namespace PCVerwaltung.ViewModels
-                {
+{
     public partial class RechnungViewModel : ObservableObject
     {
         // Felder
@@ -399,6 +399,7 @@ namespace PCVerwaltung.ViewModels
                 await MeldungZeigenAsync("Fehler", ex.Message);
             }
         }
+
         [RelayCommand]
         private async Task Loeschen()
         {
@@ -419,4 +420,4 @@ namespace PCVerwaltung.ViewModels
             ListeAktualisieren();
         }
     }
-                }
+}
