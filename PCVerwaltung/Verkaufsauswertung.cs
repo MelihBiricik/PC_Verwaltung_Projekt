@@ -29,20 +29,20 @@ namespace PCVerwaltung
             }
 
             decimal summe = preise.Sum();
-            decimal[] result = new decimal[preise.Count];
+            decimal[] ergebnis = new decimal[preise.Count];
             decimal verteilt = 0;
 
             for (int i = 0; i < preise.Count - 1; i++)
             {
                 decimal anteil = summe == 0 ? 1m / preise.Count : preise[i] / summe;
-                result[i] = Math.Round(betrag * anteil, 2);
-                verteilt += result[i];
+                ergebnis[i] = Math.Round(betrag * anteil, 2);
+                verteilt += ergebnis[i];
             }
 
             // Der letzte Teil erhält den Rundungsrest
-            result[preise.Count - 1] = betrag - verteilt;
+            ergebnis[preise.Count - 1] = betrag - verteilt;
 
-            return result;
+            return ergebnis;
         }
 
         /// <summary>
@@ -65,58 +65,54 @@ namespace PCVerwaltung
                 throw new ArgumentException("Die Anzahl muss größer als 0 sein.", nameof(anzahl));
 
             var gefilterteRechnungen = zeitraum.Filtern(rechnungen);
-            var komponentenDaten = new Dictionary<string, (int Menge, decimal Umsatz)>();
+            var komponentenDaten = new Dictionary<Guid, (string Bezeichnung, int Menge, decimal Umsatz)>();
 
-            foreach (var r in gefilterteRechnungen)
+            foreach (var rechnung in gefilterteRechnungen)
             {
-                int sign = r.IstStorno ? -1 : 1;
-                decimal betrag = r.Bruttosumme;
+                int vorzeichen = rechnung.IstStorno ? -1 : 1;
+                decimal betrag = rechnung.Bruttosumme;
 
-                if (r.PC == null)
+                if (rechnung.PC == null)
                 {
                     // Einzelne Artikel
-                    foreach (var p in r.Artikelpositionen)
+                    foreach (var position in rechnung.Artikelpositionen)
                     {
-                        string key = $"{p.Komponente.Hersteller} {p.Komponente.Modell}";
-                        if (!komponentenDaten.ContainsKey(key))
-                            komponentenDaten[key] = (0, 0);
-
-                        komponentenDaten[key] = (
-                            komponentenDaten[key].Menge + sign * p.Menge,
-                            komponentenDaten[key].Umsatz + sign * Math.Round(p.Summe * (1 - r.RabattProzent / 100m), 2)
-                        );
+                        Hinzufuegen(komponentenDaten, position.Komponente, vorzeichen * position.Menge, vorzeichen * Math.Round(position.Summe * (1 - rechnung.RabattProzent / 100m), 2));
                     }
                 }
                 else
                 {
                     // PC-Komponenten
-                    var parts = new Komponente[] { r.PC.Case, r.PC.Cpu, r.PC.Mainboard, r.PC.Ram, r.PC.Ssd, r.PC.Netzteil };
-                    decimal[] shares = Aufteilen(betrag, parts.Select(p => p.VerkaufsPreis).ToArray());
+                    var teile = new Komponente[] { rechnung.PC.Case, rechnung.PC.Cpu, rechnung.PC.Mainboard, rechnung.PC.Ram, rechnung.PC.Ssd, rechnung.PC.Netzteil };
+                    decimal[] anteile = Aufteilen(betrag, teile.Select(teil => teil.VerkaufsPreis).ToArray());
 
-                    for (int i = 0; i < parts.Length; i++)
+                    for (int i = 0; i < teile.Length; i++)
                     {
-                        var part = parts[i];
-                        string key = $"{part.Hersteller} {part.Modell}";
-                        if (!komponentenDaten.ContainsKey(key))
-                            komponentenDaten[key] = (0, 0);
-
-                        komponentenDaten[key] = (
-                            komponentenDaten[key].Menge + sign * r.Anzahl,
-                            komponentenDaten[key].Umsatz + shares[i]
-                        );
+                        var teil = teile[i];
+                        // Die Montagepauschale ist im Bruttobetrag enthalten und wird proportional auf die sechs Teile verteilt; der Umsatz ist brutto nach Rabatt.
+                        Hinzufuegen(komponentenDaten, teil, vorzeichen * rechnung.Anzahl, anteile[i]);
                     }
                 }
             }
 
-            var result = komponentenDaten
-                .Where(kvp => kvp.Value.Menge != 0 || kvp.Value.Umsatz != 0)
-                .Select(kvp => new Teilumsatz(kvp.Key, kvp.Value.Menge, kvp.Value.Umsatz))
+            var ergebnis = komponentenDaten
+                .Where(eintrag => eintrag.Value.Menge != 0 || eintrag.Value.Umsatz != 0)
+                .Select(eintrag => new Teilumsatz(eintrag.Value.Bezeichnung, eintrag.Value.Menge, eintrag.Value.Umsatz))
                 .OrderByDescending(t => nachUmsatz ? t.Umsatz : t.Menge)
-                .ThenBy(t => t.Bezeichnung)
+                .ThenBy(teilumsatz => teilumsatz.Bezeichnung)
                 .Take(anzahl)
                 .ToList();
 
-            return result;
+            return ergebnis;
+        }
+
+        /// <summary>Addiert Menge und Umsatz zum Eintrag des Teils (legt ihn bei Bedarf an).</summary>
+        private static void Hinzufuegen(Dictionary<Guid, (string Bezeichnung, int Menge, decimal Umsatz)> daten, Komponente teil, int menge, decimal umsatz)
+        {
+            var eintrag = daten.TryGetValue(teil.Id, out var vorhanden)
+                ? vorhanden
+                : ($"{teil.Hersteller} {teil.Modell}", 0, 0m);
+            daten[teil.Id] = (eintrag.Item1, eintrag.Item2 + menge, eintrag.Item3 + umsatz);
         }
     }
 }

@@ -109,6 +109,21 @@ namespace PCVerwaltung.ViewModels
         [ObservableProperty]
         private Axis[] _yAchsen = { new Axis() };
 
+        [ObservableProperty]
+        private bool _nachUmsatz;
+
+        [ObservableProperty]
+        private ISeries[] _teileSerien = Array.Empty<ISeries>();
+
+        [ObservableProperty]
+        private Axis[] _teileXAchsen = { new Axis() };
+
+        [ObservableProperty]
+        private Axis[] _teileYAchsen = { new Axis() };
+
+        [ObservableProperty]
+        private bool _hatTeileDaten;
+
         public void FarbenSetzen(SKColor saeulenfarbe, SKColor textfarbe)
         {
             _saeulenfarbe = saeulenfarbe;
@@ -159,43 +174,28 @@ namespace PCVerwaltung.ViewModels
             TeileAktualisieren(zeitraum);
         }
 
-        [ObservableProperty]
-        private bool _nachUmsatz;
-
         partial void OnNachUmsatzChanged(bool value)
         {
-            Aktualisieren();
+            TeileAktualisieren(AktuellerZeitraum);
         }
-
-        [ObservableProperty]
-        private ISeries[] _teileSerien = Array.Empty<ISeries>();
-
-        [ObservableProperty]
-        private Axis[] _teileXAchsen = { new Axis() };
-
-        [ObservableProperty]
-        private Axis[] _teileYAchsen = { new Axis() };
-
-        [ObservableProperty]
-        private bool _hatTeileDaten;
 
         private void TeileAktualisieren(Zeitraum? zeitraum)
         {
             // Liste mit Top-Teilen basierend auf Zeitraum und Umsatz/Mengen-Flag erstellen
-            var list = zeitraum == null
+            var liste = zeitraum == null
                 ? new List<Teilumsatz>()
                 : Verkaufsauswertung.TopTeile(_rechnungen, zeitraum, NachUmsatz);
 
             // Liste umdrehen, damit die größten Balken oben sind (horizontaler Chart)
-            list.Reverse();
+            liste.Reverse();
 
             // Serien für die Teile erstellen
             TeileSerien = new ISeries[]
             {
                 new RowSeries<decimal>
                 {
-                    Name = NachUmsatz ? "Umsatz" : "Menge",
-                    Values = list.Select(t => NachUmsatz ? t.Umsatz : (decimal)t.Menge).ToArray(),
+                    Name = NachUmsatz ? "Umsatz brutto" : "Menge",
+                    Values = liste.Select(t => NachUmsatz ? t.Umsatz : (decimal)t.Menge).ToArray(),
                     Fill = new SolidColorPaint(_saeulenfarbe)
                 }
             };
@@ -206,6 +206,7 @@ namespace PCVerwaltung.ViewModels
                 new Axis
                 {
                     LabelsPaint = new SolidColorPaint(_textfarbe),
+                    Name = NachUmsatz ? "Umsatz brutto" : "Menge",
                     Labeler = value => NachUmsatz ? value.ToString("N0") + " €" : value.ToString("N0")
                 }
             };
@@ -215,13 +216,14 @@ namespace PCVerwaltung.ViewModels
             {
                 new Axis
                 {
-                    Labels = list.Select(t => t.Bezeichnung).ToArray(),
+                    Labels = liste.Select(t => t.Bezeichnung).ToArray(),
                     LabelsPaint = new SolidColorPaint(_textfarbe)
                 }
             };
 
-            HatTeileDaten = list.Count > 0;
+            HatTeileDaten = liste.Count > 0;
         }
+
         public void Verbinden()
         {
             _rechnungen.CollectionChanged -= BeimRechnungenGeaendert;
