@@ -88,4 +88,36 @@ public class GewinnberechnungTests
         Assert.Null(r.PcEinkaufsPreis);
         Assert.True(Gewinnberechnung.IstGeschaetzt(r));
     }
+
+    [Fact]
+    public void NachMonat_VerrechnetStornoNetto()
+    {
+        var original = NeueTeileRechnung(NeueCpu());
+        var storno = Rechnung.StornoErstellen(original);
+
+        var monate = Gewinnberechnung.NachMonat(new List<Rechnung> { original, storno });
+
+        Assert.Single(monate);
+        Assert.Equal(0m, monate[0].Gewinn);
+    }
+
+    [Fact]
+    public void Zeilen_SummeEntsprichtMonatssumme()
+    {
+        var liste = new List<Rechnung> { NeueTeileRechnung(NeueCpu()), new Rechnung(NeuerKunde(), NeuerPc(), Finanzierung.Barkauf, 2) };
+
+        decimal summeZeilen = 0m;
+        foreach (var z in Gewinnberechnung.Zeilen(liste)) summeZeilen += z.Gewinn;
+        decimal summeMonate = 0m;
+        foreach (var m in Gewinnberechnung.NachMonat(liste)) summeMonate += m.Gewinn;
+
+        Assert.Equal(summeZeilen, summeMonate);
+    }
+
+    [Fact]
+    public void Marge_BeiVerkaufspreisNull_IstNull()
+    {
+        Assert.Equal(0m, Gewinnberechnung.Marge(0m, 50m));
+        Assert.Equal(25m, Gewinnberechnung.Marge(200m, 50m));
+    }
 }
