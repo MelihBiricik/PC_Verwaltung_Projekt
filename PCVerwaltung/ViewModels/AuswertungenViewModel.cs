@@ -15,18 +15,21 @@ namespace PCVerwaltung.ViewModels
     public partial class AuswertungenViewModel : ObservableObject
     {
         private readonly ObservableCollection<Rechnung> _rechnungen;
+        private readonly ObservableCollection<Lagerwertstand> _lagerwerte;
         private readonly Func<DateTime> _heute;
         private bool _setztDatum;
         private SKColor _saeulenfarbe = SKColors.SteelBlue;
         private SKColor _textfarbe = SKColors.Gray;
 
-        public AuswertungenViewModel(ObservableCollection<Rechnung> rechnungen, Func<DateTime>? heute = null)
+        public AuswertungenViewModel(ObservableCollection<Rechnung> rechnungen, Func<DateTime>? heute = null, ObservableCollection<Lagerwertstand>? lagerwerte = null)
         {
             _rechnungen = rechnungen;
+            _lagerwerte = lagerwerte ?? App.Lagerwerte;
             _heute = heute ?? (() => DateTime.Today);
 
             // VoreinstellungAnwenden aktualisiert bereits; hier nur anmelden.
             _rechnungen.CollectionChanged += BeimRechnungenGeaendert;
+            _lagerwerte.CollectionChanged += BeimRechnungenGeaendert;
             VoreinstellungAnwenden(Voreinstellung);
         }
 
@@ -124,6 +127,18 @@ namespace PCVerwaltung.ViewModels
         [ObservableProperty]
         private bool _hatTeileDaten;
 
+        [ObservableProperty]
+        private ISeries[] _lagerSerien = Array.Empty<ISeries>();
+
+        [ObservableProperty]
+        private Axis[] _lagerXAchsen = { new Axis() };
+
+        [ObservableProperty]
+        private Axis[] _lagerYAchsen = { new Axis() };
+
+        [ObservableProperty]
+        private bool _hatLagerwertDaten;
+
         public void FarbenSetzen(SKColor saeulenfarbe, SKColor textfarbe)
         {
             _saeulenfarbe = saeulenfarbe;
@@ -172,6 +187,7 @@ namespace PCVerwaltung.ViewModels
 
             HatDaten = monate.Count > 0;
             TeileAktualisieren(zeitraum);
+            LagerwertAktualisieren(zeitraum);
         }
 
         partial void OnNachUmsatzChanged(bool value)
@@ -224,10 +240,53 @@ namespace PCVerwaltung.ViewModels
             HatTeileDaten = liste.Count > 0;
         }
 
+        private void LagerwertAktualisieren(Zeitraum? zeitraum)
+        {
+            var punkte = _lagerwerte
+                .Where(w => zeitraum != null && zeitraum.Enthaelt(w.Datum))
+                .OrderBy(w => w.Datum)
+                .ToList();
+
+            LagerSerien = new ISeries[]
+            {
+                new LineSeries<decimal>
+                {
+                    Name = "Lagerwert",
+                    Values = punkte.Select(p => p.Wert).ToArray(),
+                    Fill = null,
+                    GeometrySize = 8,
+                    Stroke = new SolidColorPaint(_saeulenfarbe) { StrokeThickness = 3 },
+                    GeometryStroke = new SolidColorPaint(_saeulenfarbe) { StrokeThickness = 3 }
+                }
+            };
+
+            LagerXAchsen = new Axis[]
+            {
+                new Axis
+                {
+                    Labels = punkte.Select(p => p.Datum.ToString("dd.MM.yyyy")).ToArray(),
+                    LabelsPaint = new SolidColorPaint(_textfarbe)
+                }
+            };
+
+            LagerYAchsen = new Axis[]
+            {
+                new Axis
+                {
+                    Labeler = value => value.ToString("N0") + " €",
+                    LabelsPaint = new SolidColorPaint(_textfarbe)
+                }
+            };
+
+            HatLagerwertDaten = punkte.Count >= 2;
+        }
+
         public void Verbinden()
         {
             _rechnungen.CollectionChanged -= BeimRechnungenGeaendert;
             _rechnungen.CollectionChanged += BeimRechnungenGeaendert;
+            _lagerwerte.CollectionChanged -= BeimRechnungenGeaendert;
+            _lagerwerte.CollectionChanged += BeimRechnungenGeaendert;
             Aktualisieren();
         }
 
@@ -239,6 +298,7 @@ namespace PCVerwaltung.ViewModels
         public void Trennen()
         {
             _rechnungen.CollectionChanged -= BeimRechnungenGeaendert;
+            _lagerwerte.CollectionChanged -= BeimRechnungenGeaendert;
         }
     }
 }

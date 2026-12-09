@@ -35,6 +35,9 @@
             </StackPanel>
             <TextBlock Text="Keine verkauften Teile im gewählten Zeitraum" IsVisible="{Binding !HatTeileDaten}"/>
             <lvc:CartesianChart x:Name="TeileDiagramm" Series="{Binding TeileSerien}" XAxes="{Binding TeileXAchsen}" YAxes="{Binding TeileYAchsen}" MinHeight="360"/>
+            <TextBlock Text="Lagerwert im Zeitverlauf" FontWeight="Bold" Margin="0,16,0,0"/>
+            <TextBlock Text="Noch zu wenig Daten – der Lagerwert wird täglich beim Start erfasst." IsVisible="{Binding !HatLagerwertDaten}"/>
+            <lvc:CartesianChart x:Name="LagerwertDiagramm" Series="{Binding LagerSerien}" XAxes="{Binding LagerXAchsen}" YAxes="{Binding LagerYAchsen}" MinHeight="320" IsVisible="{Binding HatLagerwertDaten}"/>
         </StackPanel>
 
         <lvc:CartesianChart x:Name="UmsatzDiagramm" Series="{Binding Serien}" XAxes="{Binding XAchsen}" YAxes="{Binding YAchsen}" MinHeight="320"/>
