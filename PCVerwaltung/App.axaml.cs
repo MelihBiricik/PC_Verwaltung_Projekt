@@ -193,7 +193,7 @@ namespace PCVerwaltung
         }
 
         /// <summary>Fragt, ob mit Demo-Daten gestartet werden soll; Schließen des Dialogs zählt als Nein. Danach gilt die Frage als beantwortet.</summary>
-        private static async Task ErstenStartBehandeln(MainView fenster)
+        internal static async Task ErstenStartBehandeln(MainView fenster)
         {
             bool demo = await Dialogs.Bestaetigen(fenster, "Erster Start", "Mit Demo-Daten starten?\nBei Nein startet die App mit leeren Listen.");
             if (demo)
