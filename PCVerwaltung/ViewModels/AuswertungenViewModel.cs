@@ -20,12 +20,14 @@ namespace PCVerwaltung.ViewModels
         private bool _setztDatum;
         private SKColor _saeulenfarbe = SKColors.SteelBlue;
         private SKColor _textfarbe = SKColors.Gray;
+        private readonly bool _kompakt;
 
-        public AuswertungenViewModel(ObservableCollection<Rechnung> rechnungen, Func<DateTime>? heute = null, ObservableCollection<Lagerwertstand>? lagerwerte = null)
+        public AuswertungenViewModel(ObservableCollection<Rechnung> rechnungen, Func<DateTime>? heute = null, ObservableCollection<Lagerwertstand>? lagerwerte = null, bool kompakt = false)
         {
             _rechnungen = rechnungen;
             _lagerwerte = lagerwerte ?? App.Lagerwerte;
             _heute = heute ?? (() => DateTime.Today);
+            _kompakt = kompakt;
 
             // VoreinstellungAnwenden aktualisiert bereits; hier nur anmelden.
             _rechnungen.CollectionChanged += BeimRechnungenGeaendert;
@@ -223,10 +225,14 @@ namespace PCVerwaltung.ViewModels
 
         private void TeileAktualisieren(Zeitraum? zeitraum)
         {
+            // Im kompakten Modus: Top 5 nach Menge
+            bool nachUmsatz = !_kompakt && NachUmsatz;
+            int anzahl = _kompakt ? 5 : 10;
+
             // Liste mit Top-Teilen basierend auf Zeitraum und Umsatz/Mengen-Flag erstellen
             var liste = zeitraum == null
                 ? new List<Teilumsatz>()
-                : Verkaufsauswertung.TopTeile(_rechnungen, zeitraum, NachUmsatz);
+                : Verkaufsauswertung.TopTeile(_rechnungen, zeitraum, nachUmsatz, anzahl);
 
             // Liste umdrehen, damit die größten Balken oben sind (horizontaler Chart)
             liste.Reverse();
@@ -236,8 +242,8 @@ namespace PCVerwaltung.ViewModels
             {
                 new RowSeries<decimal>
                 {
-                    Name = NachUmsatz ? "Umsatz brutto" : "Menge",
-                    Values = liste.Select(t => NachUmsatz ? t.Umsatz : (decimal)t.Menge).ToArray(),
+                    Name = nachUmsatz ? "Umsatz brutto" : "Menge",
+                    Values = liste.Select(t => nachUmsatz ? t.Umsatz : (decimal)t.Menge).ToArray(),
                     Fill = new SolidColorPaint(_saeulenfarbe)
                 }
             };
@@ -248,7 +254,7 @@ namespace PCVerwaltung.ViewModels
                 new Axis
                 {
                     LabelsPaint = new SolidColorPaint(_textfarbe),
-                    Name = NachUmsatz ? "Umsatz brutto" : "Menge",
+                    Name = _kompakt ? null : (NachUmsatz ? "Umsatz brutto" : "Menge"),
                     Labeler = value => NachUmsatz ? value.ToString("N0") + " €" : value.ToString("N0")
                 }
             };

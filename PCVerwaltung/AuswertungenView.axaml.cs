@@ -33,22 +33,25 @@ public partial class AuswertungenView : UserControl
         ActualThemeVariantChanged -= BeimThemaGeaendert;
     }
 
-    private void FarbenAnwenden()
+    private void FarbenAnwenden() => FarbenAnwenden(this, _viewModel);
+
+    /// <summary>Überträgt die Theme-Farben auf die Diagramme des ViewModels (auch für das Dashboard).</summary>
+    public static void FarbenAnwenden(Control steuerelement, AuswertungenViewModel viewModel)
     {
         // Spaltenfarbe holen
-        var saeule = this.TryFindResource("MaterialPrimaryMidBrush", ActualThemeVariant, out var brushObj)
+        var saeule = steuerelement.TryFindResource("MaterialPrimaryMidBrush", steuerelement.ActualThemeVariant, out var brushObj)
             ? SkFarbeAusBrush(brushObj, SKColors.SteelBlue)
             : SKColors.SteelBlue;
 
         // Textfarbe holen
-        var text = this.TryFindResource("MaterialBodyBrush", ActualThemeVariant, out var textObj)
+        var text = steuerelement.TryFindResource("MaterialBodyBrush", steuerelement.ActualThemeVariant, out var textObj)
             ? SkFarbeAusBrush(textObj, SKColors.Gray)
             : SKColors.Gray;
 
-        _viewModel.FarbenSetzen(saeule, text);
+        viewModel.FarbenSetzen(saeule, text);
     }
 
-    private SKColor SkFarbeAusBrush(object? brushObj, SKColor fallbackColor)
+    private static SKColor SkFarbeAusBrush(object? brushObj, SKColor fallbackColor)
     {
         if (brushObj is ISolidColorBrush solidBrush)
         {

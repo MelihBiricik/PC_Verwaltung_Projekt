@@ -22,13 +22,20 @@ public partial class StartView : UserControl
     {
         base.OnAttachedToVisualTree(e);
         _viewModel.Verbinden();
+        FarbenAnwenden();
+        ActualThemeVariantChanged += BeimThemaGeaendert;
     }
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnDetachedFromVisualTree(e);
         _viewModel.Trennen();
+        ActualThemeVariantChanged -= BeimThemaGeaendert;
     }
+
+    private void FarbenAnwenden() => AuswertungenView.FarbenAnwenden(this, _viewModel.Auswertungen);
+
+    private void BeimThemaGeaendert(object? sender, EventArgs e) => FarbenAnwenden();
 
     private void BeimBeendenKlicken(object? sender, RoutedEventArgs e)
     {
