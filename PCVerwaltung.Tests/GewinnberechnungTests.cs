@@ -115,9 +115,50 @@ public class GewinnberechnungTests
     }
 
     [Fact]
-    public void Marge_BeiVerkaufspreisNull_IstNull()
+    public void Marge_BeiVerkaufspreisNull_IstNullProzent()
     {
         Assert.Equal(0m, Gewinnberechnung.Marge(0m, 50m));
         Assert.Equal(25m, Gewinnberechnung.Marge(200m, 50m));
+    }
+
+    [Fact]
+    public void NachMonat_SortiertUeberJahreshinwegChronologisch()
+    {
+        var kunde = NeuerKunde();
+        var cpu = NeueCpu();
+        var positionen = new List<Artikelposition> { new Artikelposition(cpu, 1, 200m, 150m) };
+        var jan = new Rechnung(kunde, null, Finanzierung.Barkauf, "RE-2026-0001", new DateTime(2026, 1, 10), 1, 0m, null, null, 0m, 0, positionen);
+        var dez = new Rechnung(kunde, null, Finanzierung.Barkauf, "RE-2025-0001", new DateTime(2025, 12, 10), 1, 0m, null, null, 0m, 0, positionen);
+
+        var monate = Gewinnberechnung.NachMonat(new List<Rechnung> { jan, dez });
+
+        Assert.Equal(2, monate.Count);
+        Assert.Equal((2025, 12), (monate[0].Jahr, monate[0].Monat));
+        Assert.Equal((2026, 1), (monate[1].Jahr, monate[1].Monat));
+    }
+
+    [Fact]
+    public void Zeile_BeiVerkaufspreisNull_HatMargeNull()
+    {
+        var r = new Rechnung(NeuerKunde(), null, Finanzierung.Barkauf, 1, 100m, null, 0, 0, new List<Artikelposition> { new Artikelposition(NeueCpu(), 1, 200m) });
+
+        var zeile = Gewinnberechnung.Zeile(r);
+
+        Assert.Equal(0m, zeile.Verkaufspreis);
+        Assert.Equal(0m, zeile.Marge);
+    }
+
+    [Fact]
+    public void Zeilen_MarkierenGeschaetzteRechnungenNurBeiFehlendemEk()
+    {
+        var cpu = NeueCpu();
+        var alt = new Rechnung(NeuerKunde(), null, Finanzierung.Barkauf, "RE-2020-0001", new DateTime(2020, 1, 1), 1, 0m, null, null, 0m, 0,
+            new List<Artikelposition> { new Artikelposition(cpu, 1, 200m) });
+        var neu = NeueTeileRechnung(cpu);
+
+        var zeilen = Gewinnberechnung.Zeilen(new List<Rechnung> { alt, neu });
+
+        Assert.True(zeilen.Find(z => z.Nummer == alt.Rechnungsnummer)!.IstGeschaetzt);
+        Assert.False(zeilen.Find(z => z.Nummer == neu.Rechnungsnummer)!.IstGeschaetzt);
     }
 }

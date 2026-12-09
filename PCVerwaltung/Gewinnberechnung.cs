@@ -125,14 +125,15 @@ namespace PCVerwaltung
         /// <returns>Die Gewinnzeile.</returns>
         public static Gewinnzeile Zeile(Rechnung rechnung)
         {
+            decimal gewinn = Gewinn(rechnung);
             return new Gewinnzeile(
                 rechnung.Rechnungsnummer,
                 rechnung.Datum,
                 rechnung.Kunde.Vorname + " " + rechnung.Kunde.Nachname,
                 rechnung.Nettosumme,
                 Einkaufskosten(rechnung),
-                Gewinn(rechnung),
-                Marge(rechnung.Nettosumme, Gewinn(rechnung)),
+                gewinn,
+                Marge(rechnung.Nettosumme, gewinn),
                 IstGeschaetzt(rechnung)
             );
         }
@@ -161,8 +162,8 @@ namespace PCVerwaltung
             return rechnungen
                 .GroupBy(r => new { r.Datum.Year, r.Datum.Month })
                 .Select(g => new Monatsgewinn(g.Key.Year, g.Key.Month, g.Sum(r => Gewinn(r))))
-                .OrderBy(m => m.Monat)
-                .ThenBy(m => m.Jahr)
+                .OrderBy(m => m.Jahr)
+                .ThenBy(m => m.Monat)
                 .ToList();
         }
     }

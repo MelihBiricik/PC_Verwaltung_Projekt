@@ -32,16 +32,24 @@
             <DataGrid x:Name="GewinnTabelle" AutoGenerateColumns="False" IsReadOnly="True" MaxHeight="240" ItemsSource="{Binding GewinnZeilen}">
                 <DataGrid.Columns>
                     <DataGridTextColumn x:DataType="local:Gewinnzeile" Header="Nummer" Binding="{Binding Nummer}"/>
-                    <DataGridTextColumn Header="Datum" Binding="{Binding DatumText}"/>
-                    <DataGridTextColumn Header="Kunde" Binding="{Binding Kunde}"/>
-                    <DataGridTextColumn Header="VK" Binding="{Binding VerkaufText}"/>
-                    <DataGridTextColumn Header="EK" Binding="{Binding EinkaufText}"/>
-                    <DataGridTextColumn Header="Gewinn" Binding="{Binding GewinnText}"/>
-                    <DataGridTextColumn Header="Marge %" Binding="{Binding MargeText}"/>
+                    <DataGridTextColumn x:DataType="local:Gewinnzeile" Header="Datum" Binding="{Binding DatumText}"/>
+                    <DataGridTextColumn x:DataType="local:Gewinnzeile" Header="Kunde" Binding="{Binding Kunde}"/>
+                    <DataGridTextColumn x:DataType="local:Gewinnzeile" Header="VK" Binding="{Binding VerkaufText}"/>
+                    <DataGridTemplateColumn x:DataType="local:Gewinnzeile" Header="EK">
+                        <DataTemplate x:DataType="local:Gewinnzeile">
+                            <TextBlock Text="{Binding EinkaufText}" ToolTip.Tip="{Binding Hinweis}" VerticalAlignment="Center" Margin="12,0"/>
+                        </DataTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTemplateColumn x:DataType="local:Gewinnzeile" Header="Gewinn">
+                        <DataTemplate x:DataType="local:Gewinnzeile">
+                            <TextBlock Text="{Binding GewinnText}" ToolTip.Tip="{Binding Hinweis}" VerticalAlignment="Center" Margin="12,0"/>
+                        </DataTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTextColumn x:DataType="local:Gewinnzeile" Header="Marge %" Binding="{Binding MargeText}"/>
                 </DataGrid.Columns>
             </DataGrid>
             <TextBlock Text="≈ = geschätzter Einkaufspreis (bei dieser Rechnung wurde der Einkaufspreis nicht gespeichert)" FontSize="11" Opacity="0.7"/>
-            <TextBlock Text="Gewinn pro Monat" FontWeight="Bold" Margin="0,16,0,0"/>
+            <TextBlock Text="Gewinn pro Monat (netto)" FontWeight="Bold" Margin="0,16,0,0"/>
             <lvc:CartesianChart x:Name="GewinnDiagramm" Series="{Binding GewinnSerien}" XAxes="{Binding GewinnXAchsen}" YAxes="{Binding GewinnYAchsen}" MinHeight="280" IsVisible="{Binding HatGewinnDaten}"/>
             <TextBlock Text="Meistverkaufte Teile (Top 10)" FontWeight="Bold"/>
             <StackPanel Orientation="Horizontal" Spacing="12">
