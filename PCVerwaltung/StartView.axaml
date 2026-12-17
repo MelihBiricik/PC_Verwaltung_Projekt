@@ -91,7 +91,8 @@
                         <Border Classes="Karte">
                             <StackPanel Spacing="4">
                                 <TextBlock Text="Top-5-Teile" FontWeight="SemiBold"/>
-                                <lvc:CartesianChart Height="180" x:Name="TeileDiagramm" Series="{Binding Auswertungen.TeileSerien}" XAxes="{Binding Auswertungen.TeileXAchsen}" YAxes="{Binding Auswertungen.TeileYAchsen}" IsHitTestVisible="False"/>
+                                <TextBlock Text="Noch keine Verkäufe" Height="180" VerticalAlignment="Center" TextAlignment="Center" Opacity="0.7" IsVisible="{Binding !Auswertungen.HatTeileDaten}"/>
+                                <lvc:CartesianChart Height="180" x:Name="TeileDiagramm" Series="{Binding Auswertungen.TeileSerien}" XAxes="{Binding Auswertungen.TeileXAchsen}" YAxes="{Binding Auswertungen.TeileYAchsen}" IsHitTestVisible="False" IsVisible="{Binding Auswertungen.HatTeileDaten}"/>
                             </StackPanel>
                         </Border>
                     </Panel>
