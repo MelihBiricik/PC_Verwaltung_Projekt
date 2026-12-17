@@ -257,6 +257,7 @@ namespace PCVerwaltung.ViewModels
                     Name = _kompakt ? null : (NachUmsatz ? "Umsatz brutto" : "Menge"),
                     Labeler = value => NachUmsatz ? value.ToString("N0") + " €" : value.ToString("N0"),
                     MinLimit = 0,
+                    MinStep = nachUmsatz ? 0 : 1,
                     TextSize = _kompakt ? 11 : 16
                 }
             };
