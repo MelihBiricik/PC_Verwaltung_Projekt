@@ -54,4 +54,44 @@ public class BestellungenLayoutTests
             UiTestHilfe.Schliessen(f);
         }
     }
+
+    [AvaloniaFact]
+    public void BestellungFelderHabenMindestbreitenUndGesamtbetragIstAusgerichtet()
+    {
+        var f = UiTestHilfe.FensterOeffnen();
+        try
+        {
+            f.Width = 1000;
+            f.Height = 600;
+            var vm = (MainViewModel)f.DataContext!;
+            vm.OeffnenCommand.Execute(Ansicht.Bestellung);
+            f.UpdateLayout();
+            Dispatcher.UIThread.RunJobs();
+            var view = vm.AktuelleAnsicht as BestellungView;
+            Assert.NotNull(view);
+
+            var controls = view.GetVisualDescendants().OfType<Control>();
+            var mengeFeld = controls.FirstOrDefault(c => c.Name == "MengeFeld");
+            var einkaufspreisFeld = controls.FirstOrDefault(c => c.Name == "EinkaufspreisFeld");
+            var gesamtbetragLabel = controls.FirstOrDefault(c => c.Name == "GesamtbetragLabel");
+            var gesamtbetragWert = controls.FirstOrDefault(c => c.Name == "GesamtbetragWert");
+
+            Assert.NotNull(mengeFeld);
+            Assert.NotNull(einkaufspreisFeld);
+            Assert.NotNull(gesamtbetragLabel);
+            Assert.NotNull(gesamtbetragWert);
+
+            Assert.True(mengeFeld.Bounds.Width >= 80);
+            Assert.True(einkaufspreisFeld.Bounds.Width >= 120);
+
+            var labelCenterY = gesamtbetragLabel.TranslatePoint(new Point(0, gesamtbetragLabel.Bounds.Height / 2), view)!.Value.Y;
+            var valueCenterY = gesamtbetragWert.TranslatePoint(new Point(0, gesamtbetragWert.Bounds.Height / 2), view)!.Value.Y;
+
+            Assert.True(Math.Abs(labelCenterY - valueCenterY) <= 2);
+        }
+        finally
+        {
+            UiTestHilfe.Schliessen(f);
+        }
+    }
 }
