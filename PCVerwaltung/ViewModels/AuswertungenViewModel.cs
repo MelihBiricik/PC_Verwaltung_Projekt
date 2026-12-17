@@ -255,7 +255,10 @@ namespace PCVerwaltung.ViewModels
                 {
                     LabelsPaint = new SolidColorPaint(_textfarbe),
                     Name = _kompakt ? null : (NachUmsatz ? "Umsatz brutto" : "Menge"),
-                    Labeler = value => NachUmsatz ? value.ToString("N0") + " €" : value.ToString("N0")
+                    Labeler = value => NachUmsatz ? value.ToString("N0") + " €" : value.ToString("N0"),
+                    MinLimit = 0,
+                    MinStep = nachUmsatz ? 0 : 1,
+                    TextSize = _kompakt ? 11 : 16
                 }
             };
 
@@ -264,12 +267,21 @@ namespace PCVerwaltung.ViewModels
             {
                 new Axis
                 {
-                    Labels = liste.Select(t => t.Bezeichnung).ToArray(),
-                    LabelsPaint = new SolidColorPaint(_textfarbe)
+                    Labels = _kompakt ? liste.Select(t => Kuerzen(t.Bezeichnung, 17)).ToArray() : liste.Select(t => t.Bezeichnung).ToArray(),
+                    LabelsPaint = new SolidColorPaint(_textfarbe),
+                    MinStep = 1,
+                    ForceStepToMin = true,
+                    TextSize = _kompakt ? 11 : 16
                 }
             };
 
             HatTeileDaten = liste.Count > 0;
+        }
+
+        /// <summary>Kürzt einen Text auf die maximale Länge; der Rest wird durch „…“ ersetzt.</summary>
+        private static string Kuerzen(string text, int maxLaenge)
+        {
+            return text.Length <= maxLaenge ? text : text.Substring(0, maxLaenge) + "…";
         }
 
         private void LagerwertAktualisieren(Zeitraum? zeitraum)
