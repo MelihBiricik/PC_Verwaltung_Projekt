@@ -117,3 +117,35 @@ Work is tracked on a GitHub Project board. The `.claude/` folder contains the Cl
 ## App-Symbol
 
 `scripts/icons-erzeugen.sh` erzeugt `app.icns` und `app.ico` aus `PCVerwaltung/Images/logo.png` (macOS: `sips`/`iconutil`; die `.ico` nutzt ImageMagick, falls vorhanden, sonst Python 3).
+
+## Pakete bauen
+
+Lokale Skripte erzeugen installierbare Pakete in `artifacts/` (steht in `.gitignore`). Die Version kommt aus `<Version>` in `PCVerwaltung/PCVerwaltung.csproj`.
+
+Voraussetzungen:
+
+- .NET 8 SDK
+- macOS: `hdiutil` (ist im System enthalten)
+- Windows: [Inno Setup 6](https://jrsoftware.org/isinfo.php)
+
+**macOS** - zwei getrennte Pakete (keine Universal-App):
+
+```bash
+scripts/paket-mac.sh               # osx-arm64 und osx-x64
+scripts/paket-mac.sh osx-arm64     # nur Apple Silicon
+```
+
+Ergebnis: `artifacts/PCVerwaltung-<Version>-arm64.dmg` bzw. `-x64.dmg` (App aus der `.dmg` in den Ordner "Programme" ziehen).
+
+**Windows:**
+
+```powershell
+scripts/paket-win.ps1
+```
+
+Ergebnis: `artifacts/PCVerwaltung-Setup-<Version>.exe` (Startmenue-Eintrag, optionales Desktop-Symbol, Deinstallation).
+
+Hinweise:
+
+- Die Builds sind **nicht signiert**. macOS Gatekeeper blockiert die App beim ersten Start (Rechtsklick auf die App, "Oeffnen", bzw. Systemeinstellungen > Datenschutz & Sicherheit > "Trotzdem oeffnen"); Windows SmartScreen zeigt eine Warnung ("Weitere Informationen" > "Trotzdem ausfuehren").
+- `scripts/paket-win.ps1` und `scripts/PCVerwaltung.iss` sind **ungetestet** (kein Windows-Rechner verfuegbar).
