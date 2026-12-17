@@ -5,8 +5,9 @@
              xmlns:lvc="using:LiveChartsCore.SkiaSharpView.Avalonia"
              x:Class="PCVerwaltung.AuswertungenView"
              x:DataType="vm:AuswertungenViewModel">
-    <DockPanel Margin="16" LastChildFill="True">
-        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="12">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+    <StackPanel Margin="16" Spacing="8">
+        <StackPanel Orientation="Horizontal" Spacing="12">
             <TextBlock Text="Zeitraum"/>
             <ComboBox x:Name="VoreinstellungBox" ItemsSource="{Binding Voreinstellungen}" SelectedItem="{Binding Voreinstellung}">
                 <ComboBox.ItemTemplate>
@@ -21,13 +22,11 @@
             <CalendarDatePicker SelectedDate="{Binding BisDatum}"/>
         </StackPanel>
 
-        <StackPanel DockPanel.Dock="Top" Spacing="8">
             <TextBlock Text="{Binding FehlerText}" Foreground="Red"/>
             <TextBlock Text="Umsatz pro Monat (netto)" FontWeight="Bold"/>
             <TextBlock Text="Keine Rechnungen im gewählten Zeitraum" IsVisible="{Binding !HatDaten}"/>
-        </StackPanel>
-        <StackPanel DockPanel.Dock="Bottom" Spacing="8" Margin="0,16,0,0">
-            <TextBlock Text="Gewinn pro Rechnung" FontWeight="Bold"/>
+        <lvc:CartesianChart x:Name="UmsatzDiagramm" Series="{Binding Serien}" XAxes="{Binding XAchsen}" YAxes="{Binding YAchsen}" Height="320"/>
+            <TextBlock Text="Gewinn pro Rechnung" FontWeight="Bold" Margin="0,16,0,0"/>
             <TextBlock Text="Keine Rechnungen im gewählten Zeitraum" IsVisible="{Binding !HatGewinnDaten}"/>
             <DataGrid x:Name="GewinnTabelle" AutoGenerateColumns="False" IsReadOnly="True" MaxHeight="240" ItemsSource="{Binding GewinnZeilen}">
                 <DataGrid.Columns>
@@ -50,19 +49,17 @@
             </DataGrid>
             <TextBlock Text="≈ = geschätzter Einkaufspreis (bei dieser Rechnung wurde der Einkaufspreis nicht gespeichert)" FontSize="11" Opacity="0.7"/>
             <TextBlock Text="Gewinn pro Monat (netto)" FontWeight="Bold" Margin="0,16,0,0"/>
-            <lvc:CartesianChart x:Name="GewinnDiagramm" Series="{Binding GewinnSerien}" XAxes="{Binding GewinnXAchsen}" YAxes="{Binding GewinnYAchsen}" MinHeight="280" IsVisible="{Binding HatGewinnDaten}"/>
+            <lvc:CartesianChart x:Name="GewinnDiagramm" Series="{Binding GewinnSerien}" XAxes="{Binding GewinnXAchsen}" YAxes="{Binding GewinnYAchsen}" Height="280" IsVisible="{Binding HatGewinnDaten}"/>
             <TextBlock Text="Meistverkaufte Teile (Top 10)" FontWeight="Bold"/>
             <StackPanel Orientation="Horizontal" Spacing="12">
                 <RadioButton x:Name="MengeOption" GroupName="TeileAnsicht" Content="Menge" IsChecked="{Binding !NachUmsatz}"/>
                 <RadioButton x:Name="UmsatzOption" GroupName="TeileAnsicht" Content="Umsatz" IsChecked="{Binding NachUmsatz}"/>
             </StackPanel>
             <TextBlock Text="Keine verkauften Teile im gewählten Zeitraum" IsVisible="{Binding !HatTeileDaten}"/>
-            <lvc:CartesianChart x:Name="TeileDiagramm" Series="{Binding TeileSerien}" XAxes="{Binding TeileXAchsen}" YAxes="{Binding TeileYAchsen}" MinHeight="360"/>
+            <lvc:CartesianChart x:Name="TeileDiagramm" Series="{Binding TeileSerien}" XAxes="{Binding TeileXAchsen}" YAxes="{Binding TeileYAchsen}" Height="360"/>
             <TextBlock Text="Lagerwert im Zeitverlauf" FontWeight="Bold" Margin="0,16,0,0"/>
             <TextBlock Text="Noch zu wenig Daten – der Lagerwert wird täglich beim Start erfasst." IsVisible="{Binding !HatLagerwertDaten}"/>
-            <lvc:CartesianChart x:Name="LagerwertDiagramm" Series="{Binding LagerSerien}" XAxes="{Binding LagerXAchsen}" YAxes="{Binding LagerYAchsen}" MinHeight="320" IsVisible="{Binding HatLagerwertDaten}"/>
+            <lvc:CartesianChart x:Name="LagerwertDiagramm" Series="{Binding LagerSerien}" XAxes="{Binding LagerXAchsen}" YAxes="{Binding LagerYAchsen}" Height="320" IsVisible="{Binding HatLagerwertDaten}"/>
         </StackPanel>
-
-        <lvc:CartesianChart x:Name="UmsatzDiagramm" Series="{Binding Serien}" XAxes="{Binding XAchsen}" YAxes="{Binding YAchsen}" MinHeight="320"/>
-    </DockPanel>
+    </ScrollViewer>
 </UserControl>
