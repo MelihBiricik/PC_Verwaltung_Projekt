@@ -84,7 +84,7 @@
 
             <!-- 5. Angebotsübersicht -->
             <TextBlock Text="Erstellte Angebote" FontWeight="SemiBold" />
-            <ListBox ItemsSource="{Binding Angebote}" SelectedItem="{Binding AusgewaehltesAngebot}" Height="150" />
+            <ListBox ItemsSource="{Binding Angebote}" SelectedItem="{Binding AusgewaehltesAngebot}" MinHeight="150" MaxHeight="400" />
 
         </StackPanel>
     </ScrollViewer>
