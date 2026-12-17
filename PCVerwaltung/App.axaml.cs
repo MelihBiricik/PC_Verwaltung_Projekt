@@ -109,7 +109,19 @@ namespace PCVerwaltung
             Datenspeicher.Meldungen.Clear();
         }
 
-        public override void Initialize() => AvaloniaXamlLoader.Load(this);
+        public override void Initialize()
+        {
+            // Fehler sollen nur vom ViewModel (INotifyDataErrorInfo) kommen, nicht schon beim Öffnen leerer Formulare
+            AvaloniaXamlLoader.Load(this);
+            var validatoren = Avalonia.Data.Core.Plugins.BindingPlugins.DataValidators;
+            for (int i = validatoren.Count - 1; i >= 0; i--)
+            {
+                if (validatoren[i] is Avalonia.Data.Core.Plugins.DataAnnotationsValidationPlugin)
+                {
+                    validatoren.RemoveAt(i);
+                }
+            }
+        }
 
         /// <summary>
         /// Führt ein automatisches Backup durch.
