@@ -84,11 +84,8 @@ public class BestellungenLayoutTests
             Assert.True(mengeFeld.Bounds.Width >= 80);
             Assert.True(einkaufspreisFeld.Bounds.Width >= 120);
 
-            var viewPoint = view.TranslatePoint(new Point(0, 0), view);
-            Assert.NotNull(viewPoint);
-
-            var labelCenterY = viewPoint.Value.Y + gesamtbetragLabel.Bounds.Height / 2;
-            var valueCenterY = viewPoint.Value.Y + gesamtbetragWert.Bounds.Height / 2;
+            var labelCenterY = gesamtbetragLabel.TranslatePoint(new Point(0, gesamtbetragLabel.Bounds.Height / 2), view)!.Value.Y;
+            var valueCenterY = gesamtbetragWert.TranslatePoint(new Point(0, gesamtbetragWert.Bounds.Height / 2), view)!.Value.Y;
 
             Assert.True(Math.Abs(labelCenterY - valueCenterY) <= 2);
         }
